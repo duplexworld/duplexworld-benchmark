@@ -20,6 +20,7 @@ lives in its own folder with its own guide.
 | Benchmark | Folder | What it tests | Guide |
 |---|---|---|---|
 | **DuplexWorld-Omni** | [`omni/`](omni/) | full-duplex **audio-visual** assistants that watch, listen, talk and use tools at once, on live calls in five simulated worlds | [`omni/README.md`](omni/README.md) |
+| **DuplexWorld-Enterprise** | `enterprise/` | coming soon | |
 
 ## 🎧 DuplexWorld-Omni
 
