@@ -97,7 +97,7 @@ def make_user_sim(kind: str, prompts: CallPrompts, spend_cb: Any, run_dir: Path,
         if cued:
             cfg.update(model=USER_MODEL, fallback_model="azure/gpt-5.6-luna", api_bases=dict(USER_API_BASES))
         if line_llm:  # parity: one line model for every task
-            cfg.update({k: line_llm[k] for k in ("model", "fallback_model", "reasoning_effort") if k in line_llm})
+            cfg.update({k: line_llm[k] for k in ("model", "fallback_model", "reasoning_effort", "fallback_reasoning_effort", "timeout_s", "num_retries") if k in line_llm})
             if cfg.get("model") in USER_API_BASES:
                 cfg["api_bases"] = dict(USER_API_BASES)
         if kind == "stub" and stub_latency_s:

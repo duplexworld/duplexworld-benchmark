@@ -40,8 +40,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from tau2.user.listening import (INCOMPLETE, Listener, ListenSettings, OverlapClock, StubAux, StubEars, VapEars,
-                                 yield_threshold)
+from tau2.user.listening import (_WORKING, INCOMPLETE, Listener, ListenSettings, OverlapClock, StubAux, StubEars, VapEars,
+                                 thinking_sound_due, yield_threshold)
 
 AGENT_BYTES_PER_S = 24000 * 2  # Gemini Live's 24 kHz s16le
 USER_BYTES_PER_S = 16000 * 2
@@ -51,6 +51,7 @@ USER_BYTES_PER_S = 16000 * 2
 class DuplexConfig:
     enabled: bool = True
     backchannel: bool = True
+    filler: bool = True  # the thinking sound ("um"): listening.thinking_sound_due, once per agent turn
     cut_in: bool = True  # the "agent is wrong" cut-in
     yield_on_overlap: bool = True
     ears: str = "auto"  # vap, stub, or auto (vap live, stub offline)
@@ -143,6 +144,8 @@ class DuplexUser:
         self._turn_closed = True
         self._bc_active = False
         self._cutting = False
+        self._filler_active = False
+        self._filler_turn: Optional[int] = None  # the agent turn that already got its one filler
         self._bc_hold_until: Optional[float] = None
         self._hold_from = 0.0
         self._bc_last: Optional[dict] = None
@@ -151,7 +154,7 @@ class DuplexUser:
         self._overlap = OverlapClock()
         self._seen_rows = 0
         self.tap: Optional[PcmTap] = None
-        self.counts = {"backchannels": 0, "backchannels_dropped": 0, "cut_ins": 0, "cut_ins_dropped": 0, "yields": 0,
+        self.counts = {"fillers": 0, "fillers_dropped": 0, "backchannels": 0, "backchannels_dropped": 0, "cut_ins": 0, "cut_ins_dropped": 0, "yields": 0,
                        "agent_interrupted": 0, "agent_interrupted_by_backchannel": 0}
 
     # -------------------------------------------------------------- set up
@@ -168,6 +171,7 @@ class DuplexUser:
 
         a = self.cfg.aux_llm
         s = UserSimSettings(model=a["model"], fallback_model=a.get("fallback_model"), reasoning_effort=a.get("reasoning_effort"),
+                            fallback_reasoning_effort=a.get("fallback_reasoning_effort", "none"),  # unified user: fallback effort none
                             timeout_s=float(a.get("timeout_s", 5.0)), num_retries=int(a.get("num_retries", 0)),
                             max_completion_tokens=int(a.get("max_completion_tokens", 800)), api_bases=dict(USER_API_BASES))
         client = LiteLLMClient(s.model, s.fallback_model, effort=s.reasoning_effort, settings=s)
@@ -294,6 +298,10 @@ class DuplexUser:
                 act = lst.step(now, user_talking=user_talking, line_pending=bool(ep.user_busy or self._cutting),
                                may_react=ep.user_turns >= 1 and ep.closing_t is None)
                 if act is None:
+                    if self.cfg.filler and self._filler_due(now, user_talking):  # the thinking sound
+                        self._filler_active = True
+                        self._filler_turn = lst.turn
+                        loop.create_task(self._filler())
                     continue
                 if act["do"] == "backchannel":
                     self._bc_active = True
@@ -335,6 +343,49 @@ class DuplexUser:
             self._log("ears_session", {"sid": sid, "url": self.listener.ears.url, "audio_dir": str(self.tap.dir)})
         except Exception as e:  # noqa: BLE001 - no sidecar: no cues (no backchannel; a cut-in only at its deadline)
             self._log("ears_error", {"error": repr(e)[:300], "url": getattr(self.listener.ears, "url", None)})
+
+    def _filler_due(self, now: float, user_talking: bool) -> bool:
+        """Computer use's thinking-sound rule through the shared module: her line is being written and not ready, the
+        agent's turn ended (quiet 0.5 to 2.0 s), its last sentence asked her something, at most once per agent turn, none after a
+        work announcement ("let me check ...")."""
+        ep, lst = self.ep, self.listener
+        if not (ep.user_turns >= 1 and ep.closing_t is None) or lst.turn is None or lst.turn == self._filler_turn:
+            return False
+        if self._filler_active or self._bc_active or self._cutting or lst.turn in lst.muted:
+            return False
+        quiet = None if lst.quiet_since is None else now - lst.quiet_since
+        being_written = bool(ep.user_busy and not ep.user_speaking and not ep.__dict__.get("_line_pending"))
+        return bool(thinking_sound_due(reply_being_written=being_written, new_reply=True, agent_spoke=True, turn_open=lst.turn_open,
+                                       agent_talking=lst.agent_talking, user_talking=user_talking, quiet_s=quiet,
+                                       last_sentence=lst.last_sentence) and not _WORKING.search(lst.last_sentence or ""))
+
+    async def _filler(self) -> None:
+        ep = self.ep
+        try:
+            async with self._mic:
+                now = ep.now()
+                if ep.user_speaking or ep.stop_event.is_set() or self.listener.audible(now) or not ep.user_busy:
+                    self.counts["fillers_dropped"] += 1
+                    self._log("filler_dropped", {"t": round(now, 3), "reason": "the line started or the agent spoke first"})
+                    return
+                st: dict = {}
+
+                def started(row: dict) -> None:
+                    st["t0"] = row["t"]
+
+                t1 = await self._say_raw("[hesitates] um", kind="filler", on_start=started)
+            if t1 is None:
+                return
+            t0 = st.get("t0", t1)
+            self.listener.user_said(t0, t1, "um", "filler")
+            self.counts["fillers"] += 1
+            row = {"t0": round(t0, 3), "t1": round(t1, 3), "words": "um", "turn": self._turn_n}
+            self._log("filler_spoken", row)
+            ep.ev("user_filler", **row)
+        except Exception as e:  # noqa: BLE001
+            self._log("filler_error", {"error": repr(e)[:200]})
+        finally:
+            self._filler_active = False
 
     async def _backchannel(self, act: dict) -> None:
         ep = self.ep

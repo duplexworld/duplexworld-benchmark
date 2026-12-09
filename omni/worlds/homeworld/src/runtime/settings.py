@@ -233,10 +233,16 @@ def live_setup(settings: CallSettings, tools: list, system_text: str, *, input_t
                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": settings.voice}}}}
     if settings.sends_images:
         gen["mediaResolution"] = settings.media_resolution
+    if str(settings.model).removeprefix("models/") == "gemini-4-live":  # Gemini 4 Live: thinking level HIGH, sent explicitly
+        gen["thinkingConfig"] = {"thinkingLevel": "HIGH"}
     s: dict = {"model": settings.model, "generationConfig": gen, "systemInstruction": {"parts": [{"text": system_text}]},
                "tools": to_gemini(tools), "outputAudioTranscription": {}}
     if input_transcription:
         s["inputAudioTranscription"] = {}
+    if str(settings.model).removeprefix("models/") == "gemini-4-live":  # NON_BLOCKING only at thinking level HIGH
+        for _t in s["tools"]:
+            for _f in _t.get("functionDeclarations") or []:
+                _f["behavior"] = "NON_BLOCKING"
     v = settings.vad or {}
     if v:
         s["realtimeInputConfig"] = {

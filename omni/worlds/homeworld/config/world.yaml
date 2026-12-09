@@ -61,7 +61,7 @@ call:
   zoom_delivery: tool_reply        # tool_reply, or tool_reply_and_context (the close-up also as a clientContent image)
   readout_style: seen              # read-out rows describe each device by its look (the task's seen_as), never its name or id
   #no tool call cap (max_tool_calls_per_turn removed); every call runs, repeated calls are counted
-  post_tool_idle_s: 1.0            # a reply owed after a tool reply is tracked on its own; Tau Voice
+  post_tool_idle_s: 0.4            # a reply owed after a tool reply is tracked on its own; Tau Voice
                                    # DEFAULT_WAIT_TO_RESPOND_THRESHOLD_OTHER_SECONDS (was 1.2)
   budget_usd: null                 # one 10 minute call cap in every world; no per-call money cap (was 3.0)
   ledger_reserve_usd: 6.0          # reserved on the shared ledger before a call starts; a pre-check, never a stop
@@ -76,9 +76,9 @@ call:
     end_sensitivity: END_SENSITIVITY_HIGH
     prefix_padding_ms: 100
     silence_duration_ms: 600
-  user_gap_s: 1.0                  # the user's turn is due once the assistant has been quiet this long with no tool call pending;
+  user_gap_s: 0.4                  # the user's turn is due once the assistant has been quiet this long with no tool call pending;
                                    # Tau Voice DEFAULT_WAIT_TO_RESPOND_THRESHOLD_OTHER_SECONDS (was 0.8)
-  user_self_gap_s: 5.0             # and once her own last line ended this long ago: Tau Voice
+  user_self_gap_s: 2.0             # and once her own last line ended this long ago: Tau Voice
                                    # DEFAULT_WAIT_TO_RESPOND_THRESHOLD_SELF_SECONDS (0 is off)
   silent_readonly_after_question: false   # off (it hides a Gemini failure mode (repeating after a tool reply)
   tool_image_in_context: "off"     # off, or after: each tool reply image also as a clientContent image
@@ -98,7 +98,8 @@ run:
   # (eleven_v4_turbo, 0.04 USD per 1,000 characters), and one line model for every task, GPT-6 Luna
   # on our Azure resource at reasoning effort none
   tts_model: eleven_v4_turbo
-  user_line_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, reasoning_effort: none}
+  user_line_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, reasoning_effort: none,
+                  fallback_reasoning_effort: none, timeout_s: 10.0, num_retries: 1}
 
 # Machine paths: `path` (absolute, or relative to the world folder), overridden by the environment variable `env`.
 paths:
@@ -119,29 +120,31 @@ agent_opening:
   enabled: true
   text: "Hi! How can I help you today?"
   user_fallback_s: 12.0
-  #scripted, the harness plays the agent's own recorded greeting at t = 0 (harness/assets/agent_greetings,
+  # scripted: the harness plays the agent's own recorded greeting at t = 0 (harness/assets/agent_greetings,
   # no kickoff); an agent with no recording runs prompted (the kickoff above). prompted: always the kickoff.
-  mode: scripted
+  mode: prompted   # the agent greets first by itself (kickoff), no recorded greeting
 
 #Full duplex (harness parity with ComputerUseWorld's lab user; src/runtime/duplex_user.py, the shared
 # harness module tau2.user.listening). While the assistant speaks the user listens: after each sentence it finishes, the
 # auxiliary LLM picks her backchannel ("mm-hm" or "okay", "oh, okay" or "great", "really?", or none) and flags an
 # assistant that got the request wrong; her ears (the VAP sidecar on 127.0.0.1, live) time it: a backchannel at p_bc of
-# at least 0.5, a cut-in when the user's p_now and p_future pass 0.6 (or 3 s after the flag). Talked over for 1 s she
+# at least 0.5, a cut-in when the user's p_now and p_future pass 0.6 (never forced by a deadline). Talked over for 1 s she
 # stops (5 s when she cut in). No reaction to the agent's greeting, no sound before her first line. Offline (no --live)
 # the ears and the auxiliary LLM are deterministic stubs, nothing billed. enabled: false is the half-duplex call as before.
 duplex:
   enabled: true
   backchannel: true
+  filler: true                     # the thinking sound (listening.thinking_sound_due), once per agent turn
   cut_in: true                     # the "agent is wrong" cut-in
   yield_on_overlap: true           # Tau Voice yield_threshold_when_interrupted 1.0 s, _when_interrupting 5.0 s
   ears: auto                       # vap live, stub offline (or vap, stub)
   aux: auto                        # the auxiliary LLM: llm live, stub offline (or llm, stub)
-  aux_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, reasoning_effort: none,
+  aux_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, fallback_reasoning_effort: none, reasoning_effort: none,
             timeout_s: 5.0, num_retries: 0}   # as ComputerUseWorld's decision_llm (the lab's auxiliary LLM)
   vap_url: null                    # null: $LAB_VAP_URL, else http://127.0.0.1:8890
   bc_hold_s: 3.0                   # a backchannel the server took as a turn (interrupted): her next line waits for the
                                    # assistant to go on, at most this long
   stub_window_s: 1.2               # offline ears: room for a sound for this long after each finished sentence
-  #listening: {} # tau2.user.listening.ListenSettings overrides (bc_threshold, cutin_threshold,...);
-  #defaults are the lab's published values (THRESHOLDS_FROM_PAPERS.md)
+  listening: {cutin_deadline_s: .inf}   # cut-ins are decided by VAP only, no forced deadline
+  # other tau2.user.listening.ListenSettings overrides (bc_threshold, cutin_threshold, ...) go here; the
+  # defaults are the published values (THRESHOLDS_FROM_PAPERS.md)

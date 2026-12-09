@@ -60,6 +60,9 @@ CUT_SHORT_CODES = (1006, 1011)
 FRESH_FRAME_S = 0.8  # pacing: a video frame this new is the user's context frame (a render waits for the world)
 
 
+from tau2.user.listening import _FILLER_ONLY  # a bare filler line is silence (user_say)
+
+
 @dataclass
 class EpisodeConfig:
     name: str = "home"
@@ -584,7 +587,7 @@ class HomeEpisode:
         p, now = self.pose, self.now()
         if p is None or p.walking or p.label not in self.station_info or p.label in self.released:
             return
-        busy = self.user_speaking or bool(self.pending_calls) or self.gen_open or self._owed_holds(now)
+        busy = self.user_speaking or bool(self.pending_calls) or self.gen_open or self._owed_holds(now) or getattr(self.session, "in_progress", False)
         if getattr(self.settings, "brisk", False):  # pacing: walk and talk at once; a tool call in flight still holds
             busy = bool(self.pending_calls)
         info = self.station_info[p.label]
@@ -610,7 +613,7 @@ class HomeEpisode:
     def _hold_and_limit(self) -> None:
         """Hold the walk at a dwell while a request there is open; never walk past a station not yet released."""
         p = self.pose
-        busy = self.user_speaking or bool(self.pending_calls) or self.gen_open or self._owed_holds(self.now())
+        busy = self.user_speaking or bool(self.pending_calls) or self.gen_open or self._owed_holds(self.now()) or getattr(self.session, "in_progress", False)
         self.pclock.held = bool(p is not None and not p.walking and busy)
         if getattr(self.settings, "brisk", False) and p is not None and p.label in self.released:
             self.pclock.held = False  # pacing: a released station never holds the walk
@@ -1012,7 +1015,7 @@ class HomeEpisode:
         return self.assistant_idle(now) and now >= self._self_gap_until() and not self._opening_held(now)
 
     def assistant_idle(self, now: float) -> bool:
-        if self.pending_calls or self.gen_open or self.reply_owed is not None:
+        if self.pending_calls or self.gen_open or self.reply_owed is not None or getattr(self.session, "in_progress", False):  # IN_PROGRESS: busy
             return False
         gap = self._user_gap()  # pacing
         return now >= max(self.session.play_end, self.last_activity_t) + gap
@@ -1023,7 +1026,7 @@ class HomeEpisode:
         return self.reply_owed is not None and now - self.reply_owed[0] < self.cfg.reply_overdue_s
 
     def reply_overdue(self, now: float) -> bool:
-        return (self.reply_owed is not None and not self.pending_calls and not self.gen_open
+        return (self.reply_owed is not None and not self.pending_calls and not self.gen_open and not getattr(self.session, "in_progress", False)
                 and now - self.reply_owed[0] >= self.cfg.reply_overdue_s and now >= self.session.play_end + self.settings.user_gap_s)
 
     def _activity(self, t: float) -> None:
@@ -1049,7 +1052,12 @@ class HomeEpisode:
             if getattr(self, "fault", None) is not None and getattr(self, "stage_cfg", None):  # B2: the user's hand on the assistant's word
                 asyncio.get_running_loop().create_task(self._user_fixes(text, t0))
             self.n_assistant_lines += 1
-        if self.reply_owed is not None and t0 >= self.reply_owed[0] - 1e-6 and not self.gen_interrupted:
+        if self.reply_owed is not None and not self.gen_interrupted and (
+                t0 >= self.reply_owed[0] - 1e-6
+                # Gemini 4 Live folds a tool result that arrives while the model is still speaking into that same
+                # generation: the reply to the tool is spoken inside a generation that began before the tool reply. It still
+                # pays the reply owed when it spoke after the reply (otherwise the user waits reply_overdue_s, 12 s, for nothing).
+                or (self.reply_owed[1] == "tool" and getattr(self, "last_audio_t", -1.0) > self.reply_owed[0] + 0.3)):
             self.reply_owed = None
         self.ev("generation", t0=round(t0, 3), chars=len(text), tools=self.gen_tools, interrupted=self.gen_interrupted)
         g = self.__dict__.get("greeting")
@@ -1175,6 +1183,7 @@ class HomeEpisode:
             if isinstance(ev, OtherEvent):
                 if ev.kind == "audio":
                     self._activity(ev.t)
+                    self.last_audio_t = ev.t  # Gemini 4 Live: see _close_generation
                     self._first("first_audio", ev.t)
                     if "open_gate" in self.__dict__:  # the agent has spoken
                         self.open_gate.heard_agent()
@@ -1201,7 +1210,7 @@ class HomeEpisode:
  generation still open ``turn_end_fallback_s`` after its audio played out, with no server message since and no
  tool call pending, is closed here as if turnComplete had come when it went quiet (``turn_end_fallback``)."""
         fb = float(getattr(self.settings, "turn_end_fallback_s", 0.0) or 0.0)
-        if fb <= 0 or not self.gen_open or self.pending_calls:
+        if fb <= 0 or not self.gen_open or self.pending_calls or getattr(self.session, "in_progress", False):
             return
         last_msg = self.session.last_server_t if self.session.last_server_t is not None else self.t_start
         quiet_since = max(self.session.play_end, last_msg)
@@ -2020,6 +2029,9 @@ class HomeEpisode:
 
     async def user_say(self, line: dict) -> None:
         text = line["text"]
+        if text and not line.get("action") and _FILLER_ONLY.match(str(text).strip()):  # Computer use's rule: a bare filler line is silence
+            self.ev("filler_line_dropped", text=text)
+            return
         self.user_speaking = True
         self.readouts_this_turn = 0
         started: dict = {}
@@ -2105,7 +2117,7 @@ class HomeEpisode:
             # silence counts from the newest server message or from when the reply became owed, whichever is later
             last = max(self.session.last_server_t if self.session.last_server_t is not None else self.t_start,
                        self.reply_owed[0] if self.reply_owed is not None else self.t_start, self.calls_open_t)
-            if (self.reply_owed is not None or self.pending_calls or self.gen_open) and now - last > self.settings.stall_watchdog_s:
+            if (self.reply_owed is not None or self.pending_calls or self.gen_open or getattr(self.session, "in_progress", False)) and now - last > self.settings.stall_watchdog_s:
                 self.stop("stalled")
             elif now - self.t_start > self.settings.max_call_s:
                 self.stop("max_call_s")

@@ -55,10 +55,11 @@ STOP_TOKENS = ("###STOP###", "###TRANSFER###", "###OUT-OF-SCOPE###")
 class UserSimSettings:
     model: str = DEFAULT_MODEL
     fallback_model: Optional[str] = FALLBACK_MODEL
-    reasoning_effort: Optional[str] = "low"
+    reasoning_effort: Optional[str] = "none"
+    fallback_reasoning_effort: Optional[str] = "none"  # the fallback model's own effort, sent explicitly
     temperature: Optional[float] = None  # gpt reasoning models accept only the default
-    timeout_s: float = 12.0
-    num_retries: int = 0
+    timeout_s: float = 10.0
+    num_retries: int = 1
     max_completion_tokens: int = 800
     frame_detail: str = "high"
     max_words: int = 18
@@ -198,8 +199,12 @@ class LiteLLMClient:
             self._completion = litellm.completion
         kw: dict = {"model": model, "messages": messages, "timeout": self.s.timeout_s, "num_retries": self.s.num_retries,
                     "max_completion_tokens": max_tokens}
-        if self.effort is not None:
-            kw["reasoning_effort"] = self.effort
+        effort = self.s.fallback_reasoning_effort if (model == self.fallback and model != self.model) else self.effort
+        if effort is not None:
+            kw["reasoning_effort"] = effort
+            # sent explicitly on every request: litellm.drop_params (harness llm_utils) would otherwise drop it for
+            # models litellm does not list
+            kw["allowed_openai_params"] = ["reasoning_effort"]
         if self.s.temperature is not None:
             kw["temperature"] = self.s.temperature
         base = __import__("os").path.expandvars((self.s.api_bases or {}).get(model) or "")  # ${AZURE_LUNA_API_BASE}

@@ -19,7 +19,8 @@ from homeworld.runtime.run import build_call
 from tau2.opening import (AGENT_OPENS_USER_LINE, DEFAULT_TEXT, KICKOFF_TEXT, USER_OPENS_LINE, agent_opening,
                           greeting_from_instruction, instruction_line)
 
-# the world runs scripted (the recorded greeting at t = 0); the kickoff tests run the prompted mode
+# the world is prompted (the agent greets first by itself); the scripted tests run a scripted variant
+SCRIPTED = dataclasses.replace(WORLD, config={**WORLD.config, "agent_opening": {**WORLD.config["agent_opening"], "mode": "scripted"}})
 PROMPTED = dataclasses.replace(WORLD, config={**WORLD.config, "agent_opening": {**WORLD.config["agent_opening"], "mode": "prompted"}})
 
 
@@ -130,7 +131,7 @@ def test_her_prompt_bullet_swap():
 # ------------------------------------------------------------------ scripted, the recorded greeting at t = 0
 @pytest.fixture(scope="module")
 def scripted_call(tmp_path_factory):
-    return _run(tmp_path_factory.mktemp("open_scripted"), name="t_scripted")
+    return _run(tmp_path_factory.mktemp("open_scripted"), world=SCRIPTED, name="t_scripted")
 
 
 def test_scripted_greeting_at_t0_no_kickoff_and_she_answers_after_it(scripted_call):
@@ -162,5 +163,5 @@ def test_scripted_greeting_at_t0_no_kickoff_and_she_answers_after_it(scripted_ca
 
 
 def test_an_agent_without_a_recording_falls_back_to_prompted():
-    ao = agent_opening(WORLD.config).for_agent("gander")
+    ao = agent_opening(SCRIPTED.config).for_agent("gander")
     assert not ao.scripted and ao.fallback_reason and ao.instruction == instruction_line(DEFAULT_TEXT)
