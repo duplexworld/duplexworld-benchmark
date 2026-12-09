@@ -203,7 +203,9 @@ class LineModel:
         self.fallback = str(cfg.get("fallback_model") or _fallback.MODEL)
         self.api_base = cfg.get("api_base")
         self.effort = cfg.get("reasoning_effort", "none")
-        self.timeout = float(cfg.get("timeout_s") or 12.0)
+        self.timeout = float(cfg.get("timeout_s") or 10.0)
+        self.num_retries = int(cfg.get("num_retries") or 0)   # user line LLM 10 s, 1 retry (aux: 5 s, 0)
+        self.fallback_effort = cfg.get("fallback_reasoning_effort", _fallback.EFFORT)
         self.max_tokens = int(cfg.get("max_completion_tokens") or 800)
         self.prices = {k: (float(v["in"]), float(v["out"])) for k, v in (cfg.get("prices") or {}).items()}
         self.prices.setdefault(_fallback.MODEL, (_fallback.PRICE["in_per_mtok"], _fallback.PRICE["out_per_mtok"]))
@@ -216,15 +218,21 @@ class LineModel:
             import litellm
 
             self._completion = litellm.completion
-        primary = {"timeout": self.timeout, "num_retries": 0, "max_completion_tokens": self.max_tokens}
+        primary = {"timeout": self.timeout, "num_retries": self.num_retries, "max_completion_tokens": self.max_tokens}
         if model == self.model:
             kw = dict(primary)
             if self.effort is not None:
                 kw["reasoning_effort"] = self.effort
+                # the effort is sent explicitly on every request (harness llm_utils sets litellm.drop_params=True, which
+                # would drop it for models litellm does not list)
+                kw["allowed_openai_params"] = ["reasoning_effort"]
             if self.api_base:
                 kw["api_base"] = self.api_base
         else:
-            kw = _fallback.args_for_fallback(primary)
+            kw = dict(primary)  # the fallback at its own effort, sent explicitly
+            if self.fallback_effort is not None:
+                kw["reasoning_effort"] = self.fallback_effort
+                kw["allowed_openai_params"] = ["reasoning_effort"]
         return self._completion(model=model, messages=messages, tools=self.tools, **kw)
 
     def complete(self, messages: list) -> dict:
@@ -246,6 +254,7 @@ class LineModel:
                 pin, pout = self.prices.get(model, (0.0, 0.0))
                 usd = ((getattr(u, "prompt_tokens", 0) or 0) * pin + (getattr(u, "completion_tokens", 0) or 0) * pout) / 1e6 if u else 0.0
                 return {"text": getattr(msg, "content", None) or "", "calls": calls, "model": model, "usd": usd,
+                        "effort_sent": self.effort if model == self.model else self.fallback_effort,
                         "latency_s": round(time.perf_counter() - t0, 3), "tried": tried}
             except Exception as e:  # noqa: BLE001 - a failed call falls back once, then the user says nothing
                 code = _fallback.status_of(e)

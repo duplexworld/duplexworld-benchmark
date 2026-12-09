@@ -69,6 +69,8 @@ def live_setup(cfg: dict, model: str, tools: list, system_text: str) -> dict:
 
     gen = {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg.get("voice") or "Kore"}}},
            "mediaResolution": cfg.get("media_resolution") or "MEDIA_RESOLUTION_HIGH"}
+    if str(model).removeprefix("models/") == "gemini-4-live":  # Gemini 4 Live: thinking level HIGH, sent explicitly
+        gen["thinkingConfig"] = {"thinkingLevel": "HIGH"}
     s: dict = {"model": model, "generationConfig": gen, "systemInstruction": {"parts": [{"text": system_text}]},
                "tools": to_gemini(tools), "outputAudioTranscription": {}, "inputAudioTranscription": {}}
     v = cfg.get("vad") or {}
@@ -78,6 +80,10 @@ def live_setup(cfg: dict, model: str, tools: list, system_text: str) -> dict:
                                        "prefixPaddingMs": int(v.get("prefix_padding_ms", 100)),
                                        "silenceDurationMs": int(v.get("silence_duration_ms", 600))},
         "activityHandling": "START_OF_ACTIVITY_INTERRUPTS", "turnCoverage": "TURN_INCLUDES_AUDIO_ACTIVITY_AND_ALL_VIDEO"}
+    if str(model).removeprefix("models/") == "gemini-4-live":  # NON_BLOCKING only (the world's tools are declared BLOCKING otherwise)
+        for _t in s["tools"]:
+            for _f in _t.get("functionDeclarations") or []:
+                _f["behavior"] = "NON_BLOCKING"
     c = cfg.get("compression")
     if c:
         s["contextWindowCompression"] = {"triggerTokens": int(c["trigger_tokens"]), "slidingWindow": {"targetTokens": int(c["target_tokens"])}}

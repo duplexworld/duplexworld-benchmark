@@ -12,7 +12,7 @@ selectivity) had no events in this world. The same layer runs in Computer use wo
 ``src/runtime/duplex_user.py`` pattern (the parity doc: copy the pattern, never import from homeworld), fitted to this
 world's episode. What this world leaves off by default (``config/world.yaml`` ``duplex``):
 
-- ``cut_in`` (the "agent is wrong" cut-in): the walker's user model has no cut-in line yet;
+- ``cut_in`` (the "agent is wrong" cut-in): ON, a line from his model (``_cut_in``);
 - ``yield_on_overlap`` (he stops his line when talked over): his lines carry the task's requests and plot lines, and a
  cut line would change what the task delivers; left for a later, separate decision.
 
@@ -40,7 +40,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from tau2.user.listening import Listener, ListenSettings, StubAux, StubEars, VapEars
+from tau2.user.listening import (_WORKING, INCOMPLETE, Listener, ListenSettings, OverlapClock, StubAux, StubEars, VapEars,
+                                 thinking_sound_due, yield_threshold)
 
 AGENT_BYTES_PER_S = 24000 * 2  # the Live server's 24 kHz s16le
 USER_BYTES_PER_S = 16000 * 2
@@ -50,8 +51,9 @@ USER_BYTES_PER_S = 16000 * 2
 class DuplexConfig:
     enabled: bool = True
     backchannel: bool = True
-    cut_in: bool = False            # needs a cut-in line from the user model (not in this world yet)
-    yield_on_overlap: bool = False  # off: see the module doc
+    filler: bool = True             # the thinking sound ("um"), Computer use's rule: listening.thinking_sound_due, once per agent turn
+    cut_in: bool = True             # the "agent is wrong" cut-in (a line from his model, see _cut_in)
+    yield_on_overlap: bool = True   # the user stops the line when talked over (1 s, 5 s after the user's own cut-in)
     ears: str = "auto"              # vap, stub, or auto (vap live, stub offline)
     aux: str = "auto"               # llm, stub, or auto (llm live, stub offline)
     aux_llm: dict = field(default_factory=lambda: {"timeout_s": 5.0, "max_completion_tokens": 200})   # over the user section's model, route and prices
@@ -73,8 +75,6 @@ class DuplexConfig:
         for k, ok in (("ears", ("auto", "vap", "stub")), ("aux", ("auto", "llm", "stub"))):
             if getattr(cfg, k) not in ok:
                 raise ValueError(f"duplex.{k} must be one of {ok}, got {getattr(cfg, k)!r}")
-        if cfg.cut_in or cfg.yield_on_overlap:
-            raise ValueError("duplex.cut_in and duplex.yield_on_overlap are not built in Pedestrian world yet")
         ListenSettings.from_dict(cfg.listening)  # fails early on a bad key
         return cfg
 
@@ -145,9 +145,14 @@ class DuplexUser:
         self._hold_from = 0.0
         self._bc_last: Optional[dict] = None
         self._bc_t0: Optional[float] = None
+        self._cutting = False
+        self._filler_active = False
+        self._filler_turn: Optional[int] = None
+        self._line: Optional[dict] = None   # his line being spoken: {t0, kind, over_agent}
+        self._overlap = OverlapClock()
         self.lines_said = 0
         self.tap: Optional[PcmTap] = None
-        self.counts = {"backchannels": 0, "backchannels_dropped": 0, "agent_interrupted": 0, "agent_interrupted_by_backchannel": 0}
+        self.counts = {"fillers": 0, "fillers_dropped": 0, "cut_ins": 0, "cut_ins_dropped": 0, "yields": 0, "backchannels": 0, "backchannels_dropped": 0, "agent_interrupted": 0, "agent_interrupted_by_backchannel": 0}
 
     # -------------------------------------------------------------- set up
     def ears_kind(self) -> str:
@@ -177,7 +182,7 @@ class DuplexUser:
         self.ep = ep
         self._fh = (Path(ep.rec) / "duplex.jsonl").open("w")
         ears: Any = StubEars(window_s=self.cfg.stub_window_s) if self.ears_kind() == "stub" else VapEars(self.cfg.vap_url)
-        settings = ListenSettings.from_dict(dict(self.cfg.listening, backchannel=self.cfg.backchannel, cut_in=False))
+        settings = ListenSettings.from_dict(dict(self.cfg.listening, backchannel=self.cfg.backchannel, cut_in=self.cfg.cut_in))
         self.listener = Listener(settings, ears=ears, aux=self._make_aux(), system_prompt=str(getattr(ep.user, "system", "") or ""),
                                  log=self._log, clock=ep.now)
         session = ep.session
@@ -198,21 +203,29 @@ class DuplexUser:
         self._say_raw = orig_say
 
         async def say(text: str, *a: Any, **kw: Any) -> Any:   # every line of his takes the microphone lock
+            if self._cutting and not kw.get("kind"):
+                kw["kind"] = "interruption"   # the cut-in line: its track row says so
+            kind = kw.get("kind") or "line"
             async with self._mic:
                 st: dict = {}
                 on_start = kw.get("on_start")
 
                 def started(row: dict) -> None:
                     st["t0"] = row.get("t")
+                    self._line = {"t0": row.get("t"), "kind": kind, "over_agent": self.listener.audible(row["t"]) if self.listener else False}
+                    self._overlap = OverlapClock()
                     if on_start is not None:
                         on_start(row)
 
                 kw["on_start"] = started
-                t1 = await orig_say(text, *a, **kw)
-            if t1 is not None and (kw.get("kind") or "line") != "backchannel":
+                try:
+                    t1 = await orig_say(text, *a, **kw)
+                finally:
+                    self._line = None
+            if t1 is not None and kind not in ("backchannel", "filler"):
                 self.lines_said += 1
                 t0 = st.get("t0")
-                self.listener.user_said(float(t0 if t0 is not None else t1), float(t1), str(text), str(kw.get("kind") or "line"))
+                self.listener.user_said(float(t0 if t0 is not None else t1), float(t1), str(text), kind)
             return t1
 
         voice.say = say
@@ -252,7 +265,7 @@ class DuplexUser:
                 self._hold_from = ev.t if self._bc_t0 is not None or b is None else max(ev.t, b["t1"])
                 self._bc_hold_until = self._hold_from + self.cfg.bc_hold_s
             self._log("agent_interrupted", {"t": round(ev.t, 3), "turn": self._turn_n, "words_dropped": dropped,
-                                            "by": "backchannel" if by_bc else "user voice"})
+                                            "by": "backchannel" if by_bc else ("cut_in" if self._cutting or (self._line or {}).get("kind") == "interruption" else "user voice")})
         elif isinstance(ev, TurnComplete):
             self._turn_closed = True
 
@@ -270,12 +283,21 @@ class DuplexUser:
             while ep.end_reason is None:
                 await ep.clock.sleep(self.cfg.step_s)
                 now = ep.now()
-                user_talking = bool(getattr(ep.voice, "speaking", False) or self._bc_active)
-                act = lst.step(now, user_talking=user_talking, line_pending=bool(getattr(ep, "user_deciding", False)),
+                self._yield_check(now)
+                user_talking = bool(getattr(ep.voice, "speaking", False) or self._bc_active or self._filler_active)
+                act = lst.step(now, user_talking=user_talking, line_pending=bool(getattr(ep, "user_deciding", False) or self._cutting),
                                may_react=self.lines_said >= 1 and ep.goodbye_t is None)
-                if act is not None and act["do"] == "backchannel":
+                if act is None:
+                    if self.cfg.filler and self._filler_due(now, user_talking):   # the thinking sound
+                        self._filler_active = True
+                        self._filler_turn = lst.turn
+                        loop.create_task(self._filler())
+                elif act["do"] == "backchannel":
                     self._bc_active = True
                     loop.create_task(self._backchannel(act))
+                elif act["do"] == "cut_in":
+                    self._cutting = True
+                    loop.create_task(self._cut_in(act))
         finally:
             self.finish()
 
@@ -311,6 +333,123 @@ class DuplexUser:
         except Exception as e:  # noqa: BLE001 - no sidecar: no cues, so no backchannel (the call goes on as before)
             self._log("ears_error", {"error": repr(e)[:300], "url": getattr(self.listener.ears, "url", None)})
             ep.event("duplex_ears_error", error=repr(e)[:300])
+
+    def _filler_due(self, now: float, user_talking: bool) -> bool:
+        """Computer use's thinking-sound rule through the shared module (as HomeWorld's duplex_user): his line is
+        being decided and not ready, the agent's turn ended (quiet 0.5 to 2.0 s), its last sentence asked him something, at most once per
+        agent turn, none after a work announcement."""
+        ep, lst = self.ep, self.listener
+        if not (self.lines_said >= 1 and ep.goodbye_t is None) or lst.turn is None or lst.turn == self._filler_turn:
+            return False
+        if self._filler_active or self._bc_active or self._cutting or lst.turn in lst.muted:
+            return False
+        quiet = None if lst.quiet_since is None else now - lst.quiet_since
+        being_written = bool(getattr(ep, "user_deciding", False) and not getattr(ep.voice, "speaking", False))
+        return bool(thinking_sound_due(reply_being_written=being_written, new_reply=True, agent_spoke=True, turn_open=lst.turn_open,
+                                       agent_talking=lst.agent_talking, user_talking=user_talking, quiet_s=quiet,
+                                       last_sentence=lst.last_sentence) and not _WORKING.search(lst.last_sentence or ""))
+
+    async def _filler(self) -> None:
+        ep = self.ep
+        try:
+            async with self._mic:
+                now = ep.now()
+                if getattr(ep.voice, "speaking", False) or ep.end_reason is not None or self.listener.audible(now) or not getattr(ep, "user_deciding", False):
+                    self.counts["fillers_dropped"] += 1
+                    self._log("filler_dropped", {"t": round(now, 3), "reason": "the line started or the agent spoke first"})
+                    return
+                st: dict = {}
+
+                def started(row: dict) -> None:
+                    st["t0"] = row["t"]
+
+                t1 = await self._say_raw("[hesitates] um", kind="filler", on_start=started)
+            if t1 is None:
+                return
+            t0 = st.get("t0", t1)
+            self.listener.user_said(t0, t1, "um", "filler")
+            self.counts["fillers"] += 1
+            row = {"t0": round(t0, 3), "t1": round(t1, 3), "words": "um", "turn": self._turn_n}
+            self._log("filler_spoken", row)
+            ep.event("user_filler", **row)
+        except Exception as e:  # noqa: BLE001
+            self._log("filler_error", {"error": repr(e)[:200]})
+        finally:
+            self._filler_active = False
+
+    def _cut_line(self, heard: str) -> Optional[str]:
+        """his line when he cuts in (the auxiliary LLM flagged the assistant as wrong while it talks): his usual
+        request (system prompt, the call so far) with the assistant's words heard so far last, marked as still being said; no tools, no
+        moves, no plot step (the line is no request). Stand-in user: a fixed template. None when his model gives nothing."""
+        from pedestrianworld.call.user import LineModel, clean
+
+        user = self.ep.user
+        if getattr(user, "kind", "") == "stand_in" or getattr(user, "model", None) is None:
+            return "Wait, that does not sound right."
+        msgs = [{"role": "system", "content": user.system}] + list(user.history)
+        if heard.strip():
+            msgs.append({"role": "user", "content": heard.strip() + INCOMPLETE})
+        lm = LineModel({**self.user_cfg}, tools=None)
+        rep = lm.complete(msgs)
+        text, _ = clean(rep.get("text"))
+        if rep.get("usd") and self.spend_cb is not None:
+            self.spend_cb("user line interruption", float(rep["usd"]))
+        self._log("cut_in_line_request", {"model": rep.get("model"), "effort_sent": rep.get("effort_sent"), "tried": rep.get("tried"),
+                                          "latency_s": rep.get("latency_s"), "reasoning_tokens": rep.get("reasoning_tokens")})
+        return text or None
+
+    async def _cut_in(self, act: dict) -> None:
+        ep = self.ep
+        try:
+            now = ep.now()
+            turn = self._turn_n
+            heard = self.listener.convo.heard_text(turn, now)
+            line = await asyncio.to_thread(self._cut_line, heard)
+            if not line or ep.end_reason is not None:
+                self._drop_cut(act, "no line")
+                return
+            t = ep.now()
+            if getattr(ep.voice, "speaking", False) or not self.listener.audible(t):
+                self._drop_cut(act, "the user speaks" if getattr(ep.voice, "speaking", False) else "the assistant's turn ended first")
+                return
+            row = {"t": round(now, 3), "t_ready": round(t, 3), "n": act["n"], "why": act.get("why"), "by": act.get("by"),
+                   "turn": turn, "heard_words": len(heard.split()), "text": line}
+            self.counts["cut_ins"] += 1
+            self._log("cut_in_spoken", row)
+            ep.event("user_cut_in", **row)
+            ep.silence.speaking("user", True, ep.now())
+            t0 = ep.now()
+            t_end = await ep.voice.say(line)
+            t_end = t_end if t_end is not None else ep.now()
+            ep.silence.speaking("user", False, t_end)
+            ep._user_spoke_t = t_end
+            ep.w_transcript({"t0": round(t0, 3), "t1": round(t_end, 3), "speaker": "user", "text": line, "source": "cut_in", "plot": None, "kind": "interruption"})
+            ep.user.said(line)
+        except Exception as e:  # noqa: BLE001
+            self._log("cut_in_error", {"error": repr(e)[:200]})
+        finally:
+            self._cutting = False
+
+    def _drop_cut(self, act: dict, reason: str) -> None:
+        self.counts["cut_ins_dropped"] += 1
+        self._log("cut_in_dropped", {"n": act["n"], "why": act.get("why"), "reason": reason, "t": round(self.ep.now(), 3)})
+
+    def _yield_check(self, now: float) -> None:
+        """While his line plays: the assistant's audio over it for the yield threshold makes him stop (voice.cut())."""
+        line, voice = self._line, self.ep.voice
+        if not self.cfg.yield_on_overlap or line is None or line["kind"] in ("backchannel", "filler") or not getattr(voice, "speaking", False):
+            self._overlap = OverlapClock()
+            return
+        s = self.listener.s
+        thr = yield_threshold(bool(line["over_agent"] or line["kind"] == "interruption"), s.yield_when_talked_over_s, s.yield_when_interrupting_s)
+        overlap = self._overlap.feed(now, self.listener.audible(now))
+        if overlap >= thr and hasattr(voice, "cut"):
+            t_cut = voice.cut()
+            if t_cut is not None:
+                self.counts["yields"] += 1
+                row = {"t": round(t_cut, 3), "line_t0": round(line["t0"] or 0.0, 3), "line_kind": line["kind"], "overlap_s": round(overlap, 3), "threshold_s": thr}
+                self._log("yield", row)
+                self.ep.event("user_yielded", **row)
 
     async def _backchannel(self, act: dict) -> None:
         ep = self.ep

@@ -11,8 +11,8 @@ world:
 # the two tool-call caps every world has (tau2.worlds.tool_caps): the harness defaults, written out
 tool_caps: {total: 80, per_tool: 20}
 
-# the agent opens the call (tau2.opening): the harness default, scripted where the agent's greeting is recorded
-agent_opening: {enabled: true, mode: scripted}
+# the agent opens the call (tau2.opening); prompted: always the kickoff, no recorded greeting
+agent_opening: {enabled: true, mode: prompted, user_fallback_s: 12.0}   # the agent greets first by itself (kickoff), the user starts after 12 s of agent silence
 
 # The harness's loader asks for a settings block with a true or false audio_visual.  The rest are the
 # page's lever defaults: web/tools/world-settings.mjs reads them, web/vite.config.js builds them into the page
@@ -168,7 +168,8 @@ call:
   stall_watchdog_s: 45.0            # no server message this long while a reply is owed: the call ends as a stall
   compression: {trigger_tokens: 110000, target_tokens: 60000}
   vad: {start_sensitivity: START_SENSITIVITY_HIGH, end_sensitivity: END_SENSITIVITY_HIGH, prefix_padding_ms: 100, silence_duration_ms: 600}
-  user_gap_s: 1.0                   # the user's reply is due once the assistant has been quiet this long (Tau Voice)
+  user_gap_s: 0.4                   # (was 1.0) the user's reply is due once the assistant has been quiet this long
+  user_self_gap_s: 2.0              # the user's next line starts no sooner than this after the user's own last line ended (0 is off)
   seed: 1                           # the city's random seed (the crowd), recorded; a replay uses the call's
   warmup_ticks: 72                  # world ticks (1/24 s) before the call's clock starts: the camera settles
 #  the listening walker: the shared
@@ -178,11 +179,13 @@ call:
 duplex:
   enabled: true
   backchannel: true
-  cut_in: false                    # the "agent is wrong" cut-in: the walker's user model has no cut-in line yet
-  yield_on_overlap: false          # he does not stop his own line when talked over (his lines carry the task's requests)
+  filler: true                     # the thinking sound, Computer use rules (listening.thinking_sound_due)
+  cut_in: true                     # the "agent is wrong" cut-in, by VAP only (was off)
+  yield_on_overlap: true           # 1.0 s talked over, 5.0 s after the user's own cut-in
+  listening: {cutin_deadline_s: .inf}   # no forced cut-in deadline
   ears: auto                       # vap live (the sidecar, $LAB_VAP_URL or 127.0.0.1:8890), stub offline
-  aux: auto                        # the auxiliary LLM: the user section's line model (Luna, Astra fallback) live, stub offline
-  aux_llm: {timeout_s: 5.0, max_completion_tokens: 200}   # over the user section's model, route and prices
+  aux: auto                        # the auxiliary LLM: the user section's line model (Luna, GPT-5.6 Luna fallback) live, stub offline
+  aux_llm: {timeout_s: 5.0, num_retries: 0, max_completion_tokens: 200}   # over the user section's model, route and prices
   vap_url: null
   bc_hold_s: 3.0                   # a backchannel the server took as a turn: his next line waits for the assistant to go on, at most this long
   stub_window_s: 1.2               # offline ears: room for a sound for this long after each finished sentence
@@ -190,12 +193,14 @@ user:
   # the user simulator's line model (GPT-6 Luna on our Azure eu2 resource, effort none) and its fallback (tau2.user.fallback)
   model: azure/responses/gpt-6-luna
   api_base: https://speech-ai-eu2-resource.services.ai.azure.com
-  fallback_model: azure/responses/gpt-6-astra
+  fallback_model: azure/gpt-5.6-luna
+  fallback_reasoning_effort: none
   reasoning_effort: none
-  timeout_s: 12.0
+  timeout_s: 10.0
+  num_retries: 1
   max_completion_tokens: 800
   tts_model: eleven_v4_turbo        # tau2.user.spoken_lines TTS_MODELS_USD_PER_1K
   frame_to_user: true               # the user's clean glasses frame (no HUD) goes with each decision, at low detail
   prices:                           # USD per 1M tokens (in, out): Luna booked at the OpenRouter rate, as Smart home world does
     azure/responses/gpt-6-luna: {in: 0.10, out: 0.50}
-    azure/responses/gpt-6-astra: {in: 10.0, out: 50.0}
+    azure/gpt-5.6-luna: {in: 0.22, out: 1.32}   # the fallback

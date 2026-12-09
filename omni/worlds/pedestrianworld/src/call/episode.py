@@ -26,6 +26,7 @@ import time
 import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
+from tau2.user.listening import _FILLER_ONLY  # a bare filler line is silence
 from typing import Any, Optional
 
 import numpy as np
@@ -198,6 +199,7 @@ class Episode:
         self.max_call_s = float(cfg.get("max_call_s") or call_cap_s("pedestrianworld"))
         self.warm = int(cfg.get("warmup_ticks") or 72)
         self.user_gap_s = float(cfg.get("user_gap_s") or 1.0)
+        self.user_self_gap_s = float(cfg.get("user_self_gap_s") or 0.0)   # his next line starts no sooner than this after his own last line ended (0 is off)
         self.stall_s = float(cfg.get("stall_watchdog_s") or 45.0)
         # state
         self.end_reason: Optional[str] = None
@@ -273,7 +275,7 @@ class Episode:
         return any(c["id"] == cid and c["t"] <= t < c["t_end"] for c in self.cards)
 
     def agent_quiet(self, now: float) -> bool:
-        return not self.agent_speaking and now >= (self.session.play_end or 0.0) + 0.3 and self.pending_calls == 0
+        return not self.agent_speaking and now >= (self.session.play_end or 0.0) + 0.3 and self.pending_calls == 0 and not getattr(self.session, "in_progress", False)   # IN_PROGRESS: busy
 
     def user_busy(self, now: float) -> bool:
         return bool(getattr(self.voice, "speaking", False))
@@ -353,7 +355,7 @@ class Episode:
             ev = await self.session.next_event(0.2)
             now = self.now()
             if ev is None:
-                if self.reply_owed is False and self.pending_calls and now - self.last_server_t > self.stall_s:
+                if self.reply_owed is False and (self.pending_calls or getattr(self.session, "in_progress", False)) and now - self.last_server_t > self.stall_s:
                     self._end("stall", f"no server message for {self.stall_s:.0f} s with a tool reply owed")
                 continue
             self.last_server_t = now
@@ -1195,6 +1197,8 @@ class Episode:
                 continue   # a backchannel stopped the assistant: his next line waits for it to go on (at most bc_hold_s)
             if not self.agent_quiet(now) or now < (self.session.play_end or 0.0) + 0.2:
                 continue
+            if self.user_self_gap_s and now < getattr(self, "_user_spoke_t", -1e9) + self.user_self_gap_s:
+                continue   # the self gap (Tau Voice wait_to_respond_threshold_self)
             ev = self.silence.poll(now)
             if ev is not None:
                 self.w_events(ev.row())
@@ -1250,6 +1254,9 @@ class Episode:
     async def _decide_and_act(self, view: dict, turn_t0: Any, ev: Any, still: Any, now: float, follow: bool, reply: bool) -> None:
         """ the user loop's decision and act, moved out of ``_user_loop`` unchanged so ``user_deciding`` wraps it."""
         d = await asyncio.to_thread(self.user.decide, view)
+        if d.say and d.source == "model" and not d.plot_key and _FILLER_ONLY.match(str(d.say).strip()):   # Computer use's rule: a bare filler line is silence
+            self.event("filler_line_dropped", text=d.say)
+            d.say = None
         if d.source == "model" and d.moves and self.last_agent_end != turn_t0:
             # the decision was made on an older agent turn; a newer one has ended since, so its moves are dropped
             # (the line stays) and the user answers the newer turn

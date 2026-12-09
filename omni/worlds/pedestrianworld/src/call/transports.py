@@ -27,6 +27,12 @@ LIVE_PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGener
 ENDPOINT = "wss://generativelanguage.googleapis.com" + LIVE_PATH
 MODEL = "models/gemini-3.8-live"
 PRICE_PER_M = {"audio_in": 3.00, "image_in": 1.00, "text_in": 0.75, "text_out": 4.50, "audio_out": 12.00, "thinking": 12.00}
+# Gemini 4 Live: the same list prices as Gemini 3.8 Live, but
+# thinking tokens bill as output text (4.50), thinkingConfig.thinkingLevel HIGH sent explicitly, tools NON_BLOCKING only and no
+# FunctionResponse.scheduling. Exact name only, never a prefix match.
+GEM4_MODEL = "gemini-4-live"
+GEM4_THINKING_LEVEL = "HIGH"
+PRICE_PER_M_GEM4 = {"audio_in": 3.00, "image_in": 1.00, "text_in": 0.75, "text_out": 4.50, "audio_out": 12.00, "thinking": 4.50}
 
 
 def _prices(audio_in: float = 0.0, image_in: float = 0.0, text_in: float = 0.0, text_out: float = 0.0, audio_out: float = 0.0) -> dict:
@@ -74,6 +80,8 @@ class AgentRoute:
     prices: dict
     price_source: str
     setup_timeout_s: Optional[float] = None  # None: the wire session's default
+    scheduling: bool = True  # False (Gemini 4 Live): a tool response carries no FunctionResponse.scheduling
+    thinking_level: Optional[str] = None  # Gemini 4 Live: thinkingConfig.thinkingLevel in the setup
 
     @property
     def health_url(self) -> Optional[str]:
@@ -90,7 +98,7 @@ class AgentRoute:
 
     def as_dict(self) -> dict:
         return {"model": self.model, "endpoint": self.endpoint, "bridge": self.bridge, "prices_usd_per_m": dict(self.prices),
-                "price_source": self.price_source}
+                "price_source": self.price_source, "scheduling": self.scheduling, "thinking_level": self.thinking_level}
 
 
 def agent_route(model: str, bridge_port: Optional[int] = None) -> AgentRoute:
@@ -102,8 +110,13 @@ def agent_route(model: str, bridge_port: Optional[int] = None) -> AgentRoute:
         if bridge_port is not None:
             raise ValueError(f"{bare} is served by Google, not a local bridge; drop the bridge port")
         return AgentRoute(bare, ENDPOINT, False, dict(PRICE_PER_M), "Gemini 3.8 Live list prices")
+    if bare == GEM4_MODEL:
+        if bridge_port is not None:
+            raise ValueError(f"{bare} is served by Google, not a local bridge; drop the bridge port")
+        return AgentRoute(bare, ENDPOINT, False, dict(PRICE_PER_M_GEM4), "Gemini 4 Live list prices, thinking tokens as output text",
+                          scheduling=False, thinking_level=GEM4_THINKING_LEVEL)
     if bare not in BRIDGES:
-        raise ValueError(f"no route for agent model {model!r}; known: {[MODEL[7:]] + sorted(BRIDGES)}")
+        raise ValueError(f"no route for agent model {model!r}; known: {[MODEL[7:], GEM4_MODEL] + sorted(BRIDGES)}")
     from tau2.voice.audio_native.gemini.live_config import LOCAL_BRIDGE_MODELS
 
     if bare not in LOCAL_BRIDGE_MODELS:  # the harness's capability check would refuse its setup
@@ -242,6 +255,7 @@ class HomeLiveSession:
         self._send_order = asyncio.Lock()
         self.images_as_frames: list = []  # [{t, call_id, name, bytes, via}] not yet taken by the episode's record
         self.route = route
+        self.in_progress = False  # Gemini 4 Live: turnComplete with interactionStatus IN_PROGRESS seen, no IDLE since (the agent is busy)
         self.prices = dict(route.prices) if route is not None else dict(PRICE_PER_M)  # the episode prices usage with these
         self.spend_tag = route.spend_tag if route is not None else "gemini live"  # the spend log's row label
         if route is not None:
@@ -285,6 +299,11 @@ class HomeLiveSession:
             if isinstance(it, dict) and it.get("text"):
                 self.queue.put_nowait(TextChunk(t, it["text"], "input_transcript"))
             if sc.get("turnComplete"):
+                if sc.get("interactionStatus"):  # Gemini 4 Live: IN_PROGRESS (after the lead-in, the tool call follows 1.5 to 2.5 s later at HIGH
+                    # thinking) means the agent is BUSY, the same state as an open tool call: no reply timer, no stop. Only IDLE ends the agent's turn. The
+                    # generation still closes at either (transcript rows as with 3.8); the flag ``in_progress`` is what the episode reads.
+                    self.in_progress = sc.get("interactionStatus") == "IN_PROGRESS"
+                    self.queue.put_nowait(OtherEvent(t, "interaction_status", {"status": sc.get("interactionStatus")}))
                 self.queue.put_nowait(TurnComplete(t))
             for k in ("generationComplete", "interrupted"):
                 if sc.get(k):
@@ -348,6 +367,9 @@ class HomeLiveSession:
         # the user a question); WHEN_IDLE otherwise
         frs = [{"id": r["id"], "name": r["name"], "response": {"output": r["result"]} if "error" not in r["result"] else {"error": r["result"]},
                 "scheduling": r.get("scheduling") or "WHEN_IDLE"} for r in responses]
+        if self.route is not None and not self.route.scheduling:  # Gemini 4 Live: no FunctionResponse scheduling
+            for fr in frs:
+                fr.pop("scheduling", None)
         for fr, r in zip(frs, responses):  # image parts inside the FunctionResponse (path F of the harness's calc adapter)
             if r.get("parts"):
                 fr["parts"] = list(r["parts"])
