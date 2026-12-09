@@ -217,8 +217,10 @@ AUX_USAGE: list = []   # every aux call of this process (run_live sums it per ca
 def luna_aux() -> Callable[[str], dict]:
     """gpt-5.6-luna on Azure as the listener's auxiliary LLM (the harness lists GPT-6 Luna first; this VM's env has
  only the 5.6 deployment). One user message, the harness's own prompt; the reply is the JSON line it asks for."""
-    from .models import AzureResponsesBackend, build_user_backend
-    chain = [(AzureResponsesBackend("gpt-6-luna", "gpt-6-luna"), "gpt-6-luna"), (build_user_backend(), "gpt-5.6-luna")]
+    from .models import AzureResponsesBackend
+    # the auxiliary LLM: azure/responses/gpt-6-luna effort none, timeout 5 s, no retry, fallback azure/responses/gpt-5.6-luna effort none
+    chain = [(AzureResponsesBackend("gpt-6-luna", "gpt-6-luna", effort="none", timeout=5.0), "gpt-6-luna"),
+             (AzureResponsesBackend("gpt-5.6-luna", "gpt-5.6-luna", effort="none", timeout=5.0), "gpt-5.6-luna")]
     if os.environ.get("MC_AUX_MODEL") == "gpt-5.6-luna":
         chain = chain[1:]
 

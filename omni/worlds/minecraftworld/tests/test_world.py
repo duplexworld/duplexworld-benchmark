@@ -73,3 +73,67 @@ def test_engine_form():
         for s, s0 in zip(e["stages"], doc["stages"]):
             assert s["max_hold_s"] == s0["station"]["max_hold_s"] and "max_hold_s" not in s["station"]
             assert s["wrong_oracle"]["actions"] == s0["wrong_oracle"]
+
+
+def test_interaction_state_busy_is_not_idle():
+    """Gemini 4 Live: turnComplete with interactionStatus IN_PROGRESS is the agent BUSY (the tool call follows the lead-in);
+    only IDLE is the end of its turn. 3.8 Live sends no status: every turnComplete is idle, as before."""
+    sys.path.insert(0, str(WORLD / "engine"))
+    from harness.live import call as L
+    assert L.interaction_state({"turnComplete": True, "interactionStatus": "IN_PROGRESS"}) == "busy"
+    assert L.interaction_state({"turnComplete": True, "interactionStatus": "IDLE"}) == "idle"
+    assert L.interaction_state({"interactionStatus": "IDLE"}) == "idle"
+    assert L.interaction_state({"turnComplete": True}) == "idle"        # 3.8 Live
+    assert L.interaction_state({"generationComplete": True}) is None
+    rig = object.__new__(L.LiveRig)
+    rig.pending_tools, rig.playout_end, rig.cur, rig.in_progress_t = 0, 0.0, None, 100.0
+    class C:
+        t = 101.0
+        def now(self): return self.t
+    rig.clock = C()
+    assert rig.copilot_busy()                       # lead-in ended, tool not yet called: busy, no reply timer
+    rig.clock.t = 100.0 + L.IN_PROGRESS_MAX_S + 1
+    assert not rig.copilot_busy()                   # the safety net
+    rig.in_progress_t = None
+    assert not rig.copilot_busy()
+
+
+def test_silence_policy_notes_and_nudge():
+    """the shared silence rule drives the player's notes: a note at 4 s of quiet, again every 4 s, a nudge at 12 s
+    with nothing happening; a tool running or a screen change holds the nudge but not the note."""
+    from tau2.user import silence as S
+    c = S.SilenceClock(t0=0.0, world="minecraftworld", scene="your screen", agent="the copilot", tools_visible=False)
+    assert c.poll(3.9) is None
+    n1 = c.poll(4.1)
+    assert n1.kind == "note" and "4 s" in n1.text
+    assert c.poll(6.0) is None
+    assert c.poll(8.2).kind == "note"
+    nud = c.poll(12.2)
+    assert nud.kind == "nudge" and "Check in now" in nud.text
+    c2 = S.SilenceClock(t0=0.0, world="minecraftworld", scene="your screen", agent="the copilot", tools_visible=False)
+    c2.scene_change(11.0)                        # something moved on the screen: no nudge
+    assert c2.poll(12.5).kind == "note"
+    st = c2.record()["settings"]
+    assert (st["note_after_s"], st["nudge_after_s"], st["repeat_note_every_s"]) == (4.0, 12.0, 4.0)
+
+
+def test_live_call_silence_tick_feeds_the_clock_and_notes_the_player():
+    sys.path.insert(0, str(WORLD / "engine"))
+    from types import SimpleNamespace
+    from harness.live import call as L
+    from tau2.user import silence as S
+    notes = []
+    now = [0.0]
+    c = object.__new__(L.LiveStageCall)
+    c.sil = S.SilenceClock(t0=0.0, world="minecraftworld", scene="your screen", agent="the copilot", tools_visible=False)
+    c._sil_agent_on, c._sil_events_n = False, 0
+    c.u = SimpleNamespace(note=notes.append)
+    c.dx = SimpleNamespace(now=0.0)
+    c.rig = SimpleNamespace(playout_end=0.0, cur=None, last_output_t=0.0, listen_rows=[], engine=SimpleNamespace(raw=SimpleNamespace(events=[])))
+    for t in (1.0, 4.2):
+        c.dx = SimpleNamespace(now=t)
+        c.silence_tick()
+    assert len(notes) == 1 and "(both quiet for 4 s" in notes[0]
+    c.dx = SimpleNamespace(now=12.5)
+    c.silence_tick()
+    assert any("Check in now" in n for n in notes) and [r["kind"] for r in c.rig.listen_rows] == ["silence_note", "silence_nudge"]

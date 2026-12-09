@@ -504,11 +504,13 @@ class StageUser:
             self.system = system
         if reminder is not None:
             self.reminder = reminder.strip()
-        from .models import AzureResponsesBackend, azure_backend
+        from .models import AzureResponsesBackend
         import os as _os   # MC_USER_EFFORT (none, low, ...): the player model's reasoning effort, "none" by default
-        self.backend = backend or AzureResponsesBackend("gpt-6-luna", "gpt-6-luna",
-                                                        effort=_os.environ.get("MC_USER_EFFORT", "none"))
-        self.fallback = fallback or azure_backend("AZURE_OPENAI_GPT_56_LUNA_DEPLOYMENT", "gpt-5.6-luna")
+        # the user line: azure/responses/gpt-6-luna effort none, timeout 10 s, 1 retry, then the fallback
+        # azure/responses/gpt-5.6-luna effort none (the Responses route carries tools and the effort; chat completions did not)
+        eff = _os.environ.get("MC_USER_EFFORT", "none")
+        self.backend = backend or AzureResponsesBackend("gpt-6-luna", "gpt-6-luna", effort=eff, timeout=10.0)
+        self.fallback = fallback or AzureResponsesBackend("gpt-5.6-luna", "gpt-5.6-luna", effort=eff, timeout=10.0)
         self.msgs: list = []
         self.prompts: list = []   # user_prompts.jsonl
 
@@ -528,7 +530,7 @@ class StageUser:
             msgs.append({"role": "user", "content": "", "image_b64": base64.b64encode(frame).decode()})
         msgs.append({"role": "system", "content": self.reminder})
         rep, model, err = None, "gpt-6-luna", None
-        for be, label in ((self.backend, "gpt-6-luna"), (self.fallback, "gpt-5.6-luna")):
+        for be, label in ((self.backend, "gpt-6-luna"), (self.backend, "gpt-6-luna"), (self.fallback, "gpt-5.6-luna")):   # primary, 1 retry, fallback
             try:
                 t0 = time.time()
                 rep = be.chat(msgs, self.tools)

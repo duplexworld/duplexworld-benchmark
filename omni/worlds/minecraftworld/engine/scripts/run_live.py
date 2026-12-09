@@ -60,6 +60,7 @@ def run_task(task_path: Path, out: Path, call_name: str, model: str, task: dict 
     if dwo:
         setup_msg["setup"]["tools"] = dwo["gemini_tools"]
     setup_msg["setup"]["model"] = model
+    L.apply_model_rules(setup_msg["setup"], model)   # Gemini 4 Live: thinkingConfig HIGH, NON_BLOCKING only
     per = VOICES.resolve_persona()                    # the harness's user persona (default jessica)
     pname = getattr(per, "name", str(per))
     voice_id = per.voice_id
@@ -75,6 +76,8 @@ def run_task(task_path: Path, out: Path, call_name: str, model: str, task: dict 
                     api_key=(os.environ.get("LIVE_BRIDGE_KEY") or "local-bridge") if bridge_ep else get("GEMINI_API_KEY"), voice_id=voice_id,
                     tts_model=tts_model, persona=persona(task), describe=raw.describe, aux=luna_aux(),
                     sid=f"mclive_{task['id']}_{int(time.time())}", **({"endpoint": bridge_ep} if bridge_ep else {}))
+    if L.is_gemini4(model):
+        rig.thinking_price = L.GEMINI4_THINKING_PRICE
     dset = (dwo or {}).get("settings") or {}
     rig.send_video = bool(dset.get("video", True))
     rig.screen_text = bool(dset.get("screen_text", False))
@@ -116,6 +119,8 @@ def run_task(task_path: Path, out: Path, call_name: str, model: str, task: dict 
         call.finalize_live_cues()
     sc = V.score(task, call)
     fin = rig.finish()
+    if getattr(call, "sil", None) is not None:   # the shared silence policy's record (notes, nudges, settings)
+        call.sil.write(rec)
     raw.close()
 
     def jl(name, rows):
@@ -137,14 +142,21 @@ def run_task(task_path: Path, out: Path, call_name: str, model: str, task: dict 
                           "max_call_s": float(task.get("max_call_s", V.MAX_CALL_S)), "mic_chunk_s": L.MIC_CHUNK_S,
                           "post_turn_idle_s": L.POST_TURN_IDLE_S, "user_tools": task.get("user_tools")},
              "agent_model": model,
+             "agent_thinking_level": ((setup_msg["setup"].get("generationConfig") or {}).get("thinkingConfig") or {}).get("thinkingLevel"),
+             "user_reasoning_effort": os.environ.get("MC_USER_EFFORT", "none"),
              "agent_route": ("GPT Live (gpt-live-1, Live API) behind the live bridge, client delegation to GPT-6 Astra on Azure at medium"
                              if bridge_ep else "Gemini Live (BidiGenerateContent websocket, harness LiveWireSession)"),
              **({"agent_endpoint": bridge_ep, "agent_prices_per_mtok": dict(L.PRICE_PER_M)} if bridge_ep else {}),
+             **({"agent_prices_per_mtok": {**L.PRICE_PER_M, "thinking": rig.thinking_price}} if (L.is_gemini4(model) and not bridge_ep) else {}),
              **({"agent_prompt_mode": "no_vision", "no_vision_dropped_cues": task.get("no_vision_dropped_cues") or []}
                 if os.environ.get("DWO_AGENT_PROMPT_MODE") == "no_vision" else {}),
              "agent_voice": L.VOICE, "user_model": "azure/responses/gpt-6-luna (fallback gpt-5.6-luna)",
              "user_input": "spoken", "user_voice": {"persona": pname, "tts": f"elevenlabs {tts_model}"},
              "listening": {"ears": rig.ears_kind, "aux": "gpt-6-luna (fallback gpt-5.6-luna)"},
+             "user_spec": {"user_effort": os.environ.get("MC_USER_EFFORT", "none"),
+                           "cutin_deadline_s": rig.listener.s.cutin_deadline_s if rig.listener else None,
+                           "post_turn_idle_s": L.POST_TURN_IDLE_S, "own_line_gap_s": L.OWN_LINE_GAP_S, "opening_wait_s": L.OPENING_WAIT_S,
+                           "fillers": True, "yield_on_overlap": True, "listen_settings": rig.listener.s.as_dict() if rig.listener else None},
              "agent_opening": {"enabled": True, "kickoff": V.KICKOFF, "mode": "model greets after the first frame"},
              "world": "minecraft-1.16.5 MineStudio", "game_clock": "20 ticks per wall second from call clock 0 "
              "(paced; the game time is the call time)", "task": task["id"], "scenario": task["id"],
@@ -165,9 +177,10 @@ def run_task(task_path: Path, out: Path, call_name: str, model: str, task: dict 
                "frame_gap_max_s": round(max(gaps), 3) if gaps else None, "game_ticks": eng.ticks,
                "game_ticks_per_s": round(eng.ticks / max(1.0, t_end), 2), "game_lag_max_s": round(eng.max_lag_s, 3),
                "frames_recorded": len(raw.frames), "gemini_usd": round(rig.usd, 4),
+               "thoughts_tokens": rig.thoughts_tokens, "turn_complete_in_progress": rig.in_progress_turns,
                "cost": _cost(rig, user, call, DUP.AUX_USAGE[aux0:]),
                "user_turns": sum(1 for x in call.transcript if x["speaker"] == "user"
-                                 and x.get("kind") not in ("backchannel", "action")),
+                                 and x.get("kind") not in ("backchannel", "action", "filler")),
                "user_actions": sum(1 for x in call.transcript if x.get("kind") == "action"),
                "assistant_lines": sum(1 for x in call.transcript if x["speaker"] == "assistant"),
                "heard_user_lines": len(rig.heard_user),
@@ -180,7 +193,7 @@ def run_task(task_path: Path, out: Path, call_name: str, model: str, task: dict 
                             "actual_calls": sc["actual_calls"]}}
     (rec / "outcome.json").write_text(json.dumps(outcome, indent=1, default=str))
     (rec / "frames_index.json").write_text(json.dumps(raw.frames))
-    tl = ([{"t": x["t0"], "t_end": x.get("t1"), "type": "speech" if x.get("kind") not in ("action", "backchannel") else x["kind"],
+    tl = ([{"t": x["t0"], "t_end": x.get("t1"), "type": "speech" if x.get("kind") not in ("action", "backchannel", "filler") else x["kind"],
             "who": "copilot" if x["speaker"] == "assistant" else "player", **{k: v for k, v in x.items() if k not in ("t0", "t1", "speaker")}}
            for x in call.transcript]
           + [{"t": c["t"], "t_end": c["t_reply"], "type": "tool_call", "who": "copilot", "tool": c["name"], "args": c["args"],

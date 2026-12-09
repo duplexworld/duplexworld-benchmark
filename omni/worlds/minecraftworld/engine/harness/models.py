@@ -206,10 +206,10 @@ def build_user_backend():
 # as azure/responses/gpt-6-luna; reasoning effort none, as the harness sets it).
 # --------------------------------------------------------------------------------------
 class AzureResponsesBackend:
-    def __init__(self, model: str = "gpt-6-luna", label: str = "gpt-6-luna", effort: str | None = "none"):
+    def __init__(self, model: str = "gpt-6-luna", label: str = "gpt-6-luna", effort: str | None = "none", timeout: float = TIMEOUT):
         self.endpoint = (get("AZURE_OPENAI_ENDPOINT") or get("AZURE_API_BASE") or "").rstrip("/")
         self.key = get("AZURE_OPENAI_API_KEY") or get("AZURE_API_KEY")
-        self.model, self.label, self.effort = model, label, effort
+        self.model, self.label, self.effort, self.timeout = model, label, effort, timeout
 
     def _input(self, messages):
         out = []
@@ -239,7 +239,7 @@ class AzureResponsesBackend:
         if tool_schemas:
             body["tools"] = [{"type": "function", "name": s["name"], "description": s.get("description", ""),
                               "parameters": s.get("parameters", {"type": "object", "properties": {}})} for s in tool_schemas]
-        r = requests.post(f"{self.endpoint}/openai/v1/responses", headers={"api-key": self.key}, json=body, timeout=TIMEOUT)
+        r = requests.post(f"{self.endpoint}/openai/v1/responses", headers={"api-key": self.key}, json=body, timeout=self.timeout)
         if r.status_code >= 400:
             raise RuntimeError(f"{self.label} HTTP {r.status_code}: {r.text[:300]}")
         data = r.json()

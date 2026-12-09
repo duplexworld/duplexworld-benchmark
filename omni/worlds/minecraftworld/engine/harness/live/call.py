@@ -24,6 +24,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -43,7 +44,9 @@ FRAME_W, FRAME_H, FRAME_Q = 1280, 720, 95
 RECORD_FPS = 10.0             # frames kept for the call video (the copilot gets 1 a second); 10 so her walking shows
 RECORD_W, RECORD_H, RECORD_Q = 960, 540, 85   # 4 fps at 1280x720 filled the shared disk
 MIC_CHUNK_S = 0.1
-POST_TURN_IDLE_S = 1.0        # HomeWorld post_tool_idle_s / user_gap_s
+POST_TURN_IDLE_S = 0.4        # the user replies 0.4 s after the agent goes quiet; the 6 s no-turnComplete fallback below stays as a safety net
+OWN_LINE_GAP_S = 2.0          # never sooner than this after the user's own last line ended
+OPENING_WAIT_S = 12.0         # the agent greets first; after 12 s without a word the user starts
 NO_REPLY_S = 12.0             # no copilot output this long after her line: its turn is over (turn_end fallback)
 CUT_IN_COOLDOWN_S = 15.0
 TPS = 20
@@ -53,7 +56,43 @@ PRICE_PER_M = {"AUDIO_in": 3.00, "IMAGE_in": 1.00, "VIDEO_in": 1.00, "TEXT_in": 
                "TEXT_out": 4.50, "AUDIO_out": 12.00, "thinking": 12.00}
 
 
-def usage_usd(u: dict) -> float:
+GEMINI4_MODEL = "models/gemini-4-live"   # exact id only, never a prefix match 
+GEMINI4_THINKING_LEVEL = "HIGH"          # sent explicitly in generationConfig.thinkingConfig.thinkingLevel
+GEMINI4_THINKING_PRICE = 4.50            # thinking tokens bill as text output (3.8 had none; the 3.8 row's 12.0 is kept for 3.8)
+
+
+def is_gemini4(model: Any) -> bool:
+    return str(model or "") in (GEMINI4_MODEL, "gemini-4-live")
+
+
+IN_PROGRESS_MAX_S = 45.0   # a turnComplete+IN_PROGRESS keeps the copilot "busy" at most this long (a safety net, never hit in a healthy call)
+
+
+def interaction_state(sc: dict) -> Optional[str]:
+    """Gemini 4 Live's idle signal : "idle" only for turnComplete with interactionStatus IDLE (or IDLE alone);
+    "busy" for turnComplete with IN_PROGRESS (the lead-in ended, the tool call is still to come); None otherwise. 3.8 Live
+    sends no interactionStatus: every turnComplete is "idle", as before."""
+    status = sc.get("interactionStatus")
+    if sc.get("turnComplete"):
+        return "busy" if status == "IN_PROGRESS" else "idle"
+    return "idle" if status == "IDLE" else None
+
+
+def apply_model_rules(setup: dict, model: str) -> dict:
+    """What the model needs on top of the 3.8 setup. Gemini 4 Live: thinkingConfig.thinkingLevel HIGH, every function
+    NON_BLOCKING (BLOCKING is rejected at setup; this world's tools already are), no other change. Any other model: as before."""
+    if not is_gemini4(model):
+        return setup
+    setup["model"] = GEMINI4_MODEL
+    setup["generationConfig"]["thinkingConfig"] = {"thinkingLevel": GEMINI4_THINKING_LEVEL}
+    for blk in setup.get("tools") or []:
+        for fd in blk.get("functionDeclarations") or []:
+            if fd.get("behavior") != "NON_BLOCKING":
+                raise ValueError(f"{fd.get('name')}: Gemini 4 Live takes NON_BLOCKING functions only, got {fd.get('behavior')!r}")
+    return setup
+
+
+def usage_usd(u: dict, thinking_price: float = PRICE_PER_M["thinking"]) -> float:
     usd, seen = 0.0, 0
     for d in u.get("promptTokensDetails") or []:
         n = int(d.get("tokenCount") or 0)
@@ -66,7 +105,7 @@ def usage_usd(u: dict) -> float:
         out_seen += n
         usd += n * PRICE_PER_M["AUDIO_out" if str(d.get("modality", "")).upper() == "AUDIO" else "TEXT_out"] / 1e6
     usd += max(0, int(u.get("responseTokenCount") or 0) - out_seen) * PRICE_PER_M["AUDIO_out"] / 1e6
-    usd += int(u.get("thoughtsTokenCount") or 0) * PRICE_PER_M["thinking"] / 1e6
+    usd += int(u.get("thoughtsTokenCount") or 0) * thinking_price / 1e6
     return usd
 
 
@@ -331,9 +370,19 @@ class LiveRig:
         self._listener_args = (aux, sid)
         self.cut_pending: Optional[dict] = None
         self._last_cut_t = -1e9
-        self.counts = {"backchannels_voiced": 0, "cut_ins": 0, "cut_ins_skipped": 0}
+        self.counts = {"yields": 0, "thinking_sounds": 0, "backchannels_voiced": 0, "cut_ins": 0, "cut_ins_skipped": 0}
         self.listen_rows: list = []
         self.agent_turn_no = 0
+        self.thinking_price = PRICE_PER_M["thinking"]   # run_live sets 4.50 for Gemini 4 Live
+        self.thoughts_tokens = 0
+        self.user_writing = False      # the user's next line is being written (the thinking sound's rule)
+        self.decide_n = 0
+        self._filler_for = -1
+        self._line: Any = None         # the line the user is saying (t0, over_agent), for the yield rule
+        self._overlap: Any = None
+        self.last_own_end = -1e9
+        self.in_progress_turns = 0
+        self.in_progress_t: Optional[float] = None
         self.listener: Any = None
         self.ears_kind = "stub"
 
@@ -351,7 +400,8 @@ class LiveRig:
     def _on_message(self, t: float, msg: dict) -> None:
         self._raw(t, msg)
         if isinstance(msg.get("usageMetadata"), dict):
-            self.usd += usage_usd(msg["usageMetadata"])
+            self.usd += usage_usd(msg["usageMetadata"], self.thinking_price)
+            self.thoughts_tokens += int(msg["usageMetadata"].get("thoughtsTokenCount") or 0)
         sc = msg.get("serverContent") if isinstance(msg.get("serverContent"), dict) else {}
         for p in (sc.get("modelTurn") or {}).get("parts") or []:
             if p.get("thought"):
@@ -384,9 +434,20 @@ class LiveRig:
                 self.cur["cut_at"] = round(t, 3)
             if self.listener is not None:
                 self.listener.agent_interrupted(t)
-        if sc.get("turnComplete"):
+        # Gemini 4 Live: a turnComplete with interactionStatus IN_PROGRESS is a tool call still open, not idle; IDLE is idle.
+        # (3.8 Live sends no interactionStatus: every turnComplete counts, as before)
+        state = interaction_state(sc)
+        if state == "idle":
             self.last_turn_complete_t = t
+            self.in_progress_t = None
+            if sc.get("turnComplete"):
+                self._close_row()
+        elif state == "busy":   # the agent is busy: the same state as an open tool call (no reply timer runs)
             self._close_row()
+            self.in_progress_turns += 1
+            self.in_progress_t = t
+        if sc.get("interrupted"):
+            self.in_progress_t = None
         it = sc.get("inputTranscription")
         if isinstance(it, dict) and it.get("text"):
             self.heard_user.append({"t": round(t, 3), "text": it["text"]})
@@ -425,6 +486,9 @@ class LiveRig:
     # -------------------------------------------------------------- tools
     async def _run_tools(self, t: float, calls: list) -> None:
         frs = []
+        sil = getattr(self.call, "sil", None)
+        if sil is not None:
+            sil.tool_running(True, self.clock.now())
         try:
             for c in calls:
                 t_call = self.clock.now()
@@ -444,6 +508,8 @@ class LiveRig:
         except Exception as e:  # noqa: BLE001
             self._sent("tool_reply_failed", error=repr(e)[:200])
         finally:
+            if sil is not None:
+                sil.tool_running(False, self.clock.now())
             self.pending_tools -= 1
             self.last_output_t = self.clock.now()
 
@@ -495,6 +561,9 @@ class LiveRig:
                     self.listener.system_prompt = self.persona + "\nIn their game right now: " + self.describe() + "."
                 act = self.listener.step(now, user_talking=bool(self.mic.speaking), line_pending=self.cut_pending is not None,
                                          may_react=self.agent_turn_no > 0)
+                self._yield_check(now)
+                if act is None and self.agent_turn_no > 0:
+                    self._maybe_filler(now)
                 if act and act.get("do") == "backchannel" and not self.mic.speaking:
                     self.loop.create_task(self._backchannel(act))
                 elif act and act.get("do") == "cut_in":
@@ -506,6 +575,52 @@ class LiveRig:
                     self.cut_pending = {"t": round(now, 3), "why": act.get("why"), "by": act.get("by")}
             except Exception as e:  # noqa: BLE001 - listening never stops the call
                 self.listen_rows.append({"t": round(now, 3), "kind": "listen_error", "error": repr(e)[:200]})
+
+    def _yield_check(self, now: float) -> None:
+        """while the user's line plays, the copilot's audio over it for 1 s (5 s after the user's own cut-in) makes the user stop."""
+        from tau2.user.listening import OverlapClock, yield_threshold
+        line = self._line
+        if line is None or not self.mic.speaking:
+            self._overlap = None
+            return
+        if self._overlap is None:
+            self._overlap = OverlapClock()
+        s = self.listener.s
+        thr = yield_threshold(bool(line["over_agent"]), s.yield_when_talked_over_s, s.yield_when_interrupting_s)
+        overlap = self._overlap.feed(now, self.listener.audible(now))
+        if overlap >= thr and hasattr(self.mic, "cut"):
+            t_cut = self.mic.cut()
+            if t_cut is not None:
+                self.counts["yields"] += 1
+                self._listen_log("yield", {"line_t0": round(line["t0"], 3), "overlap_s": round(overlap, 3), "threshold_s": thr, "t_cut": round(t_cut, 3)})
+
+    def _maybe_filler(self, now: float) -> None:
+        """the thinking sound, Computer use's rule (thinking_sound_due): the user's reply is being written, the copilot
+        spoke and its last sentence asked the user something, 0.5 to 2.0 s of quiet, once per reply."""
+        from tau2.user.listening import thinking_sound_due
+        L = self.listener
+        if self._filler_for == self.decide_n or self.mic.speaking:
+            return
+        quiet = (now - L.quiet_since) if L.quiet_since is not None else None
+        if thinking_sound_due(reply_being_written=self.user_writing, new_reply=self._filler_for != self.decide_n,
+                              agent_spoke=bool(L.last_sentence), turn_open=L.turn_open, agent_talking=L.agent_talking,
+                              user_talking=bool(self.mic.speaking), quiet_s=quiet, last_sentence=L.last_sentence):
+            self._filler_for = self.decide_n
+            self.loop.create_task(self._filler())
+
+    async def _filler(self) -> None:
+        t0 = self.clock.now()
+        try:
+            t1 = await self.mic.say("[hesitates] um", kind="filler")
+        except Exception:  # noqa: BLE001
+            return
+        if t1 is None:
+            return
+        self.counts["thinking_sounds"] += 1
+        self.listener.user_said(t0, t1, "um", "filler")
+        self.call.transcript.append({"t0": round(t0, 3), "t1": round(t1, 3), "speaker": "user", "text": "um", "kind": "filler",
+                                     "ask": self.call.stage_id})
+        self._listen_log("thinking_sound", {"t0": round(t0, 3), "t1": round(t1, 3), "decision": self.decide_n})
 
     async def _backchannel(self, act: dict) -> None:
         spoken = act.get("spoken") or act.get("words") or "mm-hm"
@@ -595,7 +710,8 @@ class LiveRig:
 
     def copilot_busy(self) -> bool:
         now = self.clock.now()
-        return self.pending_tools > 0 or self.playout_end > now or self.cur is not None
+        busy_status = self.in_progress_t is not None and now - self.in_progress_t < IN_PROGRESS_MAX_S
+        return self.pending_tools > 0 or self.playout_end > now or self.cur is not None or busy_status
 
     def finish(self) -> dict:
         self.raw_f.close()
@@ -645,11 +761,23 @@ class LiveDX:
         rig.cut_pending = None
         box: dict = {}
 
+        was_cut = bool(rig.cut_pending)
+
         def started(row: dict) -> None:
             box["t0"] = row["t"]
-        t1 = rig.run_coro(rig.mic.say(said, on_start=started), timeout=120)
+            rig._line = {"t0": row["t"], "over_agent": was_cut or rig.listener.audible(row["t"])}
+        if not was_cut:   # never sooner than 2.0 s after the user's own last line ended
+            while rig.clock.now() - rig.last_own_end < OWN_LINE_GAP_S:
+                time.sleep(0.05)
+        try:
+            t1 = rig.run_coro(rig.mic.say(said, on_start=started), timeout=120)
+        finally:
+            rig._line = None
+        rig.last_own_end = rig.clock.now()
         t0 = box.get("t0", t1)
         rig.listener.user_said(t0, t1, said, "line")
+        if getattr(rig.call, "sil", None) is not None:
+            rig.call.sil.speech("user", t1)
         rig.agent_turn_no += 1
         return t0, t1, said
 
@@ -669,6 +797,55 @@ class LiveStageCall(V.StageCall):
         super().__init__(*a, **k)
         self.rig = rig
         rig.call = self
+        _turn = self.u.turn   # the thinking sound's "reply being written" window, and a bare filler line is silence
+
+        def turn(*a: Any, **k: Any) -> dict:
+            rig.decide_n += 1
+            rig.user_writing = True
+            try:
+                d = _turn(*a, **k)
+            finally:
+                rig.user_writing = False
+            if d.get("say") and re.fullmatch(r"[\W_]*(um+|uh+|hm+|mm+|er+)[\W_]*", d["say"], re.I):
+                d["say"] = ""
+            return d
+
+        self.u.turn = turn
+        # the shared silence policy: a note after 4 s of quiet from both sides, again every 4 s, a forced check-in
+        # after 12 s with nothing happening (tau2.user.silence). Its instruction is added to the user's system prompt at run time (the
+        # frozen prompt files are untouched); the notes go in as system messages before the user's turn; silence.json is written at the end.
+        from tau2.user import silence as _sil
+        self.sil = _sil.SilenceClock(t0=0.0, world="minecraftworld", scene="your screen", agent="the copilot", tools_visible=False,
+                                     example="Hello? Are you still there?")
+        self.u.system = self.u.system + "\n\n" + _sil.user_instruction(agent="the copilot", scene="your screen",
+                                                                      example="Hello? Are you still there?")
+        self._sil_agent_on = False
+        self._sil_events_n = 0
+
+    def silence_tick(self) -> None:
+        """Feed the shared silence clock from the live call (the copilot's voice and tools, the game's events), then take its note or nudge."""
+        rig, now = self.rig, self.dx.now
+        talking = rig.playout_end > now or rig.cur is not None
+        if talking and not self._sil_agent_on:
+            self.sil.speaking("agent", True, now)
+        elif not talking and self._sil_agent_on:
+            self.sil.speaking("agent", False, max(rig.last_output_t, min(rig.playout_end, now)))
+        self._sil_agent_on = talking
+        n = len(self.rig.engine.raw.events)
+        if n != self._sil_events_n:
+            self._sil_events_n = n
+            self.sil.scene_change(now)
+        ev = self.sil.poll(now)
+        if ev is not None:
+            self.u.note(ev.text)
+            self.rig.listen_rows.append({"t": round(now, 3), "kind": "silence_" + ev.kind, "text": ev.text, "quiet_s": round(ev.quiet_s, 2)})
+
+    def user_turn(self, kind: str) -> str:
+        try:
+            self.silence_tick()
+        except Exception as e:  # noqa: BLE001 - the silence policy never stops the call
+            self.rig.listen_rows.append({"t": round(self.dx.now, 3), "kind": "silence_error", "error": repr(e)[:200]})
+        return super().user_turn(kind)
 
     def dispatch_tool(self, name: str, args: dict) -> Any:
         from ..tools_spec import dispatch
@@ -682,7 +859,7 @@ class LiveStageCall(V.StageCall):
             time.sleep(0.05)
         rig.run_coro(rig.wire.send_text(V.KICKOFF), timeout=10)
         rig._sent("kickoff", text=V.KICKOFF)
-        self.wait_copilot(self.dx.now, first_output_s=15.0)
+        self.wait_copilot(self.dx.now, first_output_s=OPENING_WAIT_S)
         if not any(x.get("kind") == "greeting" for x in self.transcript):
             self.transcript.append({"t0": round(self.dx.now, 3), "t1": round(self.dx.now, 3), "speaker": "assistant",
                                     "text": "", "kind": "greeting_missed", "ask": None})
