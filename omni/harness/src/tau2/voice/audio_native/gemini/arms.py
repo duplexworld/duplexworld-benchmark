@@ -34,7 +34,7 @@ from tau2.desktop.call import HOST_TOOLS, IMAGE_PERCEPTION_TOOLS, PERCEPTION_TOO
 from tau2.domains.calc.errors import CalcConfigError
 from tau2.worlds import WorldError
 from tau2.voice.audio_native.gemini.frame_sender import FramePolicy
-from tau2.voice.audio_native.gemini.live_config import LOCAL_BRIDGE_MODELS, BundleSetup, build_setup, encode_setup
+from tau2.voice.audio_native.gemini.live_config import LOCAL_BRIDGE_MODELS, BundleSetup, build_setup, encode_setup, model_caps
 
 if TYPE_CHECKING:
     from tau2.domains.calc.config import CalcConfig
@@ -397,6 +397,15 @@ def _build_message(call: Any, cfg: "CalcConfig", dec: Mapping[str, Any], src: st
     frames_enabled = call.setting("video")
     perception = call.perception_tools
     chosen = _apply_decisions(base, dec, src, passive_video=frames_enabled and not perception)
+    try:
+        caps = model_caps(cfg.calc.live.model)  # what the model refuses decides the tool path
+    except ValueError:  # an unknown model has no row: the G23 check below reports it
+        caps = None
+    if caps is not None and "BLOCKING" not in caps.behaviors:
+        chosen["perception_behavior"] = "NON_BLOCKING"
+    if caps is not None and not caps.scheduling:
+        chosen["perception_scheduling"] = None
+        chosen["ack_policy"] = "plain"  # an interim ack ("queued") ends the turn and the late final is then never spoken (probe ack2)
     if dec.get("tool_schema_style") not in (None, "parametersJsonSchema"):
         raise CalcConfigError(f"{src}: tool_schema_style={dec.get('tool_schema_style')!r} has no setup builder")
     noarg = dec.get("noarg_declaration") or "omit_parameters"
@@ -421,6 +430,9 @@ def _build_message(call: Any, cfg: "CalcConfig", dec: Mapping[str, Any], src: st
         behaviors=behaviors,
         omit_empty_parameters=noarg == "omit_parameters",
     )
+    if caps is not None and caps.thinking == "level":  # the thinking level is sent explicitly and kept in setup_sent.json
+        setup["setup"]["model"] = f"models/{cfg.calc.live.model}"
+        setup["setup"]["generationConfig"]["thinkingConfig"] = {"thinkingLevel": cfg.calc.live.reasoning_effort}
     # a local bridge model names itself in the setup, so G23 holds without editing the world's gemini_setup
     if cfg.calc.live.model in LOCAL_BRIDGE_MODELS:
         setup["setup"]["model"] = f"models/{cfg.calc.live.model}"

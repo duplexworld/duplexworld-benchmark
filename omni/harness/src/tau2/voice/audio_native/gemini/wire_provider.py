@@ -572,7 +572,7 @@ class GeminiWireProvider:
                         session_gen=gen,
                     ),
                     "turn_complete",
-                    {"reason": reason, "waiting_for_input": waiting, "item_id": item},
+                    {"reason": reason, "waiting_for_input": waiting, "item_id": item, "interaction_status": sc.get("interactionStatus")},
                 )
             )
             out.append(StampedEvent(t, gen, GeminiAudioDoneEvent(item_id=item)))

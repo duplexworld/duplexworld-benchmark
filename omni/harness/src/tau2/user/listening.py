@@ -161,14 +161,32 @@ def aux_prompt(system_prompt: str, history: str, task: str) -> str:
     return f"{system_prompt}\n\n<conversation_history>\n{history}\n</conversation_history>\n\n{task}"
 
 
+def first_json_object(raw: str) -> dict:
+    """The first valid JSON object in ``raw`` ({} when there is no brace). A greedy ``{.*}`` match would take two
+    objects on two lines (or text after the object) as one and raise "Extra data"; the first complete object wins.
+    Raises ValueError when a brace never starts a valid object."""
+    dec = json.JSONDecoder()
+    i, last_err = raw.find("{"), None
+    while i != -1:
+        try:
+            obj, _ = dec.raw_decode(raw, i)
+            if isinstance(obj, dict):
+                return obj
+        except json.JSONDecodeError as e:
+            last_err = e
+        i = raw.find("{", i + 1)
+    if last_err is not None:
+        raise last_err
+    return {}
+
+
 def parse_aux_reply(raw: Optional[str], *, n: int, sentence: str, t_sentence: Any, t_ready: Any, t0_perf: float,
                     last_kind: str = "") -> dict:
     """The auxiliary LLM's reply as a prepared reaction: ``{n, sentence, kind, words, filler, wrong, why, t_sentence,
  t_ready, latency_s}``. ``t_ready`` may be a callable (read after parsing). Raises on unreadable JSON (the caller
  logs it as an error and keeps no reaction)."""
     raw = (raw or "").strip()
-    m = re.search(r"\{.*\}", raw, re.S)
-    r = json.loads(m.group(0)) if m else {}
+    r = first_json_object(raw)
     kind = str(r.get("kind") or "none").lower()
     if kind not in BC_KINDS:
         kind = "none"

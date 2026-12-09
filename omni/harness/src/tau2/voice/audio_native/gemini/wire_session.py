@@ -138,6 +138,7 @@ class LiveWireSession:
         ping_timeout_s: float = 20.0,
         close_timeout_s: float = 5.0,
         mirror_scheduling: bool = False,
+        allow_scheduling: bool = True,
     ):
         parts = urlsplit(endpoint)
         if parts.scheme not in ("ws", "wss") or not parts.hostname:
@@ -164,6 +165,7 @@ class LiveWireSession:
         self._ping_timeout_s = ping_timeout_s
         self._close_timeout_s = close_timeout_s
         self._mirror_scheduling = mirror_scheduling
+        self._allow_scheduling = allow_scheduling  # False: gemini-4-live closes 1007 on any scheduling field
 
         self.session_gen: int = 0
         self.setup_sha256: str = ""
@@ -489,6 +491,8 @@ class LiveWireSession:
             raise ValueError(
                 f"scheduling must be one of {sorted(SCHEDULING_VALUES)}, got {scheduling!r}"
             )
+        if not self._allow_scheduling:
+            scheduling = None
         fr: dict[str, Any] = {"id": id, "name": name, "response": dict(response)}
         if scheduling is not None and self._mirror_scheduling:
             fr["response"]["scheduling"] = scheduling  # P3 placement fallback (12.1)

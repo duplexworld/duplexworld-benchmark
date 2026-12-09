@@ -582,6 +582,8 @@ class TriggerView:
     # last Gemini turnComplete (activity only, RV3 Issue 2)
     agent_turn_complete_t: Optional[float]
     world: WorldFlags
+    # the server reported turnComplete + IN_PROGRESS and nothing has ended it: the agent is busy (about to call a tool)
+    agent_interaction_open: bool = False
 
     def __post_init__(self) -> None:
         _check_finite(self.t_s, "TriggerView.t_s")

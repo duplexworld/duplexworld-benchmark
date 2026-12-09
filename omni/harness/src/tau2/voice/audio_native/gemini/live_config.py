@@ -117,6 +117,22 @@ GEMINI_MODEL_CAPS: dict[str, GeminiModelCaps] = {
         idle_signal="turn_complete",
         video=True,
     ),
+    # Probed on the Developer API: thinkingLevel
+    # MINIMAL/LOW/MEDIUM/HIGH (no budget, no XHIGH); BLOCKING declarations and FunctionResponse scheduling are rejected
+    # with 1007; idle is turnComplete with interactionStatus IDLE (IN_PROGRESS = a tool call is still open).
+    "gemini-4-live": GeminiModelCaps(
+        model="gemini-4-live",
+        thinking="level",
+        thinking_levels=("MINIMAL", "LOW", "MEDIUM", "HIGH"),
+        proactivity="omit",
+        affective_dialog=False,
+        behaviors=frozenset({"NON_BLOCKING"}),
+        send_behavior="NON_BLOCKING",
+        scheduling=False,
+        compression=True,
+        idle_signal="interaction_status",
+        video=True,
+    ),
 }
 
 
@@ -221,6 +237,12 @@ def validate_for(
         )
     if "thinkingConfig" in gen and caps.thinking == "omit":
         problems.append(f"thinkingConfig is not supported for {caps.model}")
+    if caps.thinking == "level":  # the level is sent explicitly and is the only thinking field
+        tc = gen.get("thinkingConfig") or {}
+        if tc.get("thinkingLevel") not in caps.thinking_levels:
+            problems.append(f"{caps.model} needs generationConfig.thinkingConfig.thinkingLevel in {list(caps.thinking_levels)}, got {tc.get('thinkingLevel')!r}")
+        if "thinkingBudget" in tc:
+            problems.append(f"thinkingBudget is rejected by {caps.model}; use thinkingLevel")
     if "enableAffectiveDialog" in gen and not caps.affective_dialog:
         problems.append(f"enableAffectiveDialog was removed for {caps.model}")
     if "proactivity" in setup and caps.proactivity == "omit":

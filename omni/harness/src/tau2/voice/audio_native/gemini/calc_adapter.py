@@ -527,7 +527,8 @@ class CalcGeminiAdapter(DiscreteTimeGeminiAdapter):
                     f"{tool} is declared {self._behaviors.get(tool)} in {self._setup.path.name} but "
                     f"agent_setup.perception_behavior is {agent_setup.perception_behavior} (ADAPTER 7.6)"
                 )
-        if agent_setup.perception_behavior == "NON_BLOCKING" and (
+        self._send_scheduling = model_caps(model).scheduling  # False: scheduling is never put on the wire
+        if agent_setup.perception_behavior == "NON_BLOCKING" and self._send_scheduling and (
             agent_setup.perception_scheduling not in SCHEDULING_VALUES
         ):
             raise ValueError(
@@ -553,6 +554,7 @@ class CalcGeminiAdapter(DiscreteTimeGeminiAdapter):
             ping_timeout_s=ping_timeout_s,
             close_timeout_s=close_timeout_s,
             mirror_scheduling=mirror_scheduling_in_response,
+            allow_scheduling=model_caps(model).scheduling,
         )
         self._close_timeout_s = close_timeout_s
         self._ack_wait_s = ack_wait_s
@@ -673,9 +675,14 @@ class CalcGeminiAdapter(DiscreteTimeGeminiAdapter):
         pacing = cfg.calc.pacing
         if live.transport != "wire":
             raise ValueError(f"live.transport must be 'wire', got {live.transport!r}")
-        if live.reasoning_effort is not None:
+        _caps = model_caps(live.model)  # 3.8 rejects thinkingConfig; gemini-4-live needs a level
+        if _caps.thinking == "omit" and live.reasoning_effort is not None:
             raise ValueError(
                 "live.reasoning_effort must be null for gemini-3.8-live (ADAPTER G2)"
+            )
+        if _caps.thinking == "level" and live.reasoning_effort not in _caps.thinking_levels:
+            raise ValueError(
+                f"live.reasoning_effort must be one of {list(_caps.thinking_levels)} for {live.model} (sent as thinkingLevel)"
             )
         return dict(
             endpoint=live.endpoint,
@@ -2119,6 +2126,9 @@ class CalcGeminiAdapter(DiscreteTimeGeminiAdapter):
         """Claim and send the one final response of ``entry``; True when it was written."""
         if not self.claim_response(entry.call_id, "final"):
             return False
+        scheduling_requested = scheduling
+        if not getattr(self, "_send_scheduling", True):  # the model rejects any scheduling field (close 1007)
+            scheduling = None
         heard = self.heard_note_fields(body_key, scheduling)  # X4, {} unless repeat_guard is heard_note
         if heard:
             body = {**body, **heard}
@@ -2147,6 +2157,7 @@ class CalcGeminiAdapter(DiscreteTimeGeminiAdapter):
                 "status": body.get("status"),
                 "is_error": body_key == "error",
                 "scheduling": scheduling,
+                **({"scheduling_requested_not_sent": scheduling_requested} if scheduling_requested != scheduling else {}),
                 "will_continue": will_continue,
                 "path": path,
                 "t_send_return": t_ret,

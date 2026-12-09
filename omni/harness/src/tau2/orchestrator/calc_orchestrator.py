@@ -116,6 +116,9 @@ class AdapterActivity:
     open_perception: dict[str, float] = field(default_factory=dict)
     t_last_perception_response: Optional[float] = None
     agent_turn_complete_t: Optional[float] = None
+    # turnComplete with interactionStatus IN_PROGRESS (gemini-4-live): the server says the interaction is not finished,
+    # the model is about to call a tool. Open until a turnComplete that is not IN_PROGRESS (IDLE, or the 3.8 plain one).
+    interaction_open: bool = False
 
     @property
     def agent_perception_inflight(self) -> bool:
@@ -158,7 +161,13 @@ class AdapterActivity:
             for cid in p.get("call_ids") or ():
                 self._close(cid, None)
         elif kind == "turn_complete":
-            self.agent_turn_complete_t = float(item.t_mono)
+            if p.get("interaction_status") == "IN_PROGRESS":  # not the end of the agent's turn: it is busy
+                self.interaction_open = True
+            else:
+                self.interaction_open = False
+                self.agent_turn_complete_t = float(item.t_mono)
+        elif kind == "disconnect":
+            self.interaction_open = False
 
 
 # =============================================================================================
@@ -337,6 +346,7 @@ class TriggerViewBuilder:
             agent_perception_inflight=adapter_activity.agent_perception_inflight,
             t_last_perception_response=adapter_activity.t_last_perception_response,
             agent_turn_complete_t=adapter_activity.agent_turn_complete_t,
+            agent_interaction_open=adapter_activity.interaction_open,
             world=world_flags(snap, frame),
         )
 

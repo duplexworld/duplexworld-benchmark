@@ -140,3 +140,15 @@ def test_a_failed_aux_call_is_no_reaction():
     lst, rows = _listener(aux=boom)
     assert _drive(lst, ["The floor lamp is on now.", "The table lamp is off and the TV is on."]) == []
     assert lst.counts["aux_errors"] >= 1
+
+
+def test_aux_reply_with_two_objects_or_trailing_text_takes_the_first_valid_object():
+    """The greedy brace match raised 'Extra data' on two objects; the first object wins."""
+    kw = dict(n=1, sentence="s", t_sentence=0, t_ready=0, t0_perf=0)
+    two = '{"kind": "agreement", "words": "okay", "wrong": false}\\n{"kind": "reaction", "words": "great", "wrong": true}'
+    r = L.parse_aux_reply(two, **kw)
+    assert r["kind"] == "agreement" and r["wrong"] is False
+    assert L.parse_aux_reply('{"kind": "none", "wrong": false} Hope that helps {not json}', **kw)["kind"] == "none"
+    assert L.parse_aux_reply('Sure: {"kind": "doubt", "words": "really?"} done', **kw)["kind"] == "doubt"
+    with pytest.raises(Exception):
+        L.parse_aux_reply("{not json}", **kw)

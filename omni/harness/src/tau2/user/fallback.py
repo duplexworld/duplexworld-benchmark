@@ -1,23 +1,22 @@
-# user fallback: Astra: the user simulator's fallback model, one default for every world
+# user fallback: the user simulator's fallback model, one default for every world
 """Which model writes the user's line when GPT-6 Luna does not answer.
 
 Plain version: the user simulator normally thinks with GPT-6 Luna, a small fast model. When Luna times out or errors,
-the same request goes once to GPT-6 Astra, a larger model on the same Azure account, so the user still says something.
-The next line tries Luna again. Like a call centre that rings a senior colleague when the usual one does not pick up,
+the same request goes once to GPT-5.6 Luna on the same Azure account, so the user still says something.
+The next line tries GPT-6 Luna again. Like a call centre that rings a colleague when the usual one does not pick up,
 and goes back to the usual one for the next call.
 
 Rules:
 
-1. The fallback is ``MODEL`` (``azure/responses/gpt-6-astra``, the Responses route, the default Azure resource of
+1. The fallback is ``MODEL`` (``azure/gpt-5.6-luna``, chat completions, the default Azure resource of
  ``AZURE_API_BASE``; no ``api_base`` of its own).
-2. Its reasoning effort is ``EFFORT`` (``low``): gpt-6-astra refuses ``none`` with HTTP 400 (probed ``harness/duplex_user/tools/run_full.sh``), and low is its lowest level. No temperature (reasoning models refuse it).
- Timeout, retries and the token cap are the primary's (``args_for_fallback``). No hedge: a second identical Astra
- request would double the dearer side.
-3. A timeout, a 429 or a 5xx is ``transient``: that one step goes to Astra and the next step starts on Luna again.
- Any other failure (a 400 or 404 that refuses the request's shape) is sticky where a world keeps the call on the
- fallback, as before. Astra costs about 100 times Luna per token, so one slow Luna answer must not move the whole
- call onto Astra.
-4. Every world books Astra at ``PRICE`` (USD per million tokens, OpenAI's list).
+2. Its reasoning effort is ``EFFORT`` (``none``), sent explicitly. No temperature (reasoning models refuse it).
+ Timeout, retries and the token cap are the primary's (``args_for_fallback``). No hedge: a second identical
+ request would double the cost.
+3. A timeout, a 429 or a 5xx is ``transient``: that one step goes to the fallback and the next step starts on the
+ primary again. Any other failure (a 400 or 404 that refuses the request's shape) is sticky where a world keeps the
+ call on the fallback, as before.
+4. Every world books the fallback at ``PRICE`` (USD per million tokens, the rate the world tables use for it).
  Cached input is booked at the full input rate where a world does not read cached tokens (errs high).
 
 ``harness/tests/test_user_fallback_all_worlds.py`` fails when a world's config names another user fallback.
@@ -32,11 +31,11 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Union
 
 POLICY_VERSION = "user_fallback"
-MODEL = "azure/responses/gpt-6-astra"
-EFFORT = "low"
-PRICE = {"in_per_mtok": 10.0, "cached_per_mtok": 1.0, "out_per_mtok": 50.0,
-         "source": "OpenAI list for gpt-6-astra"}
-RETIRED = ("gpt-5.6-luna",)  # earlier user fallbacks; a world config that still names one as a fallback fails the gate
+MODEL = "azure/gpt-5.6-luna"
+EFFORT = "none"
+PRICE = {"in_per_mtok": 0.22, "cached_per_mtok": 0.22, "out_per_mtok": 1.32,
+         "source": "the worlds' price table for azure/gpt-5.6-luna"}
+RETIRED = ("gpt-6-astra",)  # earlier user fallbacks; a world config that still names one as a fallback fails the gate
 
 _KEEP = ("timeout", "num_retries", "max_completion_tokens", "max_tokens", "max_output_tokens")
 LIST_KEYS = ("llm", "aux_llm", "decision_llm")  # world.yaml keys holding a model chain (tried in order)
