@@ -46,9 +46,16 @@ class AgentSession:
         self.track: Any = None            # tau2.user.spoken_lines.VoiceTrack: the assistant's audio for the record
         self.play_end = 0.0
         self.last_server_t: Optional[float] = None
+        self.in_progress_since: Optional[float] = None   # turnComplete+IN_PROGRESS seen, no IDLE yet (Gemini 4 Live)
         self.audio_bytes = 0
         self.wire = wire_factory(endpoint, api_key, setup_msg, clock, self._on_message, self._on_close)
         self.extended = is_extended(((setup_msg or {}).get("setup") or {}).get("model"))
+
+    IN_PROGRESS_MAX_S = 45.0   # a safety net: IN_PROGRESS keeps the agent busy at most this long
+
+    def busy(self, now: float) -> bool:
+        """the agent is busy (not quiet): turnComplete with interactionStatus IN_PROGRESS, no IDLE since."""
+        return self.in_progress_since is not None and now - self.in_progress_since < self.IN_PROGRESS_MAX_S
 
     # ------------------------------------------------------------------ server to client
     def _put(self, t: float, kind: str, **data: Any) -> None:
@@ -87,6 +94,7 @@ class AgentSession:
             if isinstance(it, dict) and it.get("text"):
                 self._put(t, "heard", text=it["text"])
             if sc.get("interrupted"):
+                self.in_progress_since = None
                 if self.track is not None:
                     self.track.add_cut(t)
                 self.play_end = min(self.play_end, t)
@@ -97,8 +105,13 @@ class AgentSession:
             status = sc.get("interactionStatus")
             if sc.get("turnComplete") and status != "IN_PROGRESS":
                 self._put(t, "turn_complete")
+                self.in_progress_since = None
             elif status == "IDLE" and not sc.get("turnComplete"):
                 self._put(t, "turn_complete")
+                self.in_progress_since = None
+            elif sc.get("turnComplete"):   # IN_PROGRESS: the lead-in ended, the tool call follows: the agent is BUSY, not quiet
+                self.in_progress_since = t
+                self._put(t, "busy")
         tc = msg.get("toolCall")
         if isinstance(tc, dict):
             calls = [{"id": c.get("id") or "", "name": c.get("name") or "", "args": c.get("args") or {}}
@@ -191,7 +204,10 @@ class MicCount:
 
 # Gemini 3.8 Live Extended Thinking (calcworld/docs/research/R3_gemini_live.md): tools NON_BLOCKING only (BLOCKING is a hard error), no tool-response scheduling, an optional thinkingLevel (low, medium, high), and idle read from interactionStatus, not turnComplete alone
 def is_extended(model: Any) -> bool:
-    return str(model or "").endswith("-extended-thinking")
+    # Gemini 4 Live (exact id, never a prefix match) has the same contract: NON_BLOCKING tools only, no tool-response
+    # scheduling, thinkingConfig.thinkingLevel 
+    m = str(model or "")
+    return m.endswith("-extended-thinking") or m.removeprefix("models/") == "gemini-4-live"
 
 
 def live_setup(cfg: Mapping[str, Any], system_text: str, tools: Any) -> dict:

@@ -319,6 +319,9 @@ def _voice_cfg(call_cfg: dict, settings: dict, task: dict) -> dict:
         cfg["setup_timeout_s"] = route.setup_timeout_s
     if os.environ.get("CALIFORNIAWORLD_THINKING_LEVEL"):
         cfg["thinking_level"] = os.environ["CALIFORNIAWORLD_THINKING_LEVEL"]
+    if str(cfg.get("model") or "").removeprefix("models/") == "gemini-4-live":   # sent explicitly, HIGH (the run's configuration)
+        cfg["model"] = "models/gemini-4-live"
+        cfg.setdefault("thinking_level", "HIGH")
     cfg.setdefault("voice", "Kore")
     cfg.setdefault("media_resolution", "MEDIA_RESOLUTION_HIGH")
     cfg.setdefault("max_call_s", 600.0)  # one 10 minute cap in every world (was 900)
@@ -813,6 +816,7 @@ def run(world: Any, scenario: str, settings: Optional[dict] = None, live: bool =
                         "usd_by_kind": res.get("usd_by_kind"), "mic_chunks": res.get("mic_chunks"), "frames_sent": res.get("frames_sent"),
                         "frames_dropped": res.get("frames_dropped"), "max_lag_s": res.get("max_lag_s"),
                         "frames": res.get("frames"), "driver_moves": res.get("driver_moves"),   # (guards 1, 3 and 4) "cues_merged": res.get("cues_merged"), "assisted": res.get("assisted"), "render": task.get("render"),
+                        "duplex": res.get("duplex"),   # the listening driver's summary (counts of backchannels, fillers, cut-ins, yields)
                         "assistant_requests": res.get("assistant_requests"), "assistant_wake": res.get("assistant_wake"),
                         "wall_s": round(time.time() - t0, 1), "usd_simulated": not live})
         if res.get("agent_opening") is not None:  # the kickoff and the greeting (events.jsonl)

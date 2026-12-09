@@ -192,12 +192,17 @@ class VoiceDrive:
     speed = None   # (the speed limit tasks: set in __init__ where the task has a sign)
     errand = None  # (the errand tasks: set in __init__ where the task has stops)
     blocker = None  # (the blocker tasks: set in __init__ where the task has a closure)
+    duplex = None          # the listening driver (src/cardrive/duplex_user.py), set in __init__
+    user_writing = False   # the driver's decide() is running
+    decide_n = 0           # decisions started: a thinking sound once per decision
+    last_own_end = -1e9    # when the driver's last line ended: the own-line gap
+    user_deciding = False  # the listener's line_pending: a line of his is being decided or said
     tc = highway = None  # (the 3 stages and 2 cues, src/cardrive/cues.py; the highway tasks, src/cardrive/highway.py)
 
     def __init__(self, *, page: Any, session: Any, voice: Any, mic: Any, driver: Any, task: dict, out: Path,
                  clock: Any, assistant_sees: bool, budget_usd: float, max_turns: int, pictures_every: int,
                  cfg: dict, on_spend: Optional[Callable[[str, float], None]], hint: Optional[Callable[[str], None]],
-                 on_turn: Optional[Callable[[dict], None]], log: Callable[[str], None], opening: Any = None) -> None:
+                 on_turn: Optional[Callable[[dict], None]], log: Callable[[str], None], opening: Any = None, duplex: Any = None) -> None:
         from tau2.opening import OFF, GreetingTracker, UserOpeningGate
 
         # the agent opens the call (tau2.opening): one kickoff, the greeting tracked and logged to
@@ -358,6 +363,11 @@ class VoiceDrive:
             self.staged.heard.live_mic = True   # (heard cues: their clips go under the live microphone, below)
         if self.staged is not None and self.tc is not None:
             self.tc.cues = []
+        # the listening driver: attached last, once every
+        # attribute it reads exists; it taps the session's events and the voice's say. None: a driver that only speaks in its turns
+        self.duplex = duplex
+        if duplex is not None:
+            duplex.attach(self)
 
     def _fam(self) -> dict:
         return {"circle": self.circle, "speed": self.speed, "errand": self.errand, "highway": self.highway}
@@ -441,6 +451,11 @@ class VoiceDrive:
         return None
 
     def _agent_quiet_for(self) -> float:
+        # Gemini 4 Live: turnComplete+IN_PROGRESS is the agent BUSY (a tool call follows its lead-in), the same state as
+        # speaking: no "agent went quiet" reply timer, so he does not answer, or end the call, before the tool is called
+        busy = getattr(self.session, "busy", None)
+        if busy is not None and busy(self.now()):
+            return 0.0
         return self.now() - max(self.agent_last_t or -1e9, self.session.play_end)
 
     # ------------------------------------------------------------------ silence policy
@@ -463,7 +478,7 @@ class VoiceDrive:
  then a note, a nudge or None (``tau2.user.silence``). Each note or nudge is an events row."""
         now, c = self.now(), self.silence.clock
         agent_end = max(self.agent_last_t if self.agent_last_t is not None else -1e9, self.session.play_end)
-        if agent_end > now:
+        if agent_end > now or (getattr(self.session, "busy", None) is not None and self.session.busy(now)):   # busy (IN_PROGRESS) counts as the agent's voice
             c.speaking("agent", True, now)
         else:
             c.speaking("agent", False, agent_end)
@@ -1362,12 +1377,18 @@ class VoiceDrive:
                 break
             if self._line_due():   # (a fixed line is due: said at its moment, as a person asks)
                 break
+            if self.duplex is not None and self.duplex.cut_due(self.now()):   # a cut-in: he speaks over the assistant now
+                break
             # (row 0.19, paid vision_canary_20261101_1: Gemini said "Turn left onto Geary Street in about 80
             #  metres" three times running and the driver, waiting for it to go quiet, spoke 20 s later, past Geary. In a
             #  full-duplex call he acts on what he has heard: after EARLY_TURN_S of its speech, with a whole sentence of it
             #  heard, his turn comes; the sentence it is in the middle of stays for the next one)
             if self.now() - hold_start >= EARLY_TURN_S and re.search(r"[.?!]", self._agent_text or ""):
                 break
+            await self.clock.sleep(POLL_S)
+        # never sooner than own_line_gap_s (2.0) after his own last line ended
+        own = self._turn("own_line_gap_s", 0.0)
+        while own and not self.stop.is_set() and self.now() - self.last_own_end < own:
             await self.clock.sleep(POLL_S)
 
     async def _driver_loop(self) -> None:
@@ -1455,7 +1476,14 @@ class VoiceDrive:
                 if self.parked_at is not None:
                     d = {"said": "", "command": None, "args": {}}
                 else:
-                    d = await asyncio.to_thread(self.driver.decide, obs)   # (in a thread: the car pump and the pictures go on)
+                    self.user_deciding = True   # the listener sends no sound while his line is being written
+                    self.user_writing = True    # his reply is being written (the thinking sound's rule)
+                    self.decide_n += 1
+                    try:
+                        d = await asyncio.to_thread(self.driver.decide, obs)   # (in a thread: the car pump and the pictures go on)
+                    finally:
+                        self.user_deciding = False
+                        self.user_writing = False
                     self.add_spend(f"driver {d.get('model')}", float(d.get("usd") or 0), "driver")
                     if d.get("silent"):   # (dr-e06, dr-e07, dr-h06: the driver model could not answer this turn)
                         self._event(self.now(), "driver_silent_turn", **d["silent"])
@@ -1464,6 +1492,8 @@ class VoiceDrive:
                     return
                 # silence policy: after a nudge a model driver who said nothing checks in
                 said = self.silence.line((d.get("said") or "").strip(), sil, getattr(self.driver, "kind", None), self.now())
+                if self.duplex is not None and re.fullmatch(r"[\W_]*(um+|uh+|hm+|mm+|er+)[\W_]*", said, re.I):
+                    said = ""   # a bare filler line is silence: fillers are the ears' job (Computer use)
                 fixed = self.world_lines.take(self.thinking_s(), n) if self.parked_at is None and self.world_lines is not None else None
                 if self.blocker is not None:   # (the assistant's words he heard: a warning, a cue's answer; a cue said now)
                     self.blocker.heard(t_think, heard)
@@ -1546,9 +1576,21 @@ class VoiceDrive:
                         if self._route_wait and d["command"] not in STOPS:
                             await self._hold_for_route("the driver's command before a route")
                             last_cmd = {**(last_cmd or {}), "note": f"{(last_cmd or {}).get('note') or ''}; the car waits here until the navigation has a route".lstrip("; ")}
+                if self.duplex is not None and said and fixed is None:
+                    said = self.duplex.cut_line(said, self.now())   # a pending cut-in: "Wait, hang on." and over the assistant
+                elif self.duplex is not None:
+                    self.duplex.cut_pending = None
                 if said:
-                    t0, t1 = await self._say(said)
+                    if self.duplex is not None:   # a backchannel stopped the assistant: his line waits for it to go on (at most bc_hold_s)
+                        while self.duplex.holds(self.now()) and not self.stop.is_set():
+                            await self.clock.sleep(POLL_S)
+                    self.user_deciding = True
+                    try:
+                        t0, t1 = await self._say(said)
+                    finally:
+                        self.user_deciding = False
                     self.silence.clock.speech("user", t1)  # silence policy: the driver spoke
+                    self.last_own_end = t1
                     self.reply_owed_since = t1
                     words = said.split()
                     talking = self._agent_t0 is not None and self.session.play_end > t0 - 1e-9
@@ -1721,6 +1763,8 @@ class VoiceDrive:
             self.voice.start_mic()
             tasks = [asyncio.create_task(self._agent_loop()), asyncio.create_task(self._car_pump()),
                      asyncio.create_task(self._watchdog()), asyncio.create_task(self._driver_loop())]
+            if self.duplex is not None:   # the listening driver's loop (backchannels while the assistant talks)
+                tasks.append(asyncio.create_task(self.duplex.listen_task()))
             if self.opening.scripted:
                 # (GPT Live on the bridge, as Pedestrian World): the harness plays the greeting the agent's
                 # voice recorded once, at the call start, through the session's own receive path; no kickoff is sent (the
@@ -1795,6 +1839,7 @@ class VoiceDrive:
                 "usd_by_kind": {k: round(v, 5) for k, v in self.usd.items()}, "frames_sent": self.frames_sent,
                 "frames_dropped": self.frames_dropped, "max_lag_s": round(self.max_lag_s, 2), "cues_merged": self.cues_merged,
                 "mic_chunks": getattr(self.mic, "chunks", 0),
+                **({"duplex": getattr(self.duplex, "final", None) or self.duplex.summary()} if self.duplex is not None else {}),
                 "route_wait_s": round(self.route_wait_s, 2), "route_set_world_s": self.route_set_world_s,
                 "wakes": len(self.wakes),
                 "assistant_requests": len(self.wakes) if self.wake_mode == "events" else None,
@@ -1848,7 +1893,7 @@ def run_voice_drive(*, page: Any, composed: Optional[dict], driver: Any, task: d
                     assistant_sees: bool, max_turns: int, pictures_every: int, budget_usd: float, live: bool,
                     on_spend: Optional[Callable[[str, float], None]], on_turn: Optional[Callable[[dict], None]],
                     cfg: dict, log: Callable[[str], None], guide_lines: Optional[list] = None, timed: Optional[list] = None,
-                    opening: Any = None) -> dict:
+                    opening: Any = None, duplex: Any = "auto") -> dict:
     """Build the Live ``AgentSession`` (the real WebSocket when ``live``, else the harness's offline ``FakeLiveWire``)
  and the ElevenLabs-spoken driver (``SpokenUser``), and run the duplex loop. Offline (``live=False``): no network is
  touched and nothing is billed (the money counted is the fake wire's simulated usage). ``page`` is the started
@@ -1862,6 +1907,10 @@ def run_voice_drive(*, page: Any, composed: Optional[dict], driver: Any, task: d
     system_text = (composed or {}).get("agent_system") or ""
     agent_tools = (composed or {}).get("agent_tools") or {"functions": []}
     setup = live_setup(cfg, system_text, agent_tools)
+    try:   # the Live setup as sent (model, voice, thinkingConfig, tool behaviors), kept beside the record
+        (Path(out) / "gemini_setup.json").write_text(json.dumps(setup, indent=1, default=str))
+    except Exception:  # noqa: BLE001
+        pass
     track = VoiceTrack()
     held: dict = {}
 
@@ -1895,7 +1944,7 @@ def run_voice_drive(*, page: Any, composed: Optional[dict], driver: Any, task: d
         mic = _pilot_mic(task, mic)   # (a pilot task: its clips laid under the microphone, src/cardrive/pilot.py)
         tts_spend = lambda what, usd: held["drive"].add_spend(what, usd, "tts")  # noqa: E731
         voice = SpokenUser(mic, clock, track, voice_id=_voices.preflight(_world_name(), config_persona=cfg.get("user_persona"), record_dir=out).user_voice_id,
-                           spend_cb=tts_spend)
+                           spend_cb=tts_spend, model_id=cfg.get("tts_model") or "eleven_v4_turbo")   # the benchmark user's voice model
         hint = None
     else:
         from .fake_wire import FakeLiveWire, ScriptedGuide, driver_tone
@@ -1913,10 +1962,18 @@ def run_voice_drive(*, page: Any, composed: Optional[dict], driver: Any, task: d
 
     cfg = {**cfg, "save_frames": cfg["save_frames"] if "save_frames" in cfg else save_frames_of(bool(live)),   # (guard 4)
            "live": bool(live)}   # (a billed call; the hole end acts only on one, an offline test's clock may leave gaps)
+    if duplex == "auto":   # the listening driver, built from config/world.yaml duplex (on by default)
+        import yaml
+
+        from .duplex_user import build_duplex_driver
+
+        wcfg = yaml.safe_load((Path(__file__).resolve().parents[2] / "config" / "world.yaml").read_text()) or {}
+        duplex = build_duplex_driver(wcfg.get("duplex"), fake=not live,
+                                     spend_cb=None if not live else (lambda what, usd: held["drive"].add_spend(what, usd, "driver")))
     drive = VoiceDrive(page=page, session=session, voice=voice, mic=mic, driver=driver, task=task, out=out,
                        clock=clock, assistant_sees=assistant_sees, budget_usd=budget_usd, max_turns=max_turns,
                        pictures_every=pictures_every, cfg=cfg, on_spend=on_spend, hint=hint, on_turn=on_turn, log=log,
-                       opening=opening)
+                       opening=opening, duplex=duplex)
     held["drive"] = drive   # the live tts spend callback reaches the drive once it is built
     drive.timed = sorted(timed or [], key=lambda e: e["at_s"])   # (a street closing on the way, as the scripted drive)
     return asyncio.run(drive.run())

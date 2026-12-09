@@ -40,10 +40,14 @@ GPT6_TIMEOUT_S = 12.0   # one driver decision by GPT-6 Luna, then one more try
 #  fail on a passing fault (a time out, a lost connection, a 429 or a 5xx) is a silent driver turn (he says nothing,
 #  presses nothing, it is logged), and the call ends as before only once the driver has been down DRIVER_DOWN_S
 #  without a single answer. Any other error (a 4xx, a bad request) is raised at once, as before)
-DRIVER_TRY_S = (GPT6_TIMEOUT_S, 20.0, 30.0)   # (each try's time limit, in turn)
+# (the user line LLM is azure/responses/gpt-6-luna effort none, timeout 10 s, 1 retry, then the fallback
+#  azure/responses/gpt-5.6-luna effort none: three tries of 10 s, the third on the fallback. A turn whose three tries all fail on a
+#  passing fault is a silent driver turn, and DRIVER_DOWN_S ends the call, as the lines above say)
+DRIVER_FALLBACK = "azure/responses/gpt-5.6-luna"
+DRIVER_TRY_S = (10.0, 10.0, 10.0)   # (each try's time limit, in turn; the last is the fallback model's)
 DRIVER_BACKOFF_S = (1.0, 2.0)                 # (the wait before the second and the third try)
-DRIVER_DOWN_S = 120.0   # (the driver this long without an answer, from his first failed try: the call ends, our error.
-                        #  A whole failed turn takes about 65 s, so one silent turn is allowed, a second in a row ends it)
+DRIVER_DOWN_S = 60.0    # (the driver this long without an answer, from his first failed try: the call ends, our error.
+                        #  A whole failed turn takes about 33 s, so one silent turn is allowed, a second in a row ends it)
 _pause = time.sleep      # (the wait between tries; a test puts in its own)
 _clock = time.monotonic  # (the down stretch's clock; a test puts in its own)
 
@@ -69,6 +73,8 @@ ASSISTANT_MODEL = "models/gemini-3.8-live"
 PRICES = {LUNA_MODEL: {"in": 0.22, "out": 1.32},
           GPT6_LUNA: {"in": 0.10, "out": 0.50, "source": "worlds/homeworld/src/user/simulator.py PRICES (2026-11-07), as NYC World"},
           ASSISTANT_MODEL: {"text_in": 0.75, "image_in": 1.00, "text_out": 4.50},
+          # Gemini 4 Live: the same list prices as 3.8 Live (text in 0.75, audio in 3.00, image 1.00, text out 4.50, audio out 12.00); thinking billed as text output
+          "models/gemini-4-live": {"text_in": 0.75, "image_in": 1.00, "text_out": 4.50},
           # (the text trial's assistant, the maintainers Google's list price for the current Gemini Pro, prompts up
           # to 200K tokens, as morphllm.com/gemini-api-pricing and anotherwrapper.com report it (read); its
           # thinking counted as output. Until then placeholders of 4, 4 and 20 were used: c11b_text_4 was counted so)
@@ -207,7 +213,9 @@ class LunaDriver:
  tried again; the last try leaves this turn's picture out, the words kept; any other error, or a failed last try,
  is raised. (dr-e06, dr-e07, dr-h06: three tries, ``DRIVER_TRY_S`` long each, ``DRIVER_BACKOFF_S``
  between; before, a time out was tried once more and a second one ended the call)"""
-        def call(limit: float):
+        last_try_no = len(DRIVER_TRY_S) - 1
+
+        def call(limit: float, attempt_no: int = 0):
             if self.responses and self._client is None:   # (GPT-6 Luna: litellm's Responses route, effort none)
                 import litellm
 
@@ -216,7 +224,8 @@ class LunaDriver:
                 # litellm.drop_params for every world, so "none" was dropped without a word and the model thought at its
                 # default effort before each move. Named here, for this call only, it is sent. The time limit: one
                 # decision took 65 s there under the 90 s limit; Home World gives the same model 12 s.
-                return litellm.completion(model=self.model, messages=self.messages, tools=self.tools, tool_choice="auto",
+                model = DRIVER_FALLBACK if attempt_no == last_try_no and self.model == GPT6_LUNA else self.model   # the fallback: the last try
+                return litellm.completion(model=model, messages=self.messages, tools=self.tools, tool_choice="auto",
                                           max_completion_tokens=self.max_tokens, reasoning_effort="none",
                                           allowed_openai_params=["reasoning_effort"],
                                           timeout=min(self.timeout_s, limit))
@@ -225,7 +234,7 @@ class LunaDriver:
         last_try = len(DRIVER_TRY_S) - 1
         for attempt, limit in enumerate(DRIVER_TRY_S):
             try:
-                return call(limit)
+                return call(limit, attempt)
             except Exception as e:  # noqa: BLE001 (the SDK's passing faults; anything else is raised at once)
                 if attempt == last_try or not passing_fault(e):
                     raise

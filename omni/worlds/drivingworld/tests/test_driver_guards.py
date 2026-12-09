@@ -192,7 +192,7 @@ def test_a_driver_time_out_is_tried_three_times_each_longer(monkeypatch):
     d, limits = _luna(monkeypatch, [Timeout("Connection timed out after 12.0 seconds"), Timeout("again"), "Thanks, that is great."])
     out = d.decide(_obs(turn=1, heard="You are on Market Street."))
     assert out["said"] == "Thanks, that is great." and not out.get("silent")
-    assert limits == [12.0, 20.0, 30.0] and list(B.DRIVER_TRY_S) == [12.0, 20.0, 30.0]
+    assert limits == [10.0, 10.0, 10.0] and list(B.DRIVER_TRY_S) == [10.0, 10.0, 10.0]   # 10 s, 1 retry, the fallback
 
 
 def test_three_time_outs_make_a_silent_turn_not_the_calls_end(monkeypatch):
@@ -216,11 +216,11 @@ def test_a_driver_down_for_the_long_stretch_ends_the_call(monkeypatch):
         try:
             return orig(self)
         finally:
-            t[0] += sum(B.DRIVER_TRY_S) + sum(B.DRIVER_BACKOFF_S)   # (65 s a failed turn)
+            t[0] += sum(B.DRIVER_TRY_S) + sum(B.DRIVER_BACKOFF_S)   # (33 s a failed turn)
     monkeypatch.setattr(B.LunaDriver, "_create_with_retry", timed)
     first = d.decide(_obs(turn=1))
-    assert first["silent"]["down_s"] == 65.0 and first["silent"]["down_s"] < B.DRIVER_DOWN_S
-    with pytest.raises(Timeout):   # (130 s down with no answer: the call ends as our error, as before)
+    assert first["silent"]["down_s"] == 33.0 and first["silent"]["down_s"] < B.DRIVER_DOWN_S
+    with pytest.raises(Timeout):   # (66 s down with no answer: the call ends as our error, as before)
         d.decide(_obs(turn=2))
 
 

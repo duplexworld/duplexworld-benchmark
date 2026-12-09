@@ -93,6 +93,9 @@ call:
   # for a light or a sign, on arrival, or after quiet_wake_s quiet; "every_turn" asks it each turn, as before)
   assistant_wake: events
   quiet_wake_s: 30
+  tts_model: eleven_v4_turbo       # the driver's voice model, the same in every world (0.04 USD per 1,000 characters)
+  # the driver replies 0.4 s after the assistant goes quiet, never sooner than 2.0 s after his own last line ended
+  turns: {user_gap_s: 0.4, agent_idle_s: 0.4, own_line_gap_s: 2.0}
   #(staged approach wake: near a decision point (a turn, a fork or an exit of the route, within twice the
   # turn window) the assistant is woken at these staged distances to the junction, in metres, rather than on the fixed
   # fast cadence of one wake per approach tick. Each distance fires once per manoeuvre, as the car crosses it; the
@@ -369,3 +372,24 @@ agent_opening:
   enabled: true
   text: "Hi! How can I help you today?"
   user_fallback_s: 12.0
+  mode: prompted                   # the agent greets first by itself (kickoff), no recorded greeting
+
+# The listening driver (src/cardrive/duplex_user.py), on in every call: while the assistant talks the driver listens. After each
+# sentence the auxiliary LLM picks his sound (mm-hm, okay, or nothing) and flags an assistant that got it wrong; the VAP ears
+# (the sidecar on 127.0.0.1) say when there is room. A flagged sentence makes his next turn come now, over the assistant
+# ("Wait, hang on." first). He stops when talked over for 1 s (5 s after his own cut-in) and says a thinking sound ("um")
+# while his reply is being written. Offline (no --live) the ears and the auxiliary LLM are deterministic stubs.
+duplex:
+  enabled: true
+  backchannel: true
+  cut_in: true                     # the "agent is wrong" cut-in: the auxiliary LLM flags it, VAP times it, his next line goes over the assistant
+  yield_on_overlap: true           # 1 s talked over, 5 s after his own cut-in
+  filler: true                     # the thinking sound, once per decision
+  ears: auto                       # vap live (the sidecar, $LAB_VAP_URL or 127.0.0.1:8890), stub offline
+  aux: auto                        # the auxiliary LLM: GPT-6 Luna (GPT-5.6 Luna on a timeout) live, stub offline
+  # GPT-6 Luna effort none sent explicitly, timeout 5 s, 0 retries, fallback azure/gpt-5.6-luna effort none
+  aux_llm: {timeout_s: 5.0, max_completion_tokens: 200, reasoning_effort: none, fallback_model: azure/gpt-5.6-luna}
+  vap_url: null
+  bc_hold_s: 3.0                   # a backchannel the server took as a turn: his next line waits for the assistant to go on, at most this long
+  stub_window_s: 1.2               # offline ears: room for a sound for this long after each finished sentence
+  listening: {cutin_deadline_s: .inf}   # cut-ins are decided by VAP only, no forced deadline
