@@ -32,7 +32,7 @@ and the harness's `tau2.worlds` builds every call's prompts and tools from this 
 | tools `duplexworld-tools/1`, packed by `to_gemini` | `tools/shared/agent/tools.json` (nine), `tools/audio_visual/agent/tools.json` (zoom), `tools/shared/user/tools.json` (the player's) |
 | settings and the label (`video_zoom`) | `config/world.yaml` `settings` |
 | the voice policy (`tau2.user.voices`) | the player is the default persona (Jessica, eleven_v4_turbo); a background voice is a man from the harness's pool |
-| the listening layer (`tau2.user.listening`) | the player backchannels and cuts in while the agent speaks (VAP ears on 127.0.0.1:8890, GPT-6 Luna as the auxiliary LLM) |
+| the listening layer (`tau2.user.listening`) | the player backchannels, says a thinking sound, cuts in and yields while the agent speaks (VAP ears on 127.0.0.1:8890, GPT-6 Luna at effort none as the auxiliary LLM), as in every world |
 | the reach rule (`tau2.scoring.reach`) | `src/scoring/reach_mc.py`, written to each record's `reach.json` |
 
 The game is the real Minecraft Java 1.16.5 through MineStudio, which needs Python 3.10 and Java 8 in its own venv
@@ -90,7 +90,7 @@ speech exist only as sound and are not delivered (still fired and scored). The r
 
 `config/world.yaml` `settings` (a run overrides any of them with `--set key=value`): `audio_visual` (true; no voice
 prompts are written yet), `video` (the game screen at 1 frame a second), `zoom` (the close-up tool), and one switch per
-agent tool. The call rules are the `call` section: Gemini 3.8 Live, voice Kore, 1280 x 720 frames, high media
+agent tool. The call rules are the `call` section: Gemini 3.8 Live (or Gemini 4 Live), voice Kore, 1280 x 720 frames, high media
 resolution, a 10 minute cap, tool caps 80 in all and 20 per tool, context compression at 110k tokens.
 
 ## Prompts

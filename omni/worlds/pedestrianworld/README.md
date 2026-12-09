@@ -66,7 +66,7 @@ $PY scripts/run_call.py ped_e01 --assistant perfect --no-render --no-page --out 
 ## Run one live task (billed)
 
 A live call is billed (the user simulator, its voice, the judge and your model). The keys are in `omni/SETUP.md` section 6. The agent
-is `gemini-3.8-live` (default), or a model behind the live bridge (`--bridge-port`, `omni/docs/BASELINES.md`):
+is `gemini-3.8-live` (default), `gemini-4-live`, or a model behind the live bridge (`--bridge-port`, `omni/docs/BASELINES.md`):
 
 ```bash
 $PY scripts/run_call.py ped_e01 --live --model gemini-3.8-live --name my_first_call

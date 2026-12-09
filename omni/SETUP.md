@@ -218,7 +218,7 @@ mkdir -p var/keys && chmod 700 var/keys
 
 | key | where | needed by |
 |---|---|---|
-| `AZURE_API_KEY`, `AZURE_API_BASE`, `AZURE_API_VERSION` | `harness/.env.calcworld` | every live call: GPT-6 Luna runs the user simulator's lines and its auxiliary LLM; GPT-6 Astra is the brain of the open models and of GPT Live (Azure); GPT-Realtime runs on the same Azure resource |
+| `AZURE_API_KEY`, `AZURE_API_BASE`, `AZURE_API_VERSION` | `harness/.env.calcworld` | every live call: GPT-6 Luna runs the user simulator's lines and its auxiliary LLM; GPT-5.6 Luna is the user simulator's fallback; GPT-6 Astra is the brain of the open models and of GPT Live (Azure); GPT-Realtime runs on the same Azure resource |
 | `CALC_LUNA_AZURE_DEPLOYMENT` | `harness/.env.calcworld` | the Azure deployment name of GPT-6 Luna |
 | `GEMINI_API_KEY` | `harness/.env.calcworld` | Gemini Live |
 | `ELEVENLABS_API_KEY` | `harness/.env.calcworld` | every live call (the user's voice); A2 also uses it for ASR and its own voice |
@@ -572,8 +572,8 @@ What ships: the code, the tasks, the frozen map release (`releases/`, 4.8 MB), t
    cd worlds/pedestrianworld && ../../var/envs/tau2av/bin/python -s scripts/run_call.py <task id> --assistant perfect --no-render --no-page --out ../../var/tmp/ped_dry
  ```
 5. **Live calls** (billed). Keys in `harness/.env.calcworld` (section 6): the user simulator
- (GPT-6 Luna on Azure, GPT-6 Astra as fallback) and its voice (ElevenLabs), and the agent's. Agents: `--model
- gpt-live-1-azastra-medium` (the GPT Live bridge, section 7), `--model gemini-3.8-live`, `--model gander` (the open
+ (GPT-6 Luna on Azure, GPT-5.6 Luna as fallback) and its voice (ElevenLabs), and the agent's. Agents: `--model
+ gpt-live-1-azastra-medium` (the GPT Live bridge, section 7), `--model gemini-3.8-live`, `--model gemini-4-live`, `--model gander` (the open
  model's bridge in brain mode with GPT-6 Astra medium, port 8771). One batch:
    ```bash
    cd worlds/pedestrianworld && MODEL=gemini-3.8-live PREFIX=gem PAR=3 OUT=experiments/results.tsv bash scripts/run_batch.sh <task id> <task id>

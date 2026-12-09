@@ -118,6 +118,17 @@ there because the script's last price self-check expects them; with other prices
 script stops before `--connect`, so use these prices for this check only. Then go to section 8. (If your system is a
 different shape of server, path B is easier than matching the protocol by hand.)
 
+### Gemini 4 Live
+
+`gemini-4-live` runs on Google's endpoint like `gemini-3.8-live` and is selected the same way (`--model gemini-4-live` in
+Smart home and Pedestrian, `--model models/gemini-4-live` in Minecraft, `--audio-native-model gemini-4-live` in Computer use, `CALIFORNIAWORLD_ASSISTANT_MODEL` in
+In-car). The harness sends what the server accepts:
+
+- `generationConfig.thinkingConfig.thinkingLevel` is `HIGH` and is kept in the call's `gemini_setup.json` (levels MINIMAL, LOW, MEDIUM and HIGH exist; a budget is rejected);
+- at any thinking level the server rejects `BLOCKING` function declarations and `FunctionResponse.scheduling`, so every tool is declared `NON_BLOCKING`, interim acknowledgements are plain, and no scheduling field is put on the wire;
+- `turnComplete` with `interactionStatus` `IN_PROGRESS` does not end the agent's turn: the agent is still busy (a tool call follows its lead-in), so the user starts no reply timer and the stall watchdog stays quiet. Only `IDLE` ends the turn; `gemini-3.8-live` sends no status and every `turnComplete` is idle, as before;
+- thinking tokens are priced as output text, 4.50 USD per million.
+
 ## 5. Path B: a new live-bridge backend
 
 **Plain version.** The live bridge is a call-forwarding box. It answers the harness's phone line and talks to your model in a
@@ -256,7 +267,7 @@ What it does, so you can also run any step by hand:
 
 | world | command (agent flags shown for your model) | where the record goes |
 |---|---|---|
-| Computer use | `bash worlds/computeruseworld/scripts/vm_up.sh S --owner lead --fresh --disk cuw.qcow2`, then `env LAB_DUPLEX_USER=1 LAB_USER_TTS_MODEL=eleven_v4_turbo LAB_CUTIN_DEADLINE_S=inf LAB_SOUND=0 LAB_BYSTANDERS=off LAB_LIVE_BYSTANDER=off LAB_EVENT_SCHEDULE=off LIVE_BRIDGE_KEY=local bash harness/duplex_user/tools/run_lab_episode.sh <task> <call> --slot S --set zoom=true --set cues=all --calc-set user.tts.model=eleven_v4_turbo --calc-set prices.tts.per_kchar_usd=0.04 --audio-native-model my-model --calc-set live.endpoint=ws://127.0.0.1:8800/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent --calc-set live.model=my-model --calc-set live.api_key_env=LIVE_BRIDGE_KEY --calc-set live.setup_timeout_s=60 --calc-set prices.gemini_live.<price>=<value> ...`, then `vm_down.sh S --owner lead`, then `evaluate.py score` | `var/runs/computeruseworld/scenarios/<task>/video_zoom_cues_all/<call>/`; the score is `post/evaluation.json` inside |
+| Computer use | `bash worlds/computeruseworld/scripts/vm_up.sh S --owner lead --fresh --disk cuw.qcow2`, then `env LIVE_BRIDGE_KEY=local bash harness/duplex_user/tools/run_lab_episode.sh <task> <call> --slot S --set zoom=true --set cues=all --audio-native-model my-model --calc-set live.endpoint=ws://127.0.0.1:8800/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent --calc-set live.model=my-model --calc-set live.api_key_env=LIVE_BRIDGE_KEY --calc-set live.setup_timeout_s=60 --calc-set prices.gemini_live.<price>=<value> ...`, then `vm_down.sh S --owner lead`, then `evaluate.py score` | `var/runs/computeruseworld/scenarios/<task>/video_zoom_cues_all/<call>/`; the score is `post/evaluation.json` inside |
 | Smart home | `cd worlds/homeworld && $PY scripts/run_call.py <task> --set zoom=true --live --thor-timeout-s 120 --model my-model --bridge-port 8800 --name <call>` | `worlds/homeworld/experiments/scenarios/<task>/<label>/<call>/record/stages.json` |
 | Minecraft | `cd worlds/minecraftworld && MCW_AGENT_ENDPOINT=ws://127.0.0.1:8800/<live path> LIVE_BRIDGE_KEY=local bash scripts/run_call.sh <task> --live --model models/my-model --name <call>`; a whole list: `bash scripts/run_set.sh ../../tasks/minecraft.txt <run name> 5` | `worlds/minecraftworld/experiments/scenarios/<task>/<label>/<call>/record/` (`stages.json`, `reach.json`, `outcome.json`) |
 | Pedestrian | `cd worlds/pedestrianworld && DWO_NL_JUDGE=live $PY scripts/run_call.py <task> --live --model my-model --bridge-port 8800 --no-render --name <call>`; a whole list with preflight, gating and a results file: `OUT=<results.tsv> PREFIX=<p> PAR=3 MODEL=my-model bash scripts/run_batch.sh $(cat ../../tasks/pedestrian.txt)` | `worlds/pedestrianworld/experiments/scenarios/<task>/video_hud/<call>/record/stages.json` |
@@ -363,7 +374,8 @@ calls (three trials), before Computer use's heavier calls. Check the first few c
 
 ## 11. Checklist: what keeps your numbers comparable
 
-- [ ] **Same user simulator, same voice per trial.** Do not change the user's model, prompts, voice or pacing. Trial 1 Jessica,
+- [ ] **Same user simulator, same voice per trial.** Do not change the user's model, prompts, voice or pacing. The user is the same
+      in all five worlds, with the values in the "The simulated user" section of `README.md`, and those are the defaults. Trial 1 Jessica,
       trial 2 Sarah, trial 3 Roger (`DWO_USER_PERSONA`); background voices are chosen by the harness and written to each
       call's `voices.json`.
 - [ ] **Three trials of every task you report**, so `p_task@3` exists. Report `p_task@1` as the mean over trials. Say how many

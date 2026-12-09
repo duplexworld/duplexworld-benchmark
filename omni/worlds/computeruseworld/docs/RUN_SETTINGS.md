@@ -44,7 +44,7 @@ video see the screen once a second, the others see a screenshot whenever they ar
  
 | part | setting |
 |---|---|
-| Simulator | the lab duplex user (`LAB_DUPLEX_USER=1`): waits for the agent's turn to end, no deadline cut-ins (`LAB_CUTIN_DEADLINE_S=inf`), and **backchannels on**: short spoken backchannels ("mm-hm", "okay") while the agent talks, timed by the VAP sidecar (`127.0.0.1:8890`, threshold 0.5) and chosen by the auxiliary LLM, at their natural rate (16 in the 30 GPT Live calls of batch 1). `LAB_DUPLEX_USER=1` is what turns them on; never run without it |
+| Simulator | the lab duplex user (the default; `LAB_DUPLEX_USER=0` runs the plain user): waits for the agent's turn to end, no deadline cut-ins (`LAB_CUTIN_DEADLINE_S` is `inf` by default), and **backchannels on**: short spoken backchannels ("mm-hm", "okay") while the agent talks, timed by the VAP sidecar (`127.0.0.1:8890`, threshold 0.5) and chosen by the auxiliary LLM, at their natural rate (16 in the 30 GPT Live calls of batch 1). The lab user is what turns them on; never run without it |
 | What it says | GPT-6 Luna on Azure (`azure/responses/gpt-6-luna`), reasoning **none**, endpoint `https://speech-ai-eu2-resource.services.ai.azure.com` |
 | Its decisions (the auxiliary LLM) | GPT-6 Luna on Azure, reasoning **none** |
 | Fallback | GPT-6 Astra on Azure, reasoning low, only for a line Luna fails to produce (it is the user, not an agent) |

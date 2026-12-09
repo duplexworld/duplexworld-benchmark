@@ -133,11 +133,27 @@ turns a folder of records into the benchmark's tables.
 
 ## The simulated user
 
-One simulated user serves every world (`harness/duplex_user/`): it speaks with an ElevenLabs voice (default
-`jessica`; the voice table is `harness/src/tau2/user/voices.py`), listens while the agent talks, backchannels,
-interrupts, and follows the task's script for requests and cues. After 4 s of silence it decides for itself what to
-do, and after 12 s with nothing happening it checks in (`harness/src/tau2/user/silence.py`). Keep the simulated user,
+One simulated user serves every world (`harness/duplex_user/`). It is the same in all five, with the same values, and the
+defaults of the code are these values: nobody needs a special environment variable or flag to get it. Keep the simulated user,
 its model and its voice unchanged when you compare systems.
+
+| setting | value, in every world |
+|---|---|
+| voice | ElevenLabs `eleven_v4_turbo`; the persona follows the trial: trial 1 Jessica, 2 Sarah, 3 Roger (`DWO_USER_PERSONA`; the voice table is `harness/src/tau2/user/voices.py`). Background voices are the opposite gender and never a persona voice |
+| line model | `azure/responses/gpt-6-luna`, reasoning effort none sent explicitly, 10 s timeout, 1 retry, fallback `azure/gpt-5.6-luna` at effort none |
+| auxiliary model (picks the backchannel words, flags a wrong agent sentence) | the same model, effort none, 5 s timeout, no retry, the same fallback |
+| turn taking | replies 0.4 s after the agent goes quiet, never sooner than 2.0 s after its own last line ended, checks for an interruption every 0.6 s |
+| listening | on (`harness/src/tau2/user/listening.py`; the VAP sidecar on `127.0.0.1:8890`, CPU): a backchannel at p of at least 0.5, a cut-in when min(p_now, p_future) is above 0.6 |
+| backchannels | on |
+| thinking sounds ("um") | on: 0.5 s after the agent's turn, a 2.0 s window, at most once per turn, none after the agent announces work, a bare filler line counts as silence |
+| cut-ins | on, decided by the VAP ears only: no forced deadline (`cutin_deadline_s` infinite) |
+| yield | stops after 1.0 s of being talked over, 5.0 s after its own cut-in |
+| silence | after 4 s of silence it notes it, at 12 s it checks in, then every 4 s (`harness/src/tau2/user/silence.py`) |
+| opening | the agent greets first by itself (a prompted kickoff, no recorded greeting); after 12 s without a word from the agent the user starts |
+| call cap | 600 s |
+
+The auxiliary and line models keep their reasoning effort on the wire (`harness/src/tau2/utils/effort_guard.py` allows the
+parameter through litellm and stops a call whose GPT-6 Luna request does not carry effort none).
 
 ## Licenses
 
