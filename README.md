@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="omni/assets/duplexworld_omni.webp" alt="DuplexWorld-Omni: computer use, smart home, pedestrian, Minecraft and in-car worlds" width="420">
+  <img src="assets/duplexworld.webp" alt="DuplexWorld: travel, healthcare, insurance, banking, logistics and navigation under one glass dome" width="420">
 </div>
 
 ## 🌐 DuplexWorld: Live Benchmarks for Full-Duplex Agents
@@ -23,6 +23,10 @@ lives in its own folder with its own guide.
 | **DuplexWorld-Enterprise** | `enterprise/` | coming soon | |
 
 ## 🎧 DuplexWorld-Omni
+
+<div align="center">
+  <img src="omni/assets/duplexworld_omni.webp" alt="DuplexWorld-Omni: computer use, smart home, pedestrian, Minecraft and in-car worlds" width="320">
+</div>
 
 DuplexWorld-Omni tests voice assistants the way people use them: live, full-duplex calls where the assistant must
 watch, listen, talk and use tools at the same time. A simulated user calls the assistant and asks for three linked
