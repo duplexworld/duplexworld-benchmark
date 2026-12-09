@@ -422,11 +422,11 @@ def build_user(
     ucfg = c.user
     if ucfg.tts.output != "pcm_16000":
         raise _config_error("the screen user's TTS output must be pcm_16000")
-    # [lab_duplex] the lab user: LAB_DUPLEX_USER=1 or settings_overrides["lab_duplex"]
+    # the lab user (listening layer, backchannels, fillers, cut-ins) is the default; LAB_DUPLEX_USER=0 runs the plain user
     import os as _os
 
     settings_overrides = dict(settings_overrides or {})
-    lab = bool(settings_overrides.pop("lab_duplex", False)) or _os.environ.get("LAB_DUPLEX_USER") == "1"
+    lab = bool(settings_overrides.pop("lab_duplex", False)) or _os.environ.get("LAB_DUPLEX_USER", "1") != "0"
     settings = settings_from_call(call, settings_overrides or None)
     if settings.telephony_enabled:
         raise _config_error("the screen user is a 16 kHz screen-share call: screen_user.telephony_enabled must be false")

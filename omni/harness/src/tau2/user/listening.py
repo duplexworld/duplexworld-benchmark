@@ -45,7 +45,7 @@ BC_THRESHOLD = float(os.environ.get("LAB_BC_THRESHOLD", "0.5"))
 TURN_THRESHOLD = float(os.environ.get("LAB_TURN_THRESHOLD", "0.5"))
 # Cut-in: the user's p_now > 0.6 and p_future > 0.6 (Skantze and Irfan 2025, Appendix A, transferred to time ours).
 CUTIN_THRESHOLD = float(os.environ.get("LAB_CUTIN_THRESHOLD", "0.6"))
-CUTIN_DEADLINE_S = float(os.environ.get("LAB_CUTIN_DEADLINE_S", "3.0"))  # no hold-free moment by then: she cuts in anyway
+CUTIN_DEADLINE_S = float(os.environ.get("LAB_CUTIN_DEADLINE_S", "inf"))  # inf: a cut-in is decided by VAP only; a finite value forces one after that many seconds
 # At least 800 ms since the user's last backchannel (Ward and Tsukahara 2000, J. Pragmatics 32, rule P4, English).
 BC_REFRACTORY_S = float(os.environ.get("LAB_BC_REFRACTORY_S", "0.8"))
 # The agent has been speaking for at least 700 ms before a backchannel (Ward and Tsukahara 2000, rule P3).

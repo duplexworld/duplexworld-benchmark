@@ -75,6 +75,8 @@ else:
     litellm.success_callback = []
 
 litellm.drop_params = True
+from tau2.utils import effort_guard as _effort_guard  # noqa: E402
+_effort_guard.install()
 
 warnings.filterwarnings(
     "ignore",

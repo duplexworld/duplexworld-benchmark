@@ -5,9 +5,11 @@
 #--slot K a ComputerUseWorld slot, 21 to 29, with a fresh VM: scripts/vm_up.sh K --owner me --fresh
 #The harness builds the scenario's start at P2 (desktop.scenario_tasks.setup). One call per slot; reset
 #the slot before the next call.
-#Settings (2026-10-20: S1, video on, zoom off, screen_text off. The user's voice is ElevenLabs eleven_v3
-#(priced 0.10 USD per 1000 characters) and the turn-taking waits are Tau Voice's own: the user answers 1.0 s after
-#the agent stops, re-asks after 5.0 s of her own silence, may decide to interrupt every 2.0 s.
+#Settings: video on, zoom off, screen_text off. The user is the benchmark user: ElevenLabs eleven_v4_turbo
+#(priced 0.04 USD per 1000 characters), the listening layer on (backchannels, fillers, cut-ins decided by the VAP sidecar
+#on 127.0.0.1:8890, no forced cut-in deadline; LAB_DUPLEX_USER=0 runs the plain user), and the turn-taking waits: the
+#user answers 0.4 s after the agent stops, never sooner than 2.0 s after its own last line, and checks for an
+#interruption every 0.6 s.
 # The record goes to experiments/scenarios/<scenario id>/video/<call name>; the log to
 # $CALC_LOGDIR/<call name>.log (default var/tmp/calc_live). Keys are never printed.
 DWO_ROOT="${DWO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"; export DWO_ROOT   # the package root; every path below is relative to it
@@ -34,12 +36,12 @@ LOCK_DIR="${CALCWORLD_LOCK_DIR:-$DWO_ROOT/var/tmp}"
 mkdir -p "$LOGDIR" "$LOCK_DIR"
 exec 9>"$LOCK_DIR/cuw_slot_${SLOT}.lock"
 if ! flock -n 9; then echo "run_scenario_episode: slot $SLOT is busy (another command holds its lock)" >&2; exit 75; fi
-# the default user voice (ElevenLabs eleven_v3 at 0.10 USD per 1000 characters) unless the caller sets those keys
+# the default user voice (ElevenLabs eleven_v4_turbo at 0.04 USD per 1000 characters) unless the caller sets those keys
 # itself, e.g. --calc-set user.tts.model=fish-drama-3 --calc-set prices.tts.per_kchar_usd=0.0 (duplexworld refuses a key given twice)
 DEFAULTS=()
 has_key() { local k=$1 a; for a in ${REST[@]+"${REST[@]}"}; do [[ "$a" == "$k="* ]] && return 0; done; return 1; }
-has_key user.tts.model || DEFAULTS+=(--calc-set user.tts.model=eleven_v3)
-has_key prices.tts.per_kchar_usd || DEFAULTS+=(--calc-set prices.tts.per_kchar_usd=0.1)
+has_key user.tts.model || DEFAULTS+=(--calc-set user.tts.model=eleven_v4_turbo)
+has_key prices.tts.per_kchar_usd || DEFAULTS+=(--calc-set prices.tts.per_kchar_usd=0.04)
 #[lab_duplex] refuse to start unless the one 10 minute call cap holds (harness/src/tau2/worlds/call_caps.py)
 CAPS_OUT=$(env PYTHONNOUSERSITE=1 $DWO_ROOT/var/envs/tau2av/bin/python -s "$HARNESS/src/tau2/worlds/call_caps.py" 2>&1) || { echo "$CAPS_OUT" >&2; exit 3; }
 cd "$HARNESS"

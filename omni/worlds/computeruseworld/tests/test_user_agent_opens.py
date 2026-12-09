@@ -123,7 +123,7 @@ def test_world_config_turns_it_on():
 
     doc = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "world.yaml").read_text())
     assert doc["agent_opening"] == {"enabled": True, "text": "Hi! How can I help you today?", "user_fallback_s": 12.0,
-                                    "mode": "scripted"}  # the recorded greeting at t = 0
+                                    "mode": "prompted"}  # the agent greets first by itself, no recorded greeting
     assert "opening" not in doc["screen_user"]  # one setting, at the top level
 
 

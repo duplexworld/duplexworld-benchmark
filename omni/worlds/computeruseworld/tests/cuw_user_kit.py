@@ -64,11 +64,12 @@ def ack(request_id: str, status: str, t: float, detail: Optional[str] = None) ->
     return HarnessAck(request_id=request_id, status=status, t=t, action_id=None, held_until=None, detail=detail)
 
 
-def view(tick: int, *, actions: Sequence[AgentActionView] = (), acks: Sequence[HarnessAck] = ()) -> TriggerView:
+def view(tick: int, *, actions: Sequence[AgentActionView] = (), acks: Sequence[HarnessAck] = (), interaction_open: bool = False) -> TriggerView:
     return TriggerView(
         t_s=round(tick * TICK_S, 6), tick=tick, agent_actions=tuple(actions), user_actions=(),
         harness_acks=tuple(acks), agent_perception_inflight=False, t_last_perception_response=None,
         agent_turn_complete_t=None, world=WorldFlags(active_sheet=None, dialog_open=False, cursor_xy_norm=None),
+        agent_interaction_open=interaction_open,
     )
 
 
@@ -180,9 +181,9 @@ class Driver:
     frame_every: int = 10
 
     def step(self, heard: Optional[str] = None, *, actions: Sequence[AgentActionView] = (),
-             acks: Sequence[HarnessAck] = ()) -> Tick:
+             acks: Sequence[HarnessAck] = (), interaction_open: bool = False) -> Tick:
         frames = (frame(self.k // self.frame_every, self.k * TICK_S),) if self.k % self.frame_every == 0 else ()
-        self.user.observe_harness(view(self.k, actions=actions, acks=acks), frames)
+        self.user.observe_harness(view(self.k, actions=actions, acks=acks, interaction_open=interaction_open), frames)
         chunk, self.state = self.user.get_next_chunk(self.state, agent_chunk(heard))
         t = Tick(self.k, chunk, self.user.take_harness_requests(), self.user.take_events())
         self.ticks.append(t)

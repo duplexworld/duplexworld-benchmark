@@ -34,7 +34,9 @@ def test_cut_in_rule():
     r = {"wrong": True, "t_ready": 10.0}
     assert L.cut_in_by(r, {"p_turn_end": 0.7, "p_cutin": 0.8}, 10.5)[0] == "vap"
     assert L.cut_in_by(r, {"p_turn_end": 0.7, "p_cutin": 0.2}, 11.0)[0] is None
-    assert L.cut_in_by(r, {}, 13.0)[0] == "deadline"
+    assert L.CUTIN_DEADLINE_S == float("inf")  # by default only VAP decides a cut-in
+    assert L.cut_in_by(r, {}, 13.0)[0] is None
+    assert L.cut_in_by(r, {}, 13.0, deadline_s=3.0)[0] == "deadline"  # a finite deadline still forces one
     assert L.cut_in_by(r, {"p_turn_end": 1, "p_cutin": 1}, 19.0)[0] is None  # older than REACTION_MAX_AGE_S
     assert L.cut_in_by(dict(r, cut_used=True), {"p_turn_end": 1, "p_cutin": 1}, 10.5)[0] is None
     assert L.cut_in_by({"wrong": False}, {"p_turn_end": 1, "p_cutin": 1}, 1.0)[0] is None

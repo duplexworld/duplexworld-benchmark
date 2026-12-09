@@ -40,7 +40,8 @@
   "delivery_errors": "PV3",
   "tool_image_visual_tokens": "PV3",
   "accepts.bundle_voice": "2026-10-16: voice accepted after an offline check (no call made): the voice setup holds nothing that the live-tested read-cells setup (CalcWorld bundle_C, video_read_cells) does not; it only drops the video media resolution. Same tools, schema style, behaviours and audio config.",
-  "novision_2026_11_15": "No-vision baseline (2026-11-15): the setups of the labels none_cues_<hash> (frames, zoom and screen text off, only heard cues) are accepted as bundle_none is: the agent setup is the none setup with the no_vision agent prompt; cues change only the user's side. Added in the no-vision code copy only."
+  "novision_2026_11_15": "No-vision baseline (2026-11-15): the setups of the labels none_cues_<hash> (frames, zoom and screen text off, only heard cues) are accepted as bundle_none is: the agent setup is the none setup with the no_vision agent prompt; cues change only the user's side. Added in the no-vision code copy only.",
+  "gemini_4_live": "Gemini 4 Live: gemini-4-live rejects BLOCKING declarations and FunctionResponse scheduling, so its setup is the video_zoom_cues_all setup with every tool NON_BLOCKING (the _nb variant) and thinkingLevel HIGH. Accepted by the probe setup matrix: the paper-shaped setup with NON_BLOCKING declarations and HIGH was accepted."
  },
  "accepts": {
   "affective_true": false,
@@ -68,6 +69,7 @@
   "bundle_video": true,
   "bundle_none": true,
   "bundle_video_zoom_cues_all": true,
+  "bundle_video_zoom_cues_all_nb": true,
   "bundle_none_cues_0060ec": true,
   "bundle_none_cues_012d99": true,
   "bundle_none_cues_015bfc": true,

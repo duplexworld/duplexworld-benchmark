@@ -135,3 +135,38 @@ def test_the_region_hook_reads_each_apps_rectangle_form():
     assert hook("shotcut", shot)["box_px"] == [1396, 604, 1404, 612]
     covered = {"rect": [67, 164, 1797, 124], "visible": False, "reason": "covered"}  # writer's bar behind Chrome, live
     assert hook("writer", covered) == {"visible": False, "box_px": None, "aim_px": None, "reason": "covered"}
+
+
+# == turnComplete + IN_PROGRESS: the agent announced a tool call and has not made it yet, so it is busy
+def test_in_progress_makes_the_agent_busy_and_idle_ends_it():
+    line = ScriptedLine([reply("Great. Now build the winter timetables, please."), reply(None), reply(None), reply("Is it done yet?")])
+    user, state, _ = build_user("writer_h1", line)
+    d = Driver(user, state)
+    d.until(lambda t: t.chunk.contains_speech, limit=200)
+    d.until(lambda t: not t.chunk.contains_speech, limit=400)
+    n_calls = len(line.calls)
+    d.run(8, "Let me start that build for you. ", interaction_open=True)  # lead-in, then turnComplete IN_PROGRESS
+    d.run(40, interaction_open=True)  # the model thinks, no tool call yet
+    busy_on = [e for e in d.events("user_plan_busy") if e.get("busy")]
+    assert busy_on and "agent_interaction_in_progress" in busy_on[-1]["in_flight"]
+    assert user._busy is True
+    # the 3.8 plain turnComplete or IDLE closes it: the busy period ends
+    d.run(5, interaction_open=False)
+    assert user._busy is False
+    ended = [e for e in d.events("user_plan_busy") if not e.get("busy")]
+    assert ended and ended[-1]["duration_s"] > 7.0
+
+
+def test_busy_check_in_still_comes_with_the_silence_notes():
+    line = ScriptedLine([reply("Great. Now build the winter timetables, please."), reply(None), reply(None), reply("Is it done yet?"), reply("Still there?")])
+    user, state, _ = build_user("writer_h1", line)
+    d = Driver(user, state)
+    d.until(lambda t: t.chunk.contains_speech, limit=200)
+    d.until(lambda t: not t.chunk.contains_speech, limit=400)
+    for _ in range(8):
+        d.step("Let me start that build for you. ", interaction_open=True)
+    t_quiet = d.k * 0.2
+    d.run(250, interaction_open=True)
+    notes = d.events("silence_note")
+    assert notes and abs(notes[0]["t_mono"] - (t_quiet + 4.0)) <= 0.21  # the shared silence note, 4 s after the agent's line
+    assert d.events("user_plan_busy_checkin")  # the busy check-in rule still fires while the interaction is open

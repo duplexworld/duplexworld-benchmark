@@ -1150,6 +1150,8 @@ class CuwScreenUser(VoiceStreamingUserSimulator):
                     unspoken.append(a.name)
         if view.agent_perception_inflight:
             in_flight.append("perception")
+        if getattr(view, "agent_interaction_open", False):   # turnComplete + IN_PROGRESS: the model is about to call a tool
+            in_flight.append("agent_interaction_in_progress")
         busy = bool(in_flight or unspoken)
         if busy and not self._busy:
             self._busy, self._busy_since = True, t

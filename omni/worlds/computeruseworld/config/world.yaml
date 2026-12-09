@@ -478,7 +478,7 @@ calc:
       out_per_mtok: 1.32               # Azure GPT 5.6 Luna, highest regional rate found
       per_call_bound_usd: 0.03         # ARMS 7.1 budget bound per Luna call
     tts:
-      per_kchar_usd: 0.05              # ElevenLabs Flash v2.5
+      per_kchar_usd: 0.04              # ElevenLabs v4 Turbo
       per_episode_bound_usd: null      # alternative to per_kchar_usd
 
   # == logging (C-6, C-26)
@@ -541,7 +541,7 @@ calc:
       horizon_open_s: 590
     tts:
       provider: elevenlabs
-      model: eleven_flash_v2_5         # passed explicitly, never the tau2 default eleven_v3 (RV7 A-4); $ELEVENLABS_MODEL_ID
+      model: eleven_v4_turbo           # the benchmark user's voice model in every world; passed explicitly, never the tau2 default eleven_v3 (RV7 A-4)
       output: pcm_16000
       timestamps: true
       streaming: true                  # stream the user voice (first audio after about 0.2 s of buffer); was false
@@ -599,9 +599,9 @@ agent_opening:
   enabled: true
   text: "Hi! How can I help you today?"
   user_fallback_s: 12.0
-  #scripted, the harness plays the agent's own recorded greeting at t = 0 (harness/assets/agent_greetings,
+  # scripted: the harness plays the agent's own recorded greeting at t = 0 (harness/assets/agent_greetings,
   # no kickoff); an agent with no recording runs prompted (the kickoff above). prompted: always the kickoff.
-  mode: scripted
+  mode: prompted   # the agent greets first by itself with a prompted kickoff, no recorded greeting; the user starts after user_fallback_s
 
 screen_user:
   opening_wait_s: 1.0

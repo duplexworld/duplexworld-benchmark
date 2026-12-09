@@ -35,8 +35,8 @@ exec 9>"$LOCK_DIR/cuw_slot_${SLOT}.lock"
 if ! flock -n 9; then echo "run_lab_episode: slot $SLOT is busy (another command holds its lock)" >&2; exit 75; fi
 DEFAULTS=()
 has_key() { local k=$1 a; for a in ${REST[@]+"${REST[@]}"}; do [[ "$a" == "$k="* ]] && return 0; done; return 1; }
-has_key user.tts.model || DEFAULTS+=(--calc-set user.tts.model=eleven_v3)
-has_key prices.tts.per_kchar_usd || DEFAULTS+=(--calc-set prices.tts.per_kchar_usd=0.1)
+has_key user.tts.model || DEFAULTS+=(--calc-set user.tts.model=eleven_v4_turbo)
+has_key prices.tts.per_kchar_usd || DEFAULTS+=(--calc-set prices.tts.per_kchar_usd=0.04)
 #refuse to start unless the one 10 minute call cap holds (harness/src/tau2/worlds/call_caps.py)
 CAPS_OUT=$(env PYTHONNOUSERSITE=1 $DWO_ROOT/var/envs/tau2av/bin/python -s "$HARNESS/src/tau2/worlds/call_caps.py" 2>&1) || { echo "$CAPS_OUT" >&2; exit 3; }
 cd "$HARNESS"
