@@ -1,0 +1,41 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "point_at",
+   "description": "Move your mouse pointer onto one thing on your screen and leave it there, so the agent can see what you mean when you say \"this\" or \"here\". The pointer stays there until you point at something else. Use it only when your scenario instructions tell you to point. If that thing is not on your screen right now, the call fails: ask the agent to show it, then point again. Pointing does not say anything: speak in a separate turn. The agent does not see this call, only your pointer on the shared screen.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string",
+      "description": "What to point at on your screen."
+     }
+    },
+    "required": [
+     "target"
+    ]
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "focus_window",
+   "description": "Bring one of your open windows to the front of your screen, as clicking it in the taskbar would. Your shared screen then shows that window, and it stays in front until you or the agent bring another one forward. Use it only when your scenario instructions tell you to switch windows, or when the agent asks you to bring a window to the front. The agent does not see this call, only your screen changing.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "window": {
+      "type": "string",
+      "description": "The window to bring to the front, by the app's name."
+     }
+    },
+    "required": [
+     "window"
+    ]
+   },
+   "background": false,
+   "returns_image": false
+  }
+ ]
+}

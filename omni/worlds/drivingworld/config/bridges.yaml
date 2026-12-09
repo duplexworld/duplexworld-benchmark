@@ -1,0 +1,64 @@
+#C05, which of the frozen map's roads make each real bridge, for src/city3d/bridges.py
+# Each bridge names its builder and its decks (OSM way ids in the frozen release map2d, the map's own road
+# lines); its figures, and the reference point its towers and piers are measured from, are in
+# docs/research/bridges.md.
+bridges:
+  - id: bay-bridge
+    builder: bay_bridge
+    west:          # I-80 over the west spans: the upper deck westbound, the lower eastbound
+      upper: [way/8921938]
+      lower: [way/661905446]
+    tunnel:        # through Yerba Buena Island
+      upper: [way/11415208]
+      lower: [way/50691047]
+    transition:    # the island's transition structure: the westbound deck from the east span to the tunnel, east to
+      westbound: [way/236348360, way/929579737, way/497579295]   # west; the eastbound from the tunnel on to W2
+      eastbound: [way/52527662, way/1212176124, way/237731428]
+    east:          # the self-anchored suspension span and the skyway, side by side
+      eastbound: [way/237731428]
+      westbound: [way/236348361]
+  - id: san-mateo
+    builder: san_mateo
+    decks:         # State Route 92, west (San Mateo) to east (Hayward)
+      eastbound: [way/42248740]
+      westbound: [way/156047241]
+  - id: dumbarton
+    builder: dumbarton
+    decks:         # State Route 84, west (Menlo Park) to east (Fremont)
+      eastbound: [way/42127704, way/184877571]
+      westbound: [way/26972072, way/184877572]
+  # the historic movable bridges (leaves shut): facts, the prefix of their figures in docs/research/bridges.md;
+  # leaves, one or two; heel, the axis end (start or end, the axis running along the first deck's line) where a
+  # single leaf's trunnion and counterweight are; mhw, the tide station's datum; above, a through or pony truss's
+  # height over the road and depth its depth under it (ours where the sources give none); a size given as an id is
+  # that figure of the doc, a number is ours (the counterweight's frame and length, Fourth Street's frame)
+  - {id: lefty-odoul, name: "Lefty O'Doul (Third Street) Bridge", builder: movable, facts: lefty, leaves: 1, heel: end,
+     mhw: tide.mhw_sf, above: 6.5, depth: 1.8, counterweight: overhead, headroom: lefty.headroom, frame_top: lefty.height, cw_along: 12.0,
+     decks: {southbound: [way/27656674], northbound: [way/674496104], middle: [way/1006830791]}}
+  - {id: fourth-street, name: Fourth Street Bridge, builder: movable, facts: fourth, leaves: 1, heel: start,
+     mhw: tide.mhw_sf, above: 2.0, depth: 1.8, counterweight: overhead, headroom: fourth.headroom, frame_top: 9.0, cw_along: 3.0,
+     decks: {deck: [way/160313264]}}
+  - {id: islais-creek, name: Third Street Bridge over Islais Creek, builder: movable, facts: islais, leaves: 2,
+     road: islais.road, above: 1.8, depth: 1.8,
+     decks: {southbound: [way/28846361, way/667768323, way/667768320], northbound: [way/28846364, way/667768321, way/667768322]}}
+  - {id: park-street, name: Park Street Bridge, builder: movable, facts: park, leaves: 2, mhw: tide.mhw_alameda,
+     above: 2.2, depth: 2.4, decks: {deck: [way/28293364, way/572436294]}}
+  - {id: high-street, name: High Street Bridge, builder: movable, facts: high, leaves: 2, mhw: tide.mhw_alameda,
+     above: 2.2, depth: 2.4, decks: {deck: [way/53784596, way/572436297]}}
+  - {id: fruitvale-avenue, name: Fruitvale Avenue (Miller-Sweeney) Bridge, builder: movable, facts: miller, leaves: 1,
+     heel: start, mhw: tide.mhw_alameda, above: 0.0, depth: 2.8, decks: {deck: [way/24089923, way/572436291]}}
+  - {id: bay-farm-island, name: Bay Farm Island Bridge, builder: movable, facts: bayfarm, leaves: 1, heel: end,
+     mhw: tide.mhw_alameda, above: 0.0, depth: 2.8,
+     decks: {northbound: [way/6367152, way/667777899, way/667777902], southbound: [way/667777901, way/667777900, way/24099178]}}
+  # the historic arches: open (spandrel), its springings and approach spans from the doc; or a filled barrel with
+  # cover over its crown (ours)
+  - {id: leimert, name: Leimert Bridge, builder: arch, facts: leimert, open: true,
+     decks: {deck: [way/56005684]}}
+  - {id: alvord-lake, name: Alvord Lake Bridge, builder: arch, facts: alvord, width: alvord.length, cover: 1.2,
+     decks: {deck: [way/370954791]}}
+  - {id: crystal-springs, name: Crystal Springs Road Bridge over San Mateo Creek, builder: arch, facts: crystal, cover: 1.0,
+     decks: {deck: [way/586429367]}}
+  - {id: bear-creek, name: Mountain Home Road Bridge over Bear Creek, builder: arch, facts: bear, cover: 1.0,
+     decks: {deck: [way/1206775095]}}
+  - {id: west-union-creek, name: Kings Mountain Road Bridge over West Union Creek, builder: arch, facts: wunion, cover: 1.0,
+     decks: {deck: [way/1206775105]}}

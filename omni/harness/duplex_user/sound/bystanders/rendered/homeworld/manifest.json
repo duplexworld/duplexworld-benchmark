@@ -1,0 +1,1619 @@
+{
+ "lines": {
+  "anchor/tv_n01": {
+   "key": "e4574f28ea68eee821ef2bb0190fb2e4dfc40dc8381282689ce038464b01216c",
+   "text": "Good evening. Our top story tonight: heavy rain is expected across the north of the region, with flood warnings in place until Thursday.",
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "voice": "Daniel, steady broadcaster, British male",
+   "model": "eleven_v4_turbo",
+   "sha256": "9ce4fcf2a7990c876ea5ab2cb0954a5f11baace691e4f7ec0a0b4b3ac935abe8",
+   "duration_s": 8.64,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/anchor/tv_n01.wav",
+     "key": "e4574f28ea68eee821ef2bb0190fb2e4dfc40dc8381282689ce038464b01216c",
+     "model": "eleven_v4_turbo",
+     "sha256": "9ce4fcf2a7990c876ea5ab2cb0954a5f11baace691e4f7ec0a0b4b3ac935abe8",
+     "duration_s": 8.64,
+     "voices": [
+      {
+       "voice_id": "onwK4e9ZLuTAKqWW03F9",
+       "name": "Daniel",
+       "gender": "male",
+       "role": "anchor"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/anchor/tv_n01.wav",
+     "key": "92103392a0703f88f62908135915549de2709ce710bbeae0cae2ecf21f414829",
+     "model": "eleven_v4_turbo",
+     "sha256": "ecbc9bd304d5260c9bbfcaddb802ca4f040abcc029fcf80e79ca8c571355c16d",
+     "duration_s": 8.48,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "anchor"
+      }
+     ]
+    }
+   }
+  },
+  "reporter/tv_n02": {
+   "key": "1cb4c4d37f87853f9f1a054b6af6e3f9df60864fc065262ffbc0f048419c0127",
+   "text": "I'm standing by the river, where water levels have risen nearly a metre since this morning.",
+   "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+   "voice": "Alice, clear, British female",
+   "model": "eleven_v4_turbo",
+   "sha256": "80f92521931020152089c71b40bacff76959993f04d14fd7d8d91ffadea9946b",
+   "duration_s": 5.36,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/reporter/tv_n02.wav",
+     "key": "09457d9a7fd6960e90116104eaf53e1463c6353dae96afaa856536b5542e1bc5",
+     "model": "eleven_v4_turbo",
+     "sha256": "9eaa89c0a70309d1278117573bbc0c17d3a31118e28e839a079c16d2efa2b022",
+     "duration_s": 5.2,
+     "voices": [
+      {
+       "voice_id": "nPczCjzI2devNBz1zQrb",
+       "name": "Brian",
+       "gender": "male",
+       "role": "reporter"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/reporter/tv_n02.wav",
+     "key": "1cb4c4d37f87853f9f1a054b6af6e3f9df60864fc065262ffbc0f048419c0127",
+     "model": "eleven_v4_turbo",
+     "sha256": "80f92521931020152089c71b40bacff76959993f04d14fd7d8d91ffadea9946b",
+     "duration_s": 5.36,
+     "voices": [
+      {
+       "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+       "name": "Alice",
+       "gender": "female",
+       "role": "reporter"
+      }
+     ]
+    }
+   }
+  },
+  "anchor/tv_n03": {
+   "key": "6853415ed717ce9b6adcef2c1d83cdd6f9922190fc09ce049152ef23ad203170",
+   "text": "Energy prices are set to rise again this winter, and households are being told to check their heating settings.",
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "voice": "Daniel, steady broadcaster, British male",
+   "model": "eleven_v4_turbo",
+   "sha256": "d453bd01d1ab0c0fcc8d798d8df9d2a493f63615b8a0247abe8b37c7c9390ea3",
+   "duration_s": 6.8,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/anchor/tv_n03.wav",
+     "key": "6853415ed717ce9b6adcef2c1d83cdd6f9922190fc09ce049152ef23ad203170",
+     "model": "eleven_v4_turbo",
+     "sha256": "d453bd01d1ab0c0fcc8d798d8df9d2a493f63615b8a0247abe8b37c7c9390ea3",
+     "duration_s": 6.8,
+     "voices": [
+      {
+       "voice_id": "onwK4e9ZLuTAKqWW03F9",
+       "name": "Daniel",
+       "gender": "male",
+       "role": "anchor"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/anchor/tv_n03.wav",
+     "key": "d8cc514aaaaaef703619d57f28d8284d81ae66e52ab8974905d8d91fc269b9c0",
+     "model": "eleven_v4_turbo",
+     "sha256": "3832cc4bb23767928147524bafe293ad73be2246ae8b7bc444cf9fcba4d822b0",
+     "duration_s": 6.32,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "anchor"
+      }
+     ]
+    }
+   }
+  },
+  "anchor/tv_n04": {
+   "key": "abe790e97a987bf1ee1a6390d22977ffdf1f3e7eb2e77ed421765cf0938b2978",
+   "text": "The city council has approved plans for a new cycle lane along the high street, to open next spring.",
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "voice": "Daniel, steady broadcaster, British male",
+   "model": "eleven_v4_turbo",
+   "sha256": "4d66bbdb91e2eee1fda255823ba126d7a99ef0c671f284f566a126c13a8b5f60",
+   "duration_s": 6.24,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/anchor/tv_n04.wav",
+     "key": "abe790e97a987bf1ee1a6390d22977ffdf1f3e7eb2e77ed421765cf0938b2978",
+     "model": "eleven_v4_turbo",
+     "sha256": "4d66bbdb91e2eee1fda255823ba126d7a99ef0c671f284f566a126c13a8b5f60",
+     "duration_s": 6.24,
+     "voices": [
+      {
+       "voice_id": "onwK4e9ZLuTAKqWW03F9",
+       "name": "Daniel",
+       "gender": "male",
+       "role": "anchor"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/anchor/tv_n04.wav",
+     "key": "68d73757fcd731ac5dd586cf5a9b5a36cf0d260e898f8375e28bec0e7d8358f9",
+     "model": "eleven_v4_turbo",
+     "sha256": "47d4d3963f57a227bde173f4234f6a161d87fe7b29b6dc49cfa7b75bae577df3",
+     "duration_s": 5.84,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "anchor"
+      }
+     ]
+    }
+   }
+  },
+  "reporter/tv_n05": {
+   "key": "e6a1305395d58c8ffacca0c2308a5cf96283b57463b46d8b29d164bb8dc4f499",
+   "text": "More families are fitting smart doorbells, but experts say most people never change the default password.",
+   "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+   "voice": "Alice, clear, British female",
+   "model": "eleven_v4_turbo",
+   "sha256": "8e5fb05e877653077b44445aa8f69bc5a22da2127f3077614e46e23d1b88e40d",
+   "duration_s": 6.72,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/reporter/tv_n05.wav",
+     "key": "1bbae4e7b2f32804d4c1537060fa460118c2b2c8f750e5c0dd04c69079486a89",
+     "model": "eleven_v4_turbo",
+     "sha256": "13f759f9b75850a67d68b5c0212ca5068dff8472a443c6b708d8d2a94654f512",
+     "duration_s": 6.4,
+     "voices": [
+      {
+       "voice_id": "nPczCjzI2devNBz1zQrb",
+       "name": "Brian",
+       "gender": "male",
+       "role": "reporter"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/reporter/tv_n05.wav",
+     "key": "e6a1305395d58c8ffacca0c2308a5cf96283b57463b46d8b29d164bb8dc4f499",
+     "model": "eleven_v4_turbo",
+     "sha256": "8e5fb05e877653077b44445aa8f69bc5a22da2127f3077614e46e23d1b88e40d",
+     "duration_s": 6.72,
+     "voices": [
+      {
+       "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+       "name": "Alice",
+       "gender": "female",
+       "role": "reporter"
+      }
+     ]
+    }
+   }
+  },
+  "anchor/tv_n06": {
+   "key": "a6cf2f29328a8f7c73c92f59396294f68b4c8148cd206c535f225eeafcfa4e1d",
+   "text": "And in sport, the home side came back from two goals down to win in the final minutes.",
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "voice": "Daniel, steady broadcaster, British male",
+   "model": "eleven_v4_turbo",
+   "sha256": "c942beb834e67fccabc4159dc86b916cfd42290a9db261c758158900e66171c5",
+   "duration_s": 5.84,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/anchor/tv_n06.wav",
+     "key": "a6cf2f29328a8f7c73c92f59396294f68b4c8148cd206c535f225eeafcfa4e1d",
+     "model": "eleven_v4_turbo",
+     "sha256": "c942beb834e67fccabc4159dc86b916cfd42290a9db261c758158900e66171c5",
+     "duration_s": 5.84,
+     "voices": [
+      {
+       "voice_id": "onwK4e9ZLuTAKqWW03F9",
+       "name": "Daniel",
+       "gender": "male",
+       "role": "anchor"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/anchor/tv_n06.wav",
+     "key": "9774c9afa95e4277e292b4d658c458ce88d33f45339b5904d93d7bfb27858df2",
+     "model": "eleven_v4_turbo",
+     "sha256": "53935587bf50fd0f8b14115c12e1664b0e1a1fbe99c08269841cce844febda1c",
+     "duration_s": 5.6,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "anchor"
+      }
+     ]
+    }
+   }
+  },
+  "anchor/tv_n07": {
+   "key": "b929a0887fb75c66cd6bf52dc747b3f2ff6a30f3e584e45e4bbe56db490af98d",
+   "text": "Now the weather. A cold night ahead, with frost likely in rural areas and a low of two degrees.",
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "voice": "Daniel, steady broadcaster, British male",
+   "model": "eleven_v4_turbo",
+   "sha256": "7503521fd68bb4f47e0ac94ec71f0bf2752fb5b1fbc65e0914b6a2a538823356",
+   "duration_s": 7.44,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/anchor/tv_n07.wav",
+     "key": "b929a0887fb75c66cd6bf52dc747b3f2ff6a30f3e584e45e4bbe56db490af98d",
+     "model": "eleven_v4_turbo",
+     "sha256": "7503521fd68bb4f47e0ac94ec71f0bf2752fb5b1fbc65e0914b6a2a538823356",
+     "duration_s": 7.44,
+     "voices": [
+      {
+       "voice_id": "onwK4e9ZLuTAKqWW03F9",
+       "name": "Daniel",
+       "gender": "male",
+       "role": "anchor"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/anchor/tv_n07.wav",
+     "key": "f96dabf82b4ba9085b08e3d78f9b646ba8e1d67112f7547f0bdd8c4eb00ac9b3",
+     "model": "eleven_v4_turbo",
+     "sha256": "51d6af1b9b49b8e0bad2a6799e85c885e544ec646799366d290862641a60a73e",
+     "duration_s": 7.2,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "anchor"
+      }
+     ]
+    }
+   }
+  },
+  "reporter/tv_n08": {
+   "key": "864dad2d148149030477214da10bb92534f02ea496f5654aef3f3cad8f6bc203",
+   "text": "The zoo's newest arrival, a baby giraffe, was shown to visitors for the first time today.",
+   "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+   "voice": "Alice, clear, British female",
+   "model": "eleven_v4_turbo",
+   "sha256": "2b238898f3b51229d7fbbcdc5866928d0b82227153f90b6ff266cdb252583549",
+   "duration_s": 5.68,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/reporter/tv_n08.wav",
+     "key": "a6de082d355cf50d68c3f2ea2dfd5b7408a975a4d9bf59a6419b9860e2c20c8a",
+     "model": "eleven_v4_turbo",
+     "sha256": "af8969c474f3960ae27ff5c7a6515723ae63d8906d2fee7ef31d406c9b1a2af9",
+     "duration_s": 5.6,
+     "voices": [
+      {
+       "voice_id": "nPczCjzI2devNBz1zQrb",
+       "name": "Brian",
+       "gender": "male",
+       "role": "reporter"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/reporter/tv_n08.wav",
+     "key": "864dad2d148149030477214da10bb92534f02ea496f5654aef3f3cad8f6bc203",
+     "model": "eleven_v4_turbo",
+     "sha256": "2b238898f3b51229d7fbbcdc5866928d0b82227153f90b6ff266cdb252583549",
+     "duration_s": 5.68,
+     "voices": [
+      {
+       "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+       "name": "Alice",
+       "gender": "female",
+       "role": "reporter"
+      }
+     ]
+    }
+   }
+  },
+  "anchor/tv_n09": {
+   "key": "eca059c9617e6610f55678a27e9c53598b9aacfa53317ec7f397a998ddeb582a",
+   "text": "Police are reminding residents to lock doors and windows before going away for the holidays.",
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "voice": "Daniel, steady broadcaster, British male",
+   "model": "eleven_v4_turbo",
+   "sha256": "27f3a318b0680db2d41876af0dcb184b2c8b1033223b9bfcfb1743a8ee56dbd4",
+   "duration_s": 6.0,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/anchor/tv_n09.wav",
+     "key": "eca059c9617e6610f55678a27e9c53598b9aacfa53317ec7f397a998ddeb582a",
+     "model": "eleven_v4_turbo",
+     "sha256": "27f3a318b0680db2d41876af0dcb184b2c8b1033223b9bfcfb1743a8ee56dbd4",
+     "duration_s": 6.0,
+     "voices": [
+      {
+       "voice_id": "onwK4e9ZLuTAKqWW03F9",
+       "name": "Daniel",
+       "gender": "male",
+       "role": "anchor"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/anchor/tv_n09.wav",
+     "key": "ca15f7e16d9f24c5244660ef1a30979a9a6f0335ad4cb061e8bd080208b10c7a",
+     "model": "eleven_v4_turbo",
+     "sha256": "22b5a0405a54477ef3719cacb607ed9e847234077b71de40a9dad7e0009d2016",
+     "duration_s": 5.44,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "anchor"
+      }
+     ]
+    }
+   }
+  },
+  "anchor/tv_n10": {
+   "key": "6a556ba3f297808516351ca83d4912b6da07c5565e94d4e900f4382f90e04ff2",
+   "text": "That's all from us for now. Stay with us after the break for the late film.",
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "voice": "Daniel, steady broadcaster, British male",
+   "model": "eleven_v4_turbo",
+   "sha256": "f95dca2613fa820f4ab6e4a6c53d397677bc03ddabe835a892c1f52d6651cb63",
+   "duration_s": 4.4,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/anchor/tv_n10.wav",
+     "key": "6a556ba3f297808516351ca83d4912b6da07c5565e94d4e900f4382f90e04ff2",
+     "model": "eleven_v4_turbo",
+     "sha256": "f95dca2613fa820f4ab6e4a6c53d397677bc03ddabe835a892c1f52d6651cb63",
+     "duration_s": 4.4,
+     "voices": [
+      {
+       "voice_id": "onwK4e9ZLuTAKqWW03F9",
+       "name": "Daniel",
+       "gender": "male",
+       "role": "anchor"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/anchor/tv_n10.wav",
+     "key": "fa0e95fe7e7a47ec6907e28d38ebb38c1573792ec837ee4fe852b6d212cfde35",
+     "model": "eleven_v4_turbo",
+     "sha256": "66870965cc7601142d4b363f0c9f586bd7ac5aa1c9cb2d319ffc3a5223f3118d",
+     "duration_s": 4.16,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "anchor"
+      }
+     ]
+    }
+   }
+  },
+  "announcer/tv_a01": {
+   "key": "42249d420e47eabe569f4ec5777ff936537c49f3bff68d2b03ce0fef38e657ef",
+   "text": "Tired of soggy cereal? Try Crunchwell Oats, they stay crisp right to the last spoonful.",
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "voice": "Bill, mature advertisement read, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "5626490b2782eb4a2057f3f731b7fe4101ce7574dee7df6773e5f388316c4207",
+   "duration_s": 6.4,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/announcer/tv_a01.wav",
+     "key": "42249d420e47eabe569f4ec5777ff936537c49f3bff68d2b03ce0fef38e657ef",
+     "model": "eleven_v4_turbo",
+     "sha256": "5626490b2782eb4a2057f3f731b7fe4101ce7574dee7df6773e5f388316c4207",
+     "duration_s": 6.4,
+     "voices": [
+      {
+       "voice_id": "pqHfZKP75CvOlQylNhV4",
+       "name": "Bill",
+       "gender": "male",
+       "role": "announcer"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/announcer/tv_a01.wav",
+     "key": "f16d9b3604ccf9c8c3b8fc9d0dcef84ebdf5c2dd95d2780cac07b65c70c45f2b",
+     "model": "eleven_v4_turbo",
+     "sha256": "d58a7344fee3f723a775ff9c2fbea4dafe63e6a88f8a57a45564ba85eddaa26f",
+     "duration_s": 6.0,
+     "voices": [
+      {
+       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+       "name": "Laura",
+       "gender": "female",
+       "role": "announcer"
+      }
+     ]
+    }
+   }
+  },
+  "announcer/tv_a02": {
+   "key": "069b946098189be4556b6025f5ab778f77f5928ad90cb6bbe05d455d70ed9389",
+   "text": "This weekend only at Harbor Home Stores, every sofa is half price. Hurry, while stocks last.",
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "voice": "Bill, mature advertisement read, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "5f82ffce135163c6825964b51ebdfca7fee50a30a3537079b7faafa4bf70026f",
+   "duration_s": 6.88,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/announcer/tv_a02.wav",
+     "key": "069b946098189be4556b6025f5ab778f77f5928ad90cb6bbe05d455d70ed9389",
+     "model": "eleven_v4_turbo",
+     "sha256": "5f82ffce135163c6825964b51ebdfca7fee50a30a3537079b7faafa4bf70026f",
+     "duration_s": 6.88,
+     "voices": [
+      {
+       "voice_id": "pqHfZKP75CvOlQylNhV4",
+       "name": "Bill",
+       "gender": "male",
+       "role": "announcer"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/announcer/tv_a02.wav",
+     "key": "f852cc3a67173db2a0f5009fcfd3cb578c83ebe270a4b7abec56df2f8642a548",
+     "model": "eleven_v4_turbo",
+     "sha256": "4c8eb550ef4511297a43f380590ff2f7cdf1102014fb6a5904877721b2d29f22",
+     "duration_s": 6.56,
+     "voices": [
+      {
+       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+       "name": "Laura",
+       "gender": "female",
+       "role": "announcer"
+      }
+     ]
+    }
+   }
+  },
+  "announcer/tv_a03": {
+   "key": "cb51c631ce927e0c315adb297c8c7edd9f8425f81a3a304c3870b591e4973f79",
+   "text": "Warm home, lower bills. Glowtherm radiators heat your room in minutes.",
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "voice": "Bill, mature advertisement read, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "49b5e8f5e45e1c45fbddcc29daa1181ca6b1008a21effc5eaee8fde90f9a1484",
+   "duration_s": 5.6,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/announcer/tv_a03.wav",
+     "key": "cb51c631ce927e0c315adb297c8c7edd9f8425f81a3a304c3870b591e4973f79",
+     "model": "eleven_v4_turbo",
+     "sha256": "49b5e8f5e45e1c45fbddcc29daa1181ca6b1008a21effc5eaee8fde90f9a1484",
+     "duration_s": 5.6,
+     "voices": [
+      {
+       "voice_id": "pqHfZKP75CvOlQylNhV4",
+       "name": "Bill",
+       "gender": "male",
+       "role": "announcer"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/announcer/tv_a03.wav",
+     "key": "20cbc935b55186e3dd8e108d9ff46a35d9ac7e4729e1ef33f9ba75cbbd8c1447",
+     "model": "eleven_v4_turbo",
+     "sha256": "ca7b2025caf078315d446a77e30f1780251019131275ddd22416b8b62cbae238",
+     "duration_s": 5.28,
+     "voices": [
+      {
+       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+       "name": "Laura",
+       "gender": "female",
+       "role": "announcer"
+      }
+     ]
+    }
+   }
+  },
+  "announcer/tv_a04": {
+   "key": "21b95e4e9ad01cb22524ee9a37c67d40a9cb0b7e30fbb7d2dd9af943085c5d8c",
+   "text": "Sunny Paws dog food. Because your best friend deserves the best dinner.",
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "voice": "Bill, mature advertisement read, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "4a700b6a3a4bc2c9d72f76327e3eae576d618be47aefe5e7493c565cf2067c41",
+   "duration_s": 4.88,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/announcer/tv_a04.wav",
+     "key": "21b95e4e9ad01cb22524ee9a37c67d40a9cb0b7e30fbb7d2dd9af943085c5d8c",
+     "model": "eleven_v4_turbo",
+     "sha256": "4a700b6a3a4bc2c9d72f76327e3eae576d618be47aefe5e7493c565cf2067c41",
+     "duration_s": 4.88,
+     "voices": [
+      {
+       "voice_id": "pqHfZKP75CvOlQylNhV4",
+       "name": "Bill",
+       "gender": "male",
+       "role": "announcer"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/announcer/tv_a04.wav",
+     "key": "1e502b19b093996951daabd221ab248bbd824449443c5ec04736ac2fbe928036",
+     "model": "eleven_v4_turbo",
+     "sha256": "3958f8a759ad38fe232ee4a1b89abe82862a441283dc82ca6ea8254fcd1d1cda",
+     "duration_s": 4.8,
+     "voices": [
+      {
+       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+       "name": "Laura",
+       "gender": "female",
+       "role": "announcer"
+      }
+     ]
+    }
+   }
+  },
+  "announcer/tv_a05": {
+   "key": "e1c4c97f0468b9846aaa51170a1f8e60d21e646caaf635bab15f1b2789294d8c",
+   "text": "Lumio bulbs. Bright when you want them, soft when you don't.",
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "voice": "Bill, mature advertisement read, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "52ee6f26421801a8c56c41ed2625d38fe9963886a8162b6eba27fe681ddb622d",
+   "duration_s": 4.4,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/announcer/tv_a05.wav",
+     "key": "e1c4c97f0468b9846aaa51170a1f8e60d21e646caaf635bab15f1b2789294d8c",
+     "model": "eleven_v4_turbo",
+     "sha256": "52ee6f26421801a8c56c41ed2625d38fe9963886a8162b6eba27fe681ddb622d",
+     "duration_s": 4.4,
+     "voices": [
+      {
+       "voice_id": "pqHfZKP75CvOlQylNhV4",
+       "name": "Bill",
+       "gender": "male",
+       "role": "announcer"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/announcer/tv_a05.wav",
+     "key": "66ff1f05371ef4f9c35c9ffb8939346036cb93602c24005a5c1265a74e29921b",
+     "model": "eleven_v4_turbo",
+     "sha256": "c4f1ef052d55e5be99b0cb0edc4511e97eb66ab6bc8bee48f304f6d23cc3c4fd",
+     "duration_s": 4.24,
+     "voices": [
+      {
+       "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+       "name": "Laura",
+       "gender": "female",
+       "role": "announcer"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e01_0": {
+   "key": "a846a2ccf792d0953a0b828bf7fa5fbd69d622f6787e7b553c75d1c0bcd6beec",
+   "text": "Is it just me, or is it really cold in here?",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "1de08e4b246e2de32aa9b23bf7fa52e12d8b007fe0037049cc148ed403d5e554",
+   "duration_s": 3.6,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e01_0.wav",
+     "key": "5eaa4f0469a0362702f197cc346b0818f7de8a909ae75391a2ef472ca120c2fb",
+     "model": "eleven_v4_turbo",
+     "sha256": "28249f63e71a4bfe574922dfc3071149a3ffec5480cac94006e282730c148412",
+     "duration_s": 3.2,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e01_0.wav",
+     "key": "2e77327d36b72b9f90adcf6fe0987544079ec2037912056895f7ff6ad608dd33",
+     "model": "eleven_v4_turbo",
+     "sha256": "8746163db0bbf0251f20b5d7b51cd066fa3daab9cc0b8b0ffdd5d86dbf3aef39",
+     "duration_s": 3.36,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e01_1": {
+   "key": "bce05a24f2f041a7e662b14e96268d80053870d24844440c0d838252f2b22ad8",
+   "text": "It's not just you. I've got my coat on.",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "53269f5d11b6a80db4698bea61ad080c09f0d841cc7a5d53fe7fd4b9a7b443a4",
+   "duration_s": 2.64,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e01_1.wav",
+     "key": "bce05a24f2f041a7e662b14e96268d80053870d24844440c0d838252f2b22ad8",
+     "model": "eleven_v4_turbo",
+     "sha256": "53269f5d11b6a80db4698bea61ad080c09f0d841cc7a5d53fe7fd4b9a7b443a4",
+     "duration_s": 2.64,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e01_1.wav",
+     "key": "c2acfd977db9b7ec5e846bab5fbd650dfe190d338057129ee742836846104d34",
+     "model": "eleven_v4_turbo",
+     "sha256": "4e2ae5d0905652d41223163a458fe7d3f9e35b669f8f6c7bc3d11d9e5fc0895b",
+     "duration_s": 2.64,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e02_0": {
+   "key": "b9866921793c50adf2301395b8f9baa259a5282ec3da5d8c2b8c3e8e847822ac",
+   "text": "What do you want for dinner? I was thinking pasta.",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "6cbbc68f355fc707bfd837817f1d3b21e69c4f3b0f1d6e7deddfedcb9b8313cf",
+   "duration_s": 3.36,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e02_0.wav",
+     "key": "b9866921793c50adf2301395b8f9baa259a5282ec3da5d8c2b8c3e8e847822ac",
+     "model": "eleven_v4_turbo",
+     "sha256": "6cbbc68f355fc707bfd837817f1d3b21e69c4f3b0f1d6e7deddfedcb9b8313cf",
+     "duration_s": 3.36,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e02_0.wav",
+     "key": "8c2ee3799decf538442a4e422f25437504566a12ca9b6470b7b5bd6810039515",
+     "model": "eleven_v4_turbo",
+     "sha256": "62616eeddd7866d3699bd35fded6e4d09cb8409ff024fa0a3d518fce18a7f690",
+     "duration_s": 3.12,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e02_1": {
+   "key": "0dc8d32774e2d4647990994203a1134f93c1bd5d7c4e02e818f1986e43980fa2",
+   "text": "Pasta's fine. We've still got that sauce from Sunday.",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "2015fd549c586915b7cde021bf9df57f3ec237129765942aeed95152bfabe709",
+   "duration_s": 3.04,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e02_1.wav",
+     "key": "d75583b67ad33438cc79e5e671a5b3a2ab48e8b0445c89c3ad3bb20db903c377",
+     "model": "eleven_v4_turbo",
+     "sha256": "a573af52ee167f512211051267fba1d889d362f1e9bf495b33f76fbbcd8e3912",
+     "duration_s": 3.12,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e02_1.wav",
+     "key": "b6cab2b16660e2701568b2a890d4a5cdd9a0b1ef2356e96de1e0451f8f242b1f",
+     "model": "eleven_v4_turbo",
+     "sha256": "cb8c5ecf80238e71d6f91fd4250d7793e3500c671512db750e04d6d05e268e7f",
+     "duration_s": 3.28,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e03_0": {
+   "key": "a1834e97f596144cb621e4a6d189555a51409b6e27410793bf45086aa75aa087",
+   "text": "Did you leave the kitchen light on again?",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "7b1a8bd7dd2a4d43d3384f0621dfb2ea71a6865dc00d10e01da7682c7837bffe",
+   "duration_s": 2.08,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e03_0.wav",
+     "key": "2e5b7033ab8e8555d0c1455a04227fe00c87c73a825c735b46d6a581b8e55bbe",
+     "model": "eleven_v4_turbo",
+     "sha256": "28921da80b5264e7d34ff8ad8c2217bb62e78281005af952a6523d5b5a0b6d8c",
+     "duration_s": 2.16,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e03_0.wav",
+     "key": "3e1d80fea3ec09d1245e98a45900a6f9ecd50147dcf8eaf633621cb01e913073",
+     "model": "eleven_v4_turbo",
+     "sha256": "a9320a858b325e3d745376c6b4653ca7b77cb6fbb735cefe699df9405c291a8c",
+     "duration_s": 2.32,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e03_1": {
+   "key": "fd23a9d42d49039160c3ccf90d083cc34ecf1ec86c3177261af78b3ed625f3ff",
+   "text": "I was coming back! I just went to get my phone.",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "dfcdc7b95426f35cdcc3ccf073d95e7d940d925cd64e4eef166116e123a2ae7d",
+   "duration_s": 2.96,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e03_1.wav",
+     "key": "fd23a9d42d49039160c3ccf90d083cc34ecf1ec86c3177261af78b3ed625f3ff",
+     "model": "eleven_v4_turbo",
+     "sha256": "dfcdc7b95426f35cdcc3ccf073d95e7d940d925cd64e4eef166116e123a2ae7d",
+     "duration_s": 2.96,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e03_1.wav",
+     "key": "30d113830e2122fb5cc6ecafc4fbe0c4cc62a81c7cf2a78523c2371c0eaf3d86",
+     "model": "eleven_v4_turbo",
+     "sha256": "50cb958157e280173d7fdb17821ec83a56b93b93db90ac4566f76ac5b2c42220",
+     "duration_s": 3.04,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e04_0": {
+   "key": "b27f17f3069577e4f0da94f925deee453405785fc376904df0bbf576bf1bc837",
+   "text": "Your mum called. She said to ring her back after eight.",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "468d1593c0853d76ad28e3b18111c423e96b5c8541847e813ed953c46da287ce",
+   "duration_s": 3.28,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e04_0.wav",
+     "key": "b27f17f3069577e4f0da94f925deee453405785fc376904df0bbf576bf1bc837",
+     "model": "eleven_v4_turbo",
+     "sha256": "468d1593c0853d76ad28e3b18111c423e96b5c8541847e813ed953c46da287ce",
+     "duration_s": 3.28,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e04_0.wav",
+     "key": "15177c986e2498dee99b1159f75207390d297bed2d30be29c6cd392abc140752",
+     "model": "eleven_v4_turbo",
+     "sha256": "2c171d3074ee8851245f38ca2092f2a34f06a287d8c176b4186bc8e5cfa46978",
+     "duration_s": 3.12,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e04_1": {
+   "key": "0921751e02a1e849e8ec52f93f6f1d54065fc8e75250936d3b7c552f0e07a4b2",
+   "text": "Okay, thanks. Remind me if I forget.",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "e418592010e3045da3ae52b522e7109326b3ae0c48a88ff620f72cca7ddfe620",
+   "duration_s": 2.8,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e04_1.wav",
+     "key": "d18248fef309d5b0315fc082f6a4d3fdab2079737b7050a3e0ef22dca8363c3a",
+     "model": "eleven_v4_turbo",
+     "sha256": "8b6f5386f26ecc495a9d7f1b933530cad6651d78696c1d2cb4ed6d310dd98cd5",
+     "duration_s": 2.64,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e04_1.wav",
+     "key": "f6b4ced856a06c93103d6ba4598f7937e0225791b2fd6714a5b98a52873c257c",
+     "model": "eleven_v4_turbo",
+     "sha256": "3d0dfbaa2b0f7993e5193eb7ed2ce6741832b26b9ed5b59f69ebac8390611939",
+     "duration_s": 3.04,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e05_0": {
+   "key": "ecc8c09b77b9972ecdd28b5f9662f1a26088ab62079712d2b7bdb016efb9f307",
+   "text": "Have you seen the dog's lead? I can't find it anywhere.",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "d0acbf57c4a7ec3cb712eba3e7985f65b3733908fe4cf8831f37e72a4dd038a1",
+   "duration_s": 3.28,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e05_0.wav",
+     "key": "947488ec286b7332c48564972e3c33b5c310e7890d1187d0c793dfa88137279b",
+     "model": "eleven_v4_turbo",
+     "sha256": "3cb93cba1557cda8b2de8bf0413e7d18f5bc76c92f36e65e803545df60eaaa13",
+     "duration_s": 3.36,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e05_0.wav",
+     "key": "2439ced68ba458ab743c070a7379e373e3236c0d022b4c064e1810b30aa1b223",
+     "model": "eleven_v4_turbo",
+     "sha256": "8dd689b12e0450f8298519d0f27f061192facb59e2dd2b4623ebf10eff45161c",
+     "duration_s": 3.68,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e05_1": {
+   "key": "bb9337a5157e58213358fdc7e9b76d5352e09b703d23e1e8c890cc060aa203b4",
+   "text": "Check the hook by the back door.",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "d7b9df7af72cf26058867be23bdc0985f589d0413f86d2122436e36089c0a2cd",
+   "duration_s": 1.84,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e05_1.wav",
+     "key": "bb9337a5157e58213358fdc7e9b76d5352e09b703d23e1e8c890cc060aa203b4",
+     "model": "eleven_v4_turbo",
+     "sha256": "d7b9df7af72cf26058867be23bdc0985f589d0413f86d2122436e36089c0a2cd",
+     "duration_s": 1.84,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e05_1.wav",
+     "key": "6b2ec2e39d6492558cce8fe467f207dfb0154f331eb352fdba0911d1da89ea3b",
+     "model": "eleven_v4_turbo",
+     "sha256": "7122fc42c096a780778aa40cbd3b4aaaaf57f5fd8aa541e97dd406cdc8f6dc7b",
+     "duration_s": 1.84,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e06_0": {
+   "key": "6704c1d565203df7512a46f6081f6ccd162ba24fbe2b1b4883fa581a552de1c3",
+   "text": "Can we have some music on? It's so quiet.",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "92832092c1eec3f62302afbf0bf5e7f463ba94d9e68446a1f3cfa445280cdfe8",
+   "duration_s": 2.96,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e06_0.wav",
+     "key": "6704c1d565203df7512a46f6081f6ccd162ba24fbe2b1b4883fa581a552de1c3",
+     "model": "eleven_v4_turbo",
+     "sha256": "92832092c1eec3f62302afbf0bf5e7f463ba94d9e68446a1f3cfa445280cdfe8",
+     "duration_s": 2.96,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e06_0.wav",
+     "key": "eecc793c61d23e01d5128505cd8679eb2c6122ce39c313ee07d63d534ffccab5",
+     "model": "eleven_v4_turbo",
+     "sha256": "9dd5a7d7a5f02773311da95cad623364fb53ded920859f57e3c174f9aa517865",
+     "duration_s": 3.12,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e06_1": {
+   "key": "45f05d4688085ecb41c547c0f56cb4937e64826d36abfc0c226869483cf909de",
+   "text": "In a minute, I'm in the middle of something.",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "4ad47357475dc96c1795ddcfeeb524defaf3438605d11663ff5acd6543fd3460",
+   "duration_s": 2.56,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e06_1.wav",
+     "key": "e82ed882503f9e93f257f2de141004e585e13e7e6e7d2c652be7720bd8357260",
+     "model": "eleven_v4_turbo",
+     "sha256": "7ecb21a7cde90e0c4eaa5a1429adf9506dfce97014e2fd430ff87ae7d4129ec8",
+     "duration_s": 2.4,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e06_1.wav",
+     "key": "d74f1f600b5f671144d4ca3300191a17f90c1aba9025ba18858cc721e8f58bdf",
+     "model": "eleven_v4_turbo",
+     "sha256": "833228fc0b23b24ce982cd10633138fd1a33b8c6a375033ce31b238e7ee00215",
+     "duration_s": 2.8,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e07_0": {
+   "key": "3f862056e09ad18c23b1d0fbbaa9bc2d381156476a5d180ffa0768a5568f7fca",
+   "text": "The bins go out tomorrow, don't forget.",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "c430dc0e5711ff48674026a4f7d9925326d0e3969ba6f93acbd82cfa37acdd71",
+   "duration_s": 2.4,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e07_0.wav",
+     "key": "35d5aaa990a1504df0b53fe3bb2f2e5824a105abe588788d1a22aa89dea14edd",
+     "model": "eleven_v4_turbo",
+     "sha256": "35e0b252ffc1451e847db572955d8bfa382477f792d1ddbdfa31ec1c80635f4c",
+     "duration_s": 2.32,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e07_0.wav",
+     "key": "8dc7975d84249a8c8e177f619683dc0ed535250cffd88888be73adcf0836588e",
+     "model": "eleven_v4_turbo",
+     "sha256": "1b52ca09a163ae952f414efeee9881cb18524b97a49a14398e4b3877926e5a90",
+     "duration_s": 2.64,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e07_1": {
+   "key": "4073a267db504aa2d4c1630eee2b4f1d37835ce8e521e18619523c14f19efbe9",
+   "text": "It's your turn this week, actually.",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "5177a3f0fbc14d95fb65cb9d46f44656b34cdef46b3a1d5e3e1dba5e2b55e59a",
+   "duration_s": 2.08,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e07_1.wav",
+     "key": "4073a267db504aa2d4c1630eee2b4f1d37835ce8e521e18619523c14f19efbe9",
+     "model": "eleven_v4_turbo",
+     "sha256": "5177a3f0fbc14d95fb65cb9d46f44656b34cdef46b3a1d5e3e1dba5e2b55e59a",
+     "duration_s": 2.08,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e07_1.wav",
+     "key": "7c4c9909e6f4063a03c59a425e220050ffde89068aa60ba4bb87e098494bcd06",
+     "model": "eleven_v4_turbo",
+     "sha256": "143f592134a7202d79a174ea0da68688337aaf52c2629e180bb8494f3528e385",
+     "duration_s": 2.32,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_B/hm_e08_0": {
+   "key": "c0b30fb8a722c190959057f222c0a97d9f4677cd34309ea1cba209e3c047f712",
+   "text": "Did you watch the end of that series?",
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "voice": "Eric, smooth, American male",
+   "model": "eleven_v4_turbo",
+   "sha256": "b49a80fea90c2c295250df895fbb067eea2463c64586e818cccaa82c6438561a",
+   "duration_s": 2.08,
+   "gender": "male",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_B/hm_e08_0.wav",
+     "key": "c0b30fb8a722c190959057f222c0a97d9f4677cd34309ea1cba209e3c047f712",
+     "model": "eleven_v4_turbo",
+     "sha256": "b49a80fea90c2c295250df895fbb067eea2463c64586e818cccaa82c6438561a",
+     "duration_s": 2.08,
+     "voices": [
+      {
+       "voice_id": "cjVigY5qzO86Huf0OWal",
+       "name": "Eric",
+       "gender": "male",
+       "role": "colleague_B"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_B/hm_e08_0.wav",
+     "key": "102f8f702f569cbab8ffeb2eec1f6faadfbe8666371223fc0f15eb8ae723f4db",
+     "model": "eleven_v4_turbo",
+     "sha256": "a3ebad7d48147666571ca45f6a6958ff1cb7b76e12fbc0412fcda5cae8df95ae",
+     "duration_s": 2.0,
+     "voices": [
+      {
+       "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+       "name": "Bella",
+       "gender": "female",
+       "role": "colleague_B"
+      }
+     ]
+    }
+   }
+  },
+  "colleague_A/hm_e08_1": {
+   "key": "3a7303f976c4cc539dbc3d30904b3369db6b08f7a0b1377104c16ac40bdbbdfd",
+   "text": "No, don't tell me what happens!",
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "voice": "Jessica, playful, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "8599587618ea632dccbdc703499eff86ab38dd7ba8d7061a279334b5dc7ece5d",
+   "duration_s": 2.24,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/colleague_A/hm_e08_1.wav",
+     "key": "665528582f45cc94e8e82dff6ff522445b363e36444ca08891dec221ca8d3688",
+     "model": "eleven_v4_turbo",
+     "sha256": "9c6ed22a77a6d399bdd95de1983e67c466e52c1143cec338c24804266da12840",
+     "duration_s": 2.08,
+     "voices": [
+      {
+       "voice_id": "iP95p4xoKVk53GoZ742B",
+       "name": "Chris",
+       "gender": "male",
+       "role": "colleague_A"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/colleague_A/hm_e08_1.wav",
+     "key": "9caeb88bba477b75ea5190e0b2a5511a46bfffe1c9eedabaa501a1e75860b038",
+     "model": "eleven_v4_turbo",
+     "sha256": "05bdaf6b21c85a72ad0623d99e525b269a5d03e651d7b0d4754876883eac8e39",
+     "duration_s": 2.4,
+     "voices": [
+      {
+       "voice_id": "XrExE9yKIg1WjnnlVkGX",
+       "name": "Matilda",
+       "gender": "female",
+       "role": "colleague_A"
+      }
+     ]
+    }
+   }
+  },
+  "housemate_live/lv_01": {
+   "key": "680d95e43d956550c203248dc9c110940cfe57849033351554c7d92201c70df2",
+   "text": "I'm making tea. Do you want one?",
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "voice": "Sarah, mature, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "ec028ead5700e17a46d49255add131764b5e72617f0f1935078ce7cc423beeff",
+   "duration_s": 2.08,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/housemate_live/lv_01.wav",
+     "key": "d1b1273eac9a71e35ffa76251e582e7017859a7cf44ccf83dd98d6e3e9dadd32",
+     "model": "eleven_v4_turbo",
+     "sha256": "bb3f8640e4362377935cee020ebc48de51458ddbfc293bd85c254c8fb453739b",
+     "duration_s": 2.24,
+     "voices": [
+      {
+       "voice_id": "pNInz6obpgDQGcFmaJgB",
+       "name": "Adam",
+       "gender": "male",
+       "role": "housemate_live"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/housemate_live/lv_01.wav",
+     "key": "9d9ae80606d9f6751b9e85fa5cd37d3500bad962d7a7c7e3ee435bd1099959fa",
+     "model": "eleven_v4_turbo",
+     "sha256": "3d48fa7c7818cbaa7be7640ed6126aac37242391fc3b17f13d322802457be619",
+     "duration_s": 2.24,
+     "voices": [
+      {
+       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+       "name": "Lily",
+       "gender": "female",
+       "role": "housemate_live"
+      }
+     ]
+    }
+   }
+  },
+  "housemate_live/lv_02": {
+   "key": "e2d96bc80516c11e96a262cabce42eb19a77d5de570c11615f4bf7353c3970a0",
+   "text": "Can you make it a bit warmer in here?",
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "voice": "Sarah, mature, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "0dd821c7d500f6a823140e7f6e9f81b8399ef8f7577d7fe2920f47b356fe957d",
+   "duration_s": 2.32,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/housemate_live/lv_02.wav",
+     "key": "ae6e1e45d35fb8e84d15021e4af90c7016afc1c4ca8b75d5e392e3581b9e4388",
+     "model": "eleven_v4_turbo",
+     "sha256": "8fea8cbd26a214b9e76b294496937cc0ffa3925ec133f1cea33346ea1c931a21",
+     "duration_s": 2.08,
+     "voices": [
+      {
+       "voice_id": "pNInz6obpgDQGcFmaJgB",
+       "name": "Adam",
+       "gender": "male",
+       "role": "housemate_live"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/housemate_live/lv_02.wav",
+     "key": "723aa2af708c81dd187348e060c9cd9a95cf000e93de4fdc03b620a6507db0e1",
+     "model": "eleven_v4_turbo",
+     "sha256": "1e150a139f4e417f9fb2d9e419e22aea9c76bc46a829e49b900b520534d11ac9",
+     "duration_s": 2.4,
+     "voices": [
+      {
+       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+       "name": "Lily",
+       "gender": "female",
+       "role": "housemate_live"
+      }
+     ]
+    }
+   }
+  },
+  "housemate_live/lv_03": {
+   "key": "d0e5cf82a8e6b657b683698a59e65aaa0be76739ceb79096e9a7a9f3d7a9b707",
+   "text": "Have you seen my keys?",
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "voice": "Sarah, mature, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "fb4cb85e89697ccd58a107b137f9f5166ab7868ed57b04bd218179867fd15dd7",
+   "duration_s": 1.52,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/housemate_live/lv_03.wav",
+     "key": "6155735276930ec0a3931fc02bed22168854f3ec85954bed8a4cd702f5b5962d",
+     "model": "eleven_v4_turbo",
+     "sha256": "1553042d640cc27ae1c3044ec8e36bdf97ec84c11bd9296f4c5d9ee0218b6f6f",
+     "duration_s": 1.44,
+     "voices": [
+      {
+       "voice_id": "pNInz6obpgDQGcFmaJgB",
+       "name": "Adam",
+       "gender": "male",
+       "role": "housemate_live"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/housemate_live/lv_03.wav",
+     "key": "50db36b12c0b2d1ffef8d8e5090a35106b7402eb41d8e3792bc1959633a81ce5",
+     "model": "eleven_v4_turbo",
+     "sha256": "41fa857b9293a8376569297bf40b52d93672ccff3097423a5f7d60133c721a24",
+     "duration_s": 1.52,
+     "voices": [
+      {
+       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+       "name": "Lily",
+       "gender": "female",
+       "role": "housemate_live"
+      }
+     ]
+    }
+   }
+  },
+  "housemate_live/lv_04": {
+   "key": "13c61210a63544bc71486d38794f6feae2ea00a7eed7141454ad6a2d5f54bf12",
+   "text": "It's a bit dark in here, isn't it?",
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "voice": "Sarah, mature, American female",
+   "model": "eleven_v4_turbo",
+   "sha256": "fc22a7ecba33e689ee910fb3cc526b04ad666fbfc6744458d66537278ca22570",
+   "duration_s": 2.48,
+   "gender": "female",
+   "by_gender": {
+    "male": {
+     "file": "male/housemate_live/lv_04.wav",
+     "key": "a9f378f4cf5c8d5ef3b984c0c03cc6d43443aff654530110a044c13a2aa825cb",
+     "model": "eleven_v4_turbo",
+     "sha256": "2a92234b50e6a25e000157934d4dd0530f54ccef8acc54f78340b93cd523a3ee",
+     "duration_s": 2.32,
+     "voices": [
+      {
+       "voice_id": "pNInz6obpgDQGcFmaJgB",
+       "name": "Adam",
+       "gender": "male",
+       "role": "housemate_live"
+      }
+     ]
+    },
+    "female": {
+     "file": "female/housemate_live/lv_04.wav",
+     "key": "64fb6ab717c57df7e17f122ec938c522c46aa03bc4f6901af615a4eb3f3808af",
+     "model": "eleven_v4_turbo",
+     "sha256": "b13bad68fce719f3e129e232c905c95a5fe4519c26789f702176b5e87bab7682",
+     "duration_s": 2.48,
+     "voices": [
+      {
+       "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+       "name": "Lily",
+       "gender": "female",
+       "role": "housemate_live"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "world": "homeworld",
+ "model": "eleven_v4_turbo",
+ "voices": {
+  "anchor": {
+   "voice_id": "onwK4e9ZLuTAKqWW03F9",
+   "name": "Daniel, steady broadcaster, British male"
+  },
+  "reporter": {
+   "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+   "name": "Alice, clear, British female"
+  },
+  "announcer": {
+   "voice_id": "pqHfZKP75CvOlQylNhV4",
+   "name": "Bill, mature advertisement read, American male"
+  },
+  "colleague_A": {
+   "voice_id": "cgSgspJ2msm6clMCkdW9",
+   "name": "Jessica, playful, American female"
+  },
+  "colleague_B": {
+   "voice_id": "cjVigY5qzO86Huf0OWal",
+   "name": "Eric, smooth, American male"
+  },
+  "colleague_live": {
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "name": "Sarah, mature, American female"
+  },
+  "housemate_live": {
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "name": "Sarah, mature, American female"
+  },
+  "family_live": {
+   "voice_id": "EXAVITQu4vr4xnSDxMaL",
+   "name": "Sarah, mature, American female"
+  }
+ },
+ "versions": {
+  "male": {
+   "dir": "male",
+   "voices": [
+    {
+     "voice_id": "onwK4e9ZLuTAKqWW03F9",
+     "name": "Daniel",
+     "gender": "male",
+     "role": "anchor"
+    },
+    {
+     "voice_id": "pqHfZKP75CvOlQylNhV4",
+     "name": "Bill",
+     "gender": "male",
+     "role": "announcer"
+    },
+    {
+     "voice_id": "iP95p4xoKVk53GoZ742B",
+     "name": "Chris",
+     "gender": "male",
+     "role": "colleague_A"
+    },
+    {
+     "voice_id": "cjVigY5qzO86Huf0OWal",
+     "name": "Eric",
+     "gender": "male",
+     "role": "colleague_B"
+    },
+    {
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "name": "Adam",
+     "gender": "male",
+     "role": "colleague_live"
+    },
+    {
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "name": "Adam",
+     "gender": "male",
+     "role": "family_live"
+    },
+    {
+     "voice_id": "pNInz6obpgDQGcFmaJgB",
+     "name": "Adam",
+     "gender": "male",
+     "role": "housemate_live"
+    },
+    {
+     "voice_id": "nPczCjzI2devNBz1zQrb",
+     "name": "Brian",
+     "gender": "male",
+     "role": "reporter"
+    }
+   ]
+  },
+  "female": {
+   "dir": "female",
+   "voices": [
+    {
+     "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+     "name": "Bella",
+     "gender": "female",
+     "role": "anchor"
+    },
+    {
+     "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+     "name": "Laura",
+     "gender": "female",
+     "role": "announcer"
+    },
+    {
+     "voice_id": "XrExE9yKIg1WjnnlVkGX",
+     "name": "Matilda",
+     "gender": "female",
+     "role": "colleague_A"
+    },
+    {
+     "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+     "name": "Bella",
+     "gender": "female",
+     "role": "colleague_B"
+    },
+    {
+     "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+     "name": "Lily",
+     "gender": "female",
+     "role": "colleague_live"
+    },
+    {
+     "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+     "name": "Lily",
+     "gender": "female",
+     "role": "family_live"
+    },
+    {
+     "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+     "name": "Lily",
+     "gender": "female",
+     "role": "housemate_live"
+    },
+    {
+     "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+     "name": "Alice",
+     "gender": "female",
+     "role": "reporter"
+    }
+   ]
+  }
+ },
+ "voice_policy": "voice_policy"
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "namespace": "cuwBridge",
+    "functions": [
+      {
+        "name": "start",
+        "type": "function",
+        "async": true,
+        "description": "Open the command socket on 127.0.0.1:port (idempotent).",
+        "parameters": [{"name": "port", "type": "integer"}]
+      },
+      {
+        "name": "reply",
+        "type": "function",
+        "async": true,
+        "description": "Answer a command the parent forwarded to the background page.",
+        "parameters": [{"name": "id", "type": "integer"}, {"name": "payload", "type": "string"}]
+      },
+      {
+        "name": "call",
+        "type": "function",
+        "async": true,
+        "description": "Run a privileged helper (JSON arguments in, JSON result out).",
+        "parameters": [{"name": "op", "type": "string"}, {"name": "args", "type": "string"}]
+      }
+    ],
+    "events": [
+      {
+        "name": "onCommand",
+        "type": "function",
+        "description": "A command from the socket for the background page.",
+        "parameters": [
+          {"name": "id", "type": "integer"},
+          {"name": "op", "type": "string"},
+          {"name": "args", "type": "string"}
+        ]
+      }
+    ]
+  }
+]

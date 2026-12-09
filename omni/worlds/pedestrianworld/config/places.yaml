@@ -1,0 +1,295 @@
+# Pedestrian World's one naming table: every named place a task, a HUD card or a door sign uses
+# In plain words: a real shop or hotel at a real address gets a plain, made-up name in the world, so no real company is
+# named; landmarks (Grand Central, the Chrysler Building, the MetLife Building, the Empire State Building) keep their
+# real names. Like a film set that keeps the street but paints over the shop signs. A rename is one edit here.
+#
+# STATUS: final, .
+#
+# Naming scheme: about 30% of places are named by where they are ("<street, avenue or neighbourhood> <kind>": "Third
+# Avenue Bank", "Murray Hill Pharmacy"); the other 70% by "<name> <kind>", as real independent places are named: a
+# surname, a founder's or family name, or an old-style name ("Whitcomb Pharmacy", "The Carrington Hotel"), drawn from
+# the long-standing American patterns for drugstores and apothecaries, savings and trust banks, hotels, diners and
+# cafes. Every name is vetted once with a web search (`vetting`): not a well-known brand or chain, not an existing
+# business in Manhattan, and natural rather than random or odd.
+#
+# Who reads it:
+# - tasks: config/scenarios/*.yaml name a place by its `id`; the spoken name and the door come from here
+# - the HUD cards and find_place / getDirections replies: `name`
+# - the door signs: `door` and `sign`. `build` holds the fields src/city3d/build.py `added_doors` reads (today from
+#   config/places_added.yaml, which does not exist in this world): the map agent, who owns the city build, adds the
+#   doors and signs from here. This file changes nothing in the built city by itself.
+#
+# Geometry: plan metres in the map's frame (origin -73.9742038, 40.7535435; x east, z south) and longitude, latitude.
+# `door` is on the building's drawn wall facing the street; `normal` points out of the wall to the street; `y` is the
+# pavement's height 1.5 m out ; `stand` is the
+# walk graph's pavement line in front of the door. The real store behind each name is noted in `real` without its
+# brand: the address, the footprint, and where the listing was read.
+status: final
+scheme: "about 30% <location> <kind>, 70% <name> <kind>; every name vetted once by web search"
+places:
+- id: whitcomb_pharmacy
+  name: Whitcomb Pharmacy
+  kind: pharmacy
+  pattern: name + kind
+  frontage: Lexington Ave
+  side: east side of Lexington Avenue
+  between: [E 46th St, E 47th St]
+  door: {xz: [26.81, -72.95], lonlat: [-73.9738863, 40.7542004], normal: [-0.8746, -0.4848], y: 13.86}
+  stand: {xz: [25.28, -73.79], lonlat: [-73.9739044, 40.754208]}
+  sign: {text: Whitcomb Pharmacy, sub: "Lexington Avenue, between E 46th and E 47th Streets"}
+  build: {place_id: poi_whitcomb_pharmacy, avenue: Lexington Avenue, street: E 46th Street, building: bin1036206, building_name: 485 LEXINGTON AVENUE}
+  real: {address: 485 Lexington Avenue, building: bin1036206, note: "a chain pharmacy is listed at this address (pharmacy directory listings, read 2026-11-09); its brand is not used"}
+  vetting: {searched: 2026-11-10, query: '"Whitcomb Pharmacy" OR "Whitcomb Drug" New York', brand_or_chain: no, in_manhattan: no, natural: "yes: a New England surname; a New York proprietary-medicine maker of that name died in 1916, so it reads as an old drugstore name", result: pass}
+- id: third_avenue_bank
+  name: Third Avenue Bank
+  kind: bank
+  pattern: location + kind
+  frontage: 3rd Ave
+  side: west side of Third Avenue
+  between: [E 45th St, E 46th St]
+  door: {xz: [111.6, 37.77], lonlat: [-73.9728823, 40.7532034], normal: [0.8746, 0.4848], y: 11.86}
+  stand: {xz: [113.73, 38.95], lonlat: [-73.9728571, 40.7531928]}
+  sign: {text: Third Avenue Bank, sub: "Third Avenue, between E 45th and E 46th Streets"}
+  build: {place_id: poi_third_avenue_bank, avenue: 3rd Avenue, street: E 46th Street, building: bin1036195, building_name: 730 3 AVENUE}
+  real: {address: 734 Third Avenue (the 730 Third Avenue building), building: bin1036195, note: "a bank branch is listed at this address (branch directory, read 2026-11-09); its brand is not used"}
+  vetting: {searched: 2026-11-10, query: '"Third Avenue Bank" New York', brand_or_chain: no, in_manhattan: "no (branches of other banks on Third Avenue only)", natural: "yes: the location pattern, as old savings banks were named", result: pass}
+- id: carrington_hotel
+  name: The Carrington Hotel
+  kind: hotel
+  pattern: name + kind
+  frontage: Lexington Ave
+  side: east side of Lexington Avenue
+  between: [E 47th St, E 48th St]
+  door: {xz: [72.79, -156.39], lonlat: [-73.9733418, 40.7549518], normal: [-0.8746, -0.4848], y: 13.98}
+  stand: {xz: [71.5, -157.11], lonlat: [-73.9733571, 40.7549583]}
+  sign: {text: The Carrington Hotel, sub: "Lexington Avenue, between E 47th and E 48th Streets"}
+  build: {place_id: poi_carrington_hotel, avenue: Lexington Avenue, street: E 48th Street, building: bin1036219, building_name: 509 LEXINGTON AVENUE}
+  real: {address: 509 to 511 Lexington Avenue, building: bin1036219, note: "a 1929 hotel (PLUTO in the snapshot: building class H1); its name is not used"}
+  vetting: {searched: 2026-11-10, query: '"The Carrington Hotel" New York Manhattan', brand_or_chain: no, in_manhattan: "no (the one well-known Carrington Hotel is a single historic hotel in Katoomba, Australia; nothing of the name in New York)", natural: "yes: an English surname, an old-style hotel name; not the real hotel's name in this building", result: pass}
+# The meeting place moved next to the bank; The Carrington
+# Hotel above stays in the table, used by no task now.
+- id: pemberton_cafe
+  name: Pemberton Cafe
+  kind: cafe
+  pattern: name + kind
+  frontage: E 45th St
+  side: north side of E 45th Street
+  between: [Lexington Ave, 3rd Ave]
+  door: {xz: [22.7, 41.5], lonlat: [-73.973935, 40.7531698], normal: [-0.4848, 0.8746], y: 13.25}   # the walk graph's own door on the building; y read from the walk raster 1.5 m out  by the map agent
+  stand: {xz: [21.67, 43.36], lonlat: [-73.9739472, 40.753153]}
+  sign: {text: Pemberton Cafe, sub: "E 45th Street, between Lexington and Third Avenues"}
+  build: {place_id: poi_pemberton_cafe, avenue: Lexington Avenue, street: E 45th Street, building: bin1036192, building_name: 141 EAST 45 STREET}
+  real: {address: 141 East 45th Street, building: bin1036192, note: "a walk-up on the north side of E 45th Street; no business is named"}
+  vetting: {searched: 2026-11-10, query: '"Pemberton Cafe" New York', brand_or_chain: no, in_manhattan: "no (one cafe of the name in Atlanta, 2010; others in Australia and Maryland)", natural: "yes: an English surname, an old-style cafe name", result: pass, rejected_first: "Carlisle Cafe (sounds like Manhattan's Cafe Carlyle)"}
+# Four new places. Each is a made-up name on a real building's wall (no business is named),
+# its door on the drawn wall, a stand point on the pavement in front of it, a painted shop sign (the layer reads `sign.text`). Every name was searched once and found nowhere in Manhattan.
+# The kinds (bookshop, bakery, florist, stationery) are each unique in this table so a kind word resolves to one place.
+- id: hadley_bookshop
+  name: Hadley Bookshop
+  kind: bookshop
+  pattern: name + kind
+  frontage: E 46th St
+  side: north side of E 46th Street
+  between: [Park Ave, Madison Ave]
+  door: {xz: [-173.13, -158.0], lonlat: [-73.9762539, 40.7549663], normal: [-0.4848, 0.8746], y: 18.8}
+  stand: {xz: [-174.5, -155.52], lonlat: [-73.9762702, 40.754944]}
+  sign: {text: Hadley Bookshop, sub: "E 46th Street, just west of Park Avenue"}
+  build: {place_id: poi_hadley_bookshop, avenue: Park Avenue, street: E 46th Street, building: bin1035405, building_name: 250 PARK AVENUE}
+  real: {address: 250 Park Avenue, building: bin1035405, note: "a building front chosen for the atom B02 (P08); no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Hadley Bookshop" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: an English surname, an old-style bookseller name", result: pass}
+- id: corliss_bakery
+  name: Corliss Bakery
+  kind: bakery
+  pattern: name + kind
+  frontage: E 48th St
+  side: south side of E 48th Street, at the west corner of Lexington Avenue
+  between: [Park Ave, Lexington Ave]
+  door: {xz: [60.4, -190.0], lonlat: [-73.9734886, 40.7552545], normal: [0.4848, -0.8746], y: 14.61}
+  stand: {xz: [60.92, -190.94], lonlat: [-73.9734824, 40.7552629]}
+  sign: {text: Corliss Bakery, sub: "E 48th Street, at Lexington Avenue"}
+  build: {place_id: poi_corliss_bakery, avenue: Lexington Avenue, street: E 48th Street, building: bin1076268, building_name: 277 PARK AVENUE}
+  real: {address: 277 Park Avenue, building: bin1076268, note: "a building front chosen for the atom B03 (P17); no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Corliss Bakery" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: an American surname, an old-style bakery name", result: pass}
+- id: thornbury_florist
+  name: Thornbury Florist
+  kind: florist
+  pattern: name + kind
+  frontage: Vanderbilt Ave
+  side: west side of Vanderbilt Avenue
+  between: [E 44th St, E 43rd St]
+  door: {xz: [-287.44, -14.37], lonlat: [-73.9776076, 40.7536729], normal: [0.878, 0.48], y: 18.16}
+  stand: {xz: [-285.54, -13.33], lonlat: [-73.9775851, 40.7536635]}
+  sign: {text: Thornbury Florist, sub: "Vanderbilt Avenue, just south of E 44th Street"}
+  build: {place_id: poi_thornbury_florist, avenue: Vanderbilt Avenue, street: E 44th Street, building: bin1035360, building_name: 333 MADISON AVENUE}
+  real: {address: 333 Madison Avenue, building: bin1035360, note: "a building front chosen for the atom B10 (P07); no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Thornbury Florist" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: an English place and surname, an old-style florist name", result: pass}
+- id: penhallow_stationers
+  name: Penhallow Stationers
+  kind: stationery
+  pattern: name + kind
+  frontage: E 45th St
+  side: north side of E 45th Street
+  between: [Park Ave, Lexington Ave]
+  door: {xz: [-95.1, -22.5], lonlat: [-73.9753299, 40.7537461], normal: [-0.4848, 0.8746], y: 16.76}
+  stand: {xz: [-95.34, -22.07], lonlat: [-73.9753328, 40.7537422]}
+  sign: {text: Penhallow Stationers, sub: "E 45th Street, between Park and Lexington Avenues"}
+  build: {place_id: poi_penhallow_stationers, avenue: Park Avenue, street: E 45th Street, building: bin1036186, building_name: 237 PARK AVENUE}
+  real: {address: 237 Park Avenue, building: bin1036186, note: "a building front chosen for the atom B12 (P44); no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Penhallow Stationers" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a Cornish surname, an old-style stationer name", result: pass}
+# Eleven new places spread across the map: on 5th, Madison and 6th Avenue,
+# on 48th and 43rd Street, and three in and by Times Square (`zone: hard`: Hard tasks only, inside config/world.yaml city3d.zones.hard_zone and outside task_zone).
+# Each is a made-up name on a real building's wall (no business is named); kinds are unique in this table. Names searched once and found nowhere in Manhattan.
+- id: fifth_avenue_hat_shop
+  name: Fifth Avenue Hat Shop
+  kind: hat shop
+  pattern: location + kind
+  frontage: 5th Ave
+  side: east side of Fifth Avenue
+  between: ["E 44th St", "E 45th St"]
+  door: {xz: [-441.33, -183.94], lonlat: [-73.9794299, 40.7551999], normal: [-0.8764, -0.4816], y: 18.76}
+  stand: {xz: [-444.93, -185.92], lonlat: [-73.9794725, 40.7552177]}
+  sign: {text: Fifth Avenue Hat Shop, sub: "Fifth Avenue, between E 44th and E 45th Streets"}
+  build: {place_id: poi_fifth_avenue_hat_shop, avenue: 5th Avenue, street: E 45th Street, building: bin1035380, building_name: 545 5 AVENUE}
+  real: {address: 545 5 Avenue, building: bin1035380, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Fifth Avenue Hat Shop" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a location name, as old shops were named", result: pass}
+- id: brandt_jewellers
+  name: Brandt Jewellers
+  kind: jeweller
+  pattern: name + kind
+  frontage: 5th Ave
+  side: east side of Fifth Avenue
+  between: ["E 47th St", "E 48th St"]
+  door: {xz: [-347.44, -353.14], lonlat: [-73.9783181, 40.7567235], normal: [-0.8745, -0.485], y: 19.93}
+  stand: {xz: [-350.87, -354.61], lonlat: [-73.9783587, 40.7567368]}
+  sign: {text: Brandt Jewellers, sub: "Fifth Avenue, between E 47th and E 48th Streets"}
+  build: {place_id: poi_brandt_jewellers, avenue: 5th Avenue, street: E 48th Street, building: bin1035408, building_name: 579 5 AVENUE}
+  real: {address: 579 5 Avenue, building: bin1035408, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Brandt Jewellers" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+- id: halloran_tea_room
+  name: Halloran Tea Room
+  kind: tea room
+  pattern: name + kind
+  frontage: Madison Ave
+  side: west side of Madison Avenue
+  between: ["E 44th St", "E 45th St"]
+  door: {xz: [-333.41, -115.28], lonlat: [-73.9781519, 40.7545816], normal: [0.8762, 0.4819], y: 17.49}
+  stand: {xz: [-331.49, -114.22], lonlat: [-73.9781292, 40.7545721]}
+  sign: {text: Halloran Tea Room, sub: "Madison Avenue, between E 44th and E 45th Streets"}
+  build: {place_id: poi_halloran_tea_room, avenue: Madison Avenue, street: E 45th Street, building: bin1035377, building_name: 352 MADISON AVENUE}
+  real: {address: 352 Madison Avenue, building: bin1035377, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Halloran Tea Room" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+- id: fenwick_shoe_repair
+  name: Fenwick Shoe Repair
+  kind: shoe repair
+  pattern: name + kind
+  frontage: Madison Ave
+  side: west side of Madison Avenue
+  between: ["E 46th St", "E 47th St"]
+  door: {xz: [-273.38, -223.04], lonlat: [-73.9774411, 40.755552], normal: [0.8772, 0.4801], y: 17.69}
+  stand: {xz: [-271.56, -222.04], lonlat: [-73.9774195, 40.755543]}
+  sign: {text: Fenwick Shoe Repair, sub: "Madison Avenue, between E 46th and E 47th Streets"}
+  build: {place_id: poi_fenwick_shoe_repair, avenue: Madison Avenue, street: E 47th Street, building: bin1035403, building_name: 390 MADISON AVENUE}
+  real: {address: 390 Madison Avenue, building: bin1035403, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Fenwick Shoe Repair" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+- id: sixth_avenue_optician
+  name: Sixth Avenue Optician
+  kind: optician
+  pattern: location + kind
+  frontage: Ave of the Americas
+  side: east side of Sixth Avenue
+  between: ["W 44th St", "W 45th St"]
+  door: {xz: [-735.44, -295.14], lonlat: [-73.9829126, 40.7562012], normal: [-0.8749, -0.4843], y: 19.58}
+  stand: {xz: [-738.11, -296.61], lonlat: [-73.9829442, 40.7562145]}
+  sign: {text: Sixth Avenue Optician, sub: "Sixth Avenue, between W 44th and W 45th Streets"}
+  build: {place_id: poi_sixth_avenue_optician, avenue: 6th Avenue, street: W 45th Street, building: bin1034217, building_name: 1140 AVENUE OF THE AMERICAS}
+  real: {address: 1140 Avenue of the Americas, building: bin1034217, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Sixth Avenue Optician" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a location name, as old shops were named", result: pass}
+- id: ellery_hardware_store
+  name: Ellery Hardware Store
+  kind: hardware store
+  pattern: name + kind
+  frontage: Ave of the Americas
+  side: east side of Sixth Avenue
+  between: ["W 46th St", "W 47th St"]
+  door: {xz: [-636.12, -474.27], lonlat: [-73.9817365, 40.7578143], normal: [-0.8744, -0.4852], y: 17.29}
+  stand: {xz: [-639.09, -475.91], lonlat: [-73.9817717, 40.7578291]}
+  sign: {text: Ellery Hardware Store, sub: "Sixth Avenue, between W 46th and W 47th Streets"}
+  build: {place_id: poi_ellery_hardware_store, avenue: 6th Avenue, street: W 47th Street, building: bin1034353, building_name: 1192 AVENUE OF THE AMERICAS}
+  real: {address: 1192 Avenue of the Americas, building: bin1034353, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Ellery Hardware Store" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+- id: duffy_square_diner
+  name: Duffy Square Diner
+  kind: diner
+  pattern: location + kind
+  frontage: 7th Ave
+  side: east side of Seventh Avenue
+  between: ["W 47th St", "W 48th St"]
+  door: {xz: [-857.99, -642.74], lonlat: [-73.9843638, 40.7593314], normal: [-0.8743, -0.4854], y: 15.18}
+  stand: {xz: [-859.6, -643.63], lonlat: [-73.9843829, 40.7593394]}
+  sign: {text: Duffy Square Diner, sub: "Seventh Avenue, between W 47th and W 48th Streets, just north of Duffy Square"}
+  build: {place_id: poi_duffy_square_diner, avenue: 7th Avenue, street: W 48th Street, building: bin1083718, building_name: 701 7 AVENUE}
+  real: {address: 701 7 Avenue, building: bin1083718, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Duffy Square Diner" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a location name, as old shops were named", result: pass}
+  zone: hard
+- id: marlowe_toy_shop
+  name: Marlowe Toy Shop
+  kind: toy shop
+  pattern: name + kind
+  frontage: W 45th St
+  side: north side of W 45th Street, just east of Seventh Avenue
+  between: ["7th Ave", "6th Ave"]
+  door: {xz: [-934.33, -488.64], lonlat: [-73.9852678, 40.7579437], normal: [-0.4729, 0.8811], y: 15.07}
+  stand: {xz: [-935.2, -487.03], lonlat: [-73.9852781, 40.7579292]}
+  sign: {text: Marlowe Toy Shop, sub: "W 45th Street, just east of Seventh Avenue, in Times Square"}
+  build: {place_id: poi_marlowe_toy_shop, avenue: 7th Avenue, street: W 45th Street, building: bin1076844, building_name: 1538 BROADWAY}
+  real: {address: 1538 Broadway, building: bin1076844, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Marlowe Toy Shop" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+  zone: hard
+- id: tilden_tailor
+  name: Tilden Tailor
+  kind: tailor
+  pattern: name + kind
+  frontage: W 47th St
+  side: south side of W 47th Street, just west of Seventh Avenue
+  between: ["8th Ave", "7th Ave"]
+  door: {xz: [-944.97, -654.82], lonlat: [-73.9853938, 40.7594402], normal: [0.4874, -0.8732], y: 15.45}
+  stand: {xz: [-944.01, -656.46], lonlat: [-73.9853824, 40.7594549]}
+  sign: {text: Tilden Tailor, sub: "W 47th Street, just west of Seventh Avenue, by Duffy Square"}
+  build: {place_id: poi_tilden_tailor, avenue: 7th Avenue, street: W 47th Street, building: bin1024742, building_name: 1567 BROADWAY}
+  real: {address: 1567 Broadway, building: bin1024742, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Tilden Tailor" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+  zone: hard
+- id: kessler_deli
+  name: Kessler Deli
+  kind: deli
+  pattern: name + kind
+  frontage: E 48th St
+  side: south side of E 48th Street
+  between: ["5th Ave", "Madison Ave"]
+  door: {xz: [-230.14, -348.12], lonlat: [-73.976929, 40.7566783], normal: [0.4857, -0.8741], y: 19.14}
+  stand: {xz: [-228.83, -350.49], lonlat: [-73.9769135, 40.7566997]}
+  sign: {text: Kessler Deli, sub: "E 48th Street, between Fifth and Madison Avenues"}
+  build: {place_id: poi_kessler_deli, avenue: Madison Avenue, street: E 48th Street, building: bin1035422, building_name: 18 EAST 48 STREET}
+  real: {address: 18 East 48 Street, building: bin1035422, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Kessler Deli" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+- id: sedgwick_barber_shop
+  name: Sedgwick Barber Shop
+  kind: barber shop
+  pattern: name + kind
+  frontage: E 43rd St
+  side: north side of E 43rd Street
+  between: ["Lexington Ave", "3rd Ave"]
+  door: {xz: [-28.7, 194.88], lonlat: [-73.9745437, 40.7517886], normal: [-0.4853, 0.8744], y: 12.08}
+  stand: {xz: [-29.87, 196.99], lonlat: [-73.9745575, 40.7517696]}
+  sign: {text: Sedgwick Barber Shop, sub: "E 43rd Street, between Lexington and Third Avenues"}
+  build: {place_id: poi_sedgwick_barber_shop, avenue: Lexington Avenue, street: E 43rd Street, building: bin1036163, building_name: 143 EAST 43 STREET}
+  real: {address: 143 East 43 Street, building: bin1036163, note: "a building front chosen for the wider map; no business is named"}
+  vetting: {searched: 2026-11-12, query: '"Sedgwick Barber Shop" New York Manhattan', brand_or_chain: no, in_manhattan: no, natural: "yes: a surname, an old-style shop name", result: pass}
+landmarks:   # real names kept (the scheme's rule); listed as they appear in tasks
+- {name: Grand Central, what: "Grand Central Terminal, E 42nd to E 45th Street, Vanderbilt to Lexington Avenue", used_by: "the V2 card's proposed meeting place (a name only, never walked to)"}
+#  the
+# landmarks the user may see from a corner and name; real names, as the scheme keeps for landmarks
+- {name: Chrysler Building, what: "the Chrysler Building, Lexington Avenue and E 42nd Street", used_by: "seen from corners (corner reports)"}
+- {name: MetLife Building, what: "the MetLife Building over Park Avenue, E 44th to E 45th Street", used_by: "seen from corners (corner reports)"}
+- {name: Helmsley Building, what: "the Helmsley Building over Park Avenue at E 46th Street", used_by: "seen from corners (corner reports)"}
+- {name: 30 Rockefeller Plaza, what: "30 Rockefeller Plaza, between 5th and 6th Avenue at W 49th to W 50th Street", used_by: "seen from corners (corner reports)"}

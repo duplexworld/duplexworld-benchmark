@@ -1,0 +1,4 @@
+{"start": ["/usr/bin/python3", "{app}/server.py", "--host", "127.0.0.1", "--port", "{port}", "--state", "{state}", "--seed", "{seed}"],
+ "reset": [],
+ "health": "/healthz",
+ "health_timeout_s": 30}

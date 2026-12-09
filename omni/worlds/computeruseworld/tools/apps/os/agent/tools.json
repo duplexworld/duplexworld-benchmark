@@ -1,0 +1,268 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "os_run_command",
+   "description": "Type a one-line command into the desktop's terminal window and press Enter: the terminal comes to the front, or opens if none is open. It runs in bash, in the terminal's current folder. If a program is still running there, the line goes to that program instead. With interrupt_first true, Ctrl+C is pressed first; with an empty command, only Ctrl+C. Output shows only on screen. Lines sending mouse or keyboard input (xdotool and the like) are refused. This runs in the background: the call only queues the command. A result with status completed arrives when the command has finished and says whether it succeeded or failed, or says that it is still running, for example waiting for input.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "One line of bash, for example ls -l ~/Documents; join several commands with && or ;."
+     },
+     "interrupt_first": {
+      "type": "boolean",
+      "description": "true presses Ctrl+C before typing, to stop the program running in the terminal."
+     }
+    },
+    "required": [
+     "command"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_copy",
+   "description": "Copy files or folders, as Copy and Paste in the Files app do; folders are copied with everything in them. When destination is an existing folder, or there are several sources, the items are copied into that folder, which is created if missing. Otherwise the copy is made at that path and name. A source may be a pattern: * matches any characters in a name and ** any folders in between, for example ~/Pictures/**/*.jpg. It fails if an item would replace an existing one, unless overwrite is true. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "sources": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The files or folders to copy, or patterns. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the home folder."
+     },
+     "destination": {
+      "type": "string",
+      "description": "The folder to copy into, or the new path for a single item."
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "true replaces items that already exist at the destination."
+     }
+    },
+    "required": [
+     "sources",
+     "destination"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_move",
+   "description": "Move or rename files or folders, as Cut and Paste, or Rename, in the Files app do. When destination is an existing folder, or there is more than one source, the items are moved into that folder, which is created if it is missing. With one source and a destination that is not a folder, the item gets that path and name: in the same folder, this renames it. Sources may be patterns as in os_copy. It fails if an item would replace an existing one, unless overwrite is true. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "sources": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The files or folders to move, or patterns. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the home folder."
+     },
+     "destination": {
+      "type": "string",
+      "description": "The folder to move into, or the new path or name for a single item."
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "true replaces items that already exist at the destination."
+     }
+    },
+    "required": [
+     "sources",
+     "destination"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_trash",
+   "description": "Use the trash as the Files app does. With action move_to_trash, paths go to the trash. With action restore, items in the trash go back to the folder they were deleted from: name each one as the Trash shows it, or by its original path. With action delete_permanently, paths are deleted for good, without the trash. With action empty_trash, everything in the trash is deleted for good and paths is not used. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "move_to_trash",
+       "restore",
+       "delete_permanently",
+       "empty_trash"
+      ],
+      "description": "What to do with the trash."
+     },
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The files or folders, or patterns; for restore, names as the Trash shows them or original paths; [] for empty_trash. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the home folder."
+     }
+    },
+    "required": [
+     "action",
+     "paths"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_create_folder",
+   "description": "Create a folder, and any missing folders above it, as New Folder in the Files app does. It succeeds without change if the folder already exists. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The folder to create. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the home folder."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_archive",
+   "description": "Make or unpack an archive, as Compress and Extract in the Files app do. With action compress, paths are packed into a new archive file at archive, keeping folders whole; the format follows the name's ending: .zip, .tar, .tar.gz, .tgz, .tar.bz2 or .tar.xz. The packed files stay where they are. With action extract, archive is unpacked into destination, or into the archive's own folder when destination is left out. It fails if a file would replace an existing one, unless overwrite is true. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "compress",
+       "extract"
+      ],
+      "description": "compress makes an archive; extract unpacks one."
+     },
+     "archive": {
+      "type": "string",
+      "description": "The archive file to make or unpack. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the home folder."
+     },
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "compress only: the files or folders to pack, or patterns."
+     },
+     "destination": {
+      "type": "string",
+      "description": "extract only: the folder to unpack into."
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "true replaces an existing archive, or existing files when unpacking."
+     }
+    },
+    "required": [
+     "action",
+     "archive"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_set_permissions",
+   "description": "Change who may read, write or run files and folders, as chmod does. mode is octal, such as 644 or 755, or symbolic, such as u+x, go-w or a=rX. With recursive true, everything inside the given folders changes too; apply_to limits the change to files only or to folders only. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The files or folders, or patterns. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the home folder."
+     },
+     "mode": {
+      "type": "string",
+      "description": "The permissions, for example 644, 755, u+x or go-w."
+     },
+     "recursive": {
+      "type": "boolean",
+      "description": "true also changes everything inside the given folders."
+     },
+     "apply_to": {
+      "type": "string",
+      "enum": [
+       "all",
+       "files",
+       "folders"
+      ],
+      "description": "Which items change: all, files only or folders only."
+     }
+    },
+    "required": [
+     "paths",
+     "mode"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_set_setting",
+   "description": "Change a desktop setting as the Settings app does; it applies at once. Name it by setting, its label in Settings, for example Large Text, Dim Screen, Screen Blank, Style or Time Format, with value as Settings shows it: on or off, Dark, 24-hour, 5 minutes, Never, a number, or a picture's path for Background. Or name it by gsettings schema and key, for example org.gnome.desktop.session and idle-delay, with value in gsettings syntax, for example true, 300 or 'prefer-dark'. With reset true, the setting goes back to its default and value is not used. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "setting": {
+      "type": "string",
+      "description": "The setting's label as the Settings app shows it, for example Large Text or Automatic Screen Lock. Leave out schema and key when you give it."
+     },
+     "schema": {
+      "type": "string",
+      "description": "The settings schema, for example org.gnome.desktop.interface; only without setting."
+     },
+     "key": {
+      "type": "string",
+      "description": "The key in that schema, for example text-scaling-factor; only without setting."
+     },
+     "value": {
+      "type": "string",
+      "description": "The new value: as Settings shows it when you give setting, otherwise in gsettings syntax; a word for a text setting may be written without quotes."
+     },
+     "reset": {
+      "type": "boolean",
+      "description": "true restores the default value."
+     }
+    },
+    "required": [
+     "value"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "os_properties",
+   "description": "Show a file's or folder's properties, as in Files, Properties: its full path and folder, whether it is a file or folder, its size or number of items, permissions, owner and modified time. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result, which is there only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "Optional: the file or folder, as a full path or one starting with ~. Without it, the home folder's Desktop, Documents, Downloads and Pictures folders are described, and the folders open in Files windows are named."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

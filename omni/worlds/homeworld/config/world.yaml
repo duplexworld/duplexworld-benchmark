@@ -1,0 +1,147 @@
+# Smart home world's one config: identity, settings, the call's runtime rules, the user simulator and machine paths
+# A scenario's config/scenarios/<id>.yaml holds only the keys that differ for it (merged key by key over this file).
+
+world:
+  name: homeworld
+  title: HomeWorld
+  runtime: external
+  entry: runtime.run:run
+  default_scenario: home_e03_first_light
+  label_settings: [video, zoom, screen_text]   # the settings that name a call's experiments folder (never the two stills switches)
+
+# One setting per line; a run may override any of them (run.py --set key=value). The call's experiments folder is
+# named by the true label settings in this order (video_zoom), or voice when audio_visual is false.
+# The labels: video, video_zoom, video_screen_text.
+settings:
+  audio_visual: true          # false: a voice-only call; no picture and no read-out reaches the assistant, no zoom tool
+  video: true                 # the user's camera as video for the whole call, also while the assistant talks or runs tools
+  zoom: false                 # the zoom tool: a close-up of part of the latest picture, returned inside the tool reply
+  screen_text: false          # a text read-out of what the camera shows, pushed before each user turn and in every tool reply
+  frame_in_context: false     # the current frame as a still just before each user turn
+  frame_in_tool_reply: false  # the picture after the change inside each set_power and set_open reply
+  # Home-repair tools (a tool is offered only when its setting is true; a task turns on the ones it lists)
+  inspect: false
+  plug_in: false
+  unplug: false
+  # Lamp brightness and the smart speaker's music. Off unless a task lists them
+  # in its `tools` (src/runtime/prompts.py turns those on for that task's calls only)
+  set_brightness: false
+  list_music: false
+  play_music: false
+  stop_music: false
+  set_volume: false
+  # the whole-house thermostat and the kitchen exhaust hood: off unless a task lists them
+  set_thermostat_power: false
+  set_thermostat_mode: false
+  set_thermostat_temperature: false
+  set_thermostat_fan_speed: false
+  get_current_temperature: false
+  set_exhaust_power: false
+  set_exhaust_speed: false
+  # Cue V3 (user_points) pointer: what marks the thing the user asks about ("is it this one?") in the glasses frame
+  # finger_flat: a drawn hand;
+  # gaze_dot: the glasses' eye tracking, a soft blue ring on the glass where she looks.
+  pointer: finger_flat
+  head_wobble: true            # the glasses camera's slight head wobble (1.2 deg yaw, 0.6 deg nod, 4 cm sway), live and in the replay (src/user/head_wobble.py); false: the walk's pose exactly
+  hand_pointer: robot_hand        # robot_hand is a robot hand in the 3D scene
+  pointer_visibility: cue_only  # gaze_dot only: cue_only (from her question to her next act), always or faint_always (also between cues, at the view's centre)
+
+# The call's runtime rules, the same in every setting. Timings are a number, [min, max] (uniform), {mean, sd}
+# (normal) or {median, p90} (lognormal), with optional min and max clips.
+call:
+  model: models/gemini-3.8-live
+  voice: Kore
+  video_fps: 1.0
+  width: 1280
+  height: 720
+  jpeg_quality: 95
+  media_resolution: MEDIA_RESOLUTION_HIGH
+  zoom_fov_deg: 20.0
+  zoom_source: optical             # optical: a narrow lens re-render from where she stands; archived_crop: an exact crop of the frame the assistant last got
+  zoom_delivery: tool_reply        # tool_reply, or tool_reply_and_context (the close-up also as a clientContent image)
+  readout_style: seen              # read-out rows describe each device by its look (the task's seen_as), never its name or id
+  #no tool call cap (max_tool_calls_per_turn removed); every call runs, repeated calls are counted
+  post_tool_idle_s: 1.0            # a reply owed after a tool reply is tracked on its own; Tau Voice
+                                   # DEFAULT_WAIT_TO_RESPOND_THRESHOLD_OTHER_SECONDS (was 1.2)
+  budget_usd: null                 # one 10 minute call cap in every world; no per-call money cap (was 3.0)
+  ledger_reserve_usd: 6.0          # reserved on the shared ledger before a call starts; a pre-check, never a stop
+  stall_watchdog_s: 45.0           # no server message for this long while a reply is owed: stop, recorded as stalled
+  turn_end_fallback_s: 3.0         # a generation whose turnComplete never comes is closed this long after its audio played out; 0 is off
+  max_call_s: 600.0               # one 10 minute call cap in every world; no per-call money cap (was 300)
+  # sliding window context compression: without it an audio plus video Live session ends after 2 minutes; set high enough
+  # that a 3 minute call never triggers it, so the settings differ only in their inputs
+  compression: {trigger_tokens: 110000, target_tokens: 60000}
+  vad:
+    start_sensitivity: START_SENSITIVITY_HIGH
+    end_sensitivity: END_SENSITIVITY_HIGH
+    prefix_padding_ms: 100
+    silence_duration_ms: 600
+  user_gap_s: 1.0                  # the user's turn is due once the assistant has been quiet this long with no tool call pending;
+                                   # Tau Voice DEFAULT_WAIT_TO_RESPOND_THRESHOLD_OTHER_SECONDS (was 0.8)
+  user_self_gap_s: 5.0             # and once her own last line ended this long ago: Tau Voice
+                                   # DEFAULT_WAIT_TO_RESPOND_THRESHOLD_SELF_SECONDS (0 is off)
+  silent_readonly_after_question: false   # off (it hides a Gemini failure mode (repeating after a tool reply)
+  tool_image_in_context: "off"     # off, or after: each tool reply image also as a clientContent image
+  user_predraft: true              # the user drafts her next line while the assistant's last audio still plays
+  pacing: default                  # default, or brisk (walk and talk at once; the brisk_* timings, see the scenario files)
+
+# The house, the lens, the walk and the user's voice.
+run:
+  scene: ArchitecTHOR-Test-03      # the offline default house; every task names its own (home)
+  vfov_deg: 60.0                   # a phone-like lens
+  ledger_cap_usd: 125.0  # a live call is refused when the spend ledger plus its reservation would pass this
+  walk: {}                         # the human walk's parameters (src/user/camera.py HumanWalk); empty: its defaults
+  #voice policy: no voice is named here; the user's voice comes from tau2.user.voices (default
+  # jessica); a run may pass --persona jessica|sarah|roger, $DWO_USER_PERSONA or user_persona 
+  user_persona: null
+  # the user's voice model on the shared SpokenUser
+  # (eleven_v4_turbo, 0.04 USD per 1,000 characters), and one line model for every task, GPT-6 Luna
+  # on our Azure resource at reasoning effort none
+  tts_model: eleven_v4_turbo
+  user_line_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, reasoning_effort: none}
+
+# Machine paths: `path` (absolute, or relative to the world folder), overridden by the environment variable `env`.
+paths:
+  thor_python: {path: var/envs/homeworld/bin/python, env: HOMEWORLD_PY}
+  thor_home: {path: var/homeworld_home, env: THOR_HOME}
+  scratch: {path: var/tmp, env: HOMEWORLD_SCRATCH}
+  openrouter_key_file: {path: var/keys/openrouter.env, env: DWO_KEY_FILE}
+  #voice policy: voices_file (config/voices.env) removed; voices come from tau2.user.voices
+  spend_ledger: {path: experiments/world/spend.tsv, env: HOMEWORLD_SPEND_LEDGER}
+  ffmpeg_dir: {path: var/tmp/ffmpeg-static/ffmpeg-7.0.2-amd64-static, env: HOMEWORLD_FFMPEG_DIR}
+  demo_out: {path: var/tmp/av_demo_hub/homeworld, env: HOMEWORLD_DEMO_OUT}
+
+# The agent opens the call (the default in every world; harness/src/tau2/opening.py, wire contract in
+# harness/duplex_user/docs/AGENT_OPENING.md). The agent says the text word for word after one kickoff on the wire; the
+# user answers with a hello and her first request. With no agent speech within user_fallback_s she opens as before
+# (agent_opening_missed). Only enabled: false turns it off.
+agent_opening:
+  enabled: true
+  text: "Hi! How can I help you today?"
+  user_fallback_s: 12.0
+  #scripted, the harness plays the agent's own recorded greeting at t = 0 (harness/assets/agent_greetings,
+  # no kickoff); an agent with no recording runs prompted (the kickoff above). prompted: always the kickoff.
+  mode: scripted
+
+#Full duplex (harness parity with ComputerUseWorld's lab user; src/runtime/duplex_user.py, the shared
+# harness module tau2.user.listening). While the assistant speaks the user listens: after each sentence it finishes, the
+# auxiliary LLM picks her backchannel ("mm-hm" or "okay", "oh, okay" or "great", "really?", or none) and flags an
+# assistant that got the request wrong; her ears (the VAP sidecar on 127.0.0.1, live) time it: a backchannel at p_bc of
+# at least 0.5, a cut-in when the user's p_now and p_future pass 0.6 (or 3 s after the flag). Talked over for 1 s she
+# stops (5 s when she cut in). No reaction to the agent's greeting, no sound before her first line. Offline (no --live)
+# the ears and the auxiliary LLM are deterministic stubs, nothing billed. enabled: false is the half-duplex call as before.
+duplex:
+  enabled: true
+  backchannel: true
+  cut_in: true                     # the "agent is wrong" cut-in
+  yield_on_overlap: true           # Tau Voice yield_threshold_when_interrupted 1.0 s, _when_interrupting 5.0 s
+  ears: auto                       # vap live, stub offline (or vap, stub)
+  aux: auto                        # the auxiliary LLM: llm live, stub offline (or llm, stub)
+  aux_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, reasoning_effort: none,
+            timeout_s: 5.0, num_retries: 0}   # as ComputerUseWorld's decision_llm (the lab's auxiliary LLM)
+  vap_url: null                    # null: $LAB_VAP_URL, else http://127.0.0.1:8890
+  bc_hold_s: 3.0                   # a backchannel the server took as a turn (interrupted): her next line waits for the
+                                   # assistant to go on, at most this long
+  stub_window_s: 1.2               # offline ears: room for a sound for this long after each finished sentence
+  #listening: {} # tau2.user.listening.ListenSettings overrides (bc_threshold, cutin_threshold,...);
+  #defaults are the lab's published values (THRESHOLDS_FROM_PAPERS.md)

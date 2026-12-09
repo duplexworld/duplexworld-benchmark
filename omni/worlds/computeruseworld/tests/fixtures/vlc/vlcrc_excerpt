@@ -1,0 +1,49 @@
+# [VLC 3.0.16 vlcrc excerpt, OSWorld's image (cuw), 2026-10-19: the options B08's tests use]
+
+# Start in minimal view (without menus) (boolean)
+#qt-minimal-view=0
+
+# Define the colors of the volume slider (string)
+#qt-slider-colours=153;210;153;20;210;20;255;199;15;245;39;29
+
+# Display background cone or art (boolean)
+#qt-bgcone=1
+
+# Maximum Volume displayed (integer)
+#qt-max-volume=125
+
+# Password (string)
+http-password=password
+
+# Fullscreen video output (boolean)
+#fullscreen=0
+
+# Show media title on video (boolean)
+#video-title-show=1
+
+# Video snapshot directory (or filename) (string)
+#snapshot-path=
+
+# Video snapshot format (string)
+#snapshot-format=png
+
+# Record directory (string)
+#input-record-path=
+
+# Play and exit (boolean)
+#play-and-exit=0
+
+# Allow only one running instance (boolean)
+#one-instance=0
+
+# Use only one instance when started from file manager (boolean)
+#one-instance-when-started-from-file=1
+
+# Extra interface modules (string)
+extraintf=http
+
+# Play/Pause (string)
+#global-key-play-pause=
+
+# Play/Pause (string)
+#key-play-pause=Space	Media Play Pause

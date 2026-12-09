@@ -1,0 +1,379 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "list_devices",
+   "description": "List the smart devices in the home, with each device's id, name, type, room and current state.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "room": {
+      "type": "string",
+      "description": "Optional: list only the devices in this room."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_power",
+   "description": "Switch a device on or off. The result gives the device's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     },
+     "on": {
+      "type": "boolean",
+      "description": "true to switch it on, false to switch it off."
+     }
+    },
+    "required": [
+     "device_id",
+     "on"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_open",
+   "description": "Open or close a device that opens. The result gives the device's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     },
+     "open": {
+      "type": "boolean",
+      "description": "true to open it, false to close it."
+     }
+    },
+    "required": [
+     "device_id",
+     "open"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "get_device_state",
+   "description": "Read a device's current state.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     }
+    },
+    "required": [
+     "device_id"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "inspect",
+   "description": "Take a closer look at a device, or at one part of it, through the camera. The result is a receipt of the look taken.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     },
+     "part": {
+      "type": "string",
+      "description": "Optional: the part of the device to look at, in a word or two."
+     }
+    },
+    "required": [
+     "device_id"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "plug_in",
+   "description": "Plug a device's power cable into its socket. The result gives its status after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     }
+    },
+    "required": [
+     "device_id"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "unplug",
+   "description": "Pull a device's power cable out of its socket. The result gives its status after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     }
+    },
+    "required": [
+     "device_id"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_brightness",
+   "description": "Set a lamp's brightness: 0 is off, 1 is the dimmest, 3 the brightest. The result gives the lamp's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     },
+     "level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "The brightness, 0 to 3."
+     }
+    },
+    "required": [
+     "device_id",
+     "level"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "list_music",
+   "description": "List the music the speaker can play, with each track's id and name.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "play_music",
+   "description": "Play a track on a speaker. The result gives the speaker's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     },
+     "track_id": {
+      "type": "string",
+      "description": "The track's id, as list_music gives it."
+     }
+    },
+    "required": [
+     "device_id",
+     "track_id"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "stop_music",
+   "description": "Stop the music on a speaker. The result gives the speaker's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     }
+    },
+    "required": [
+     "device_id"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_volume",
+   "description": "Set a speaker's volume: 1 is the quietest, 10 the loudest. The result gives the speaker's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device's id, as list_devices gives it."
+     },
+     "volume": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "The volume, 1 to 10."
+     }
+    },
+    "required": [
+     "device_id",
+     "volume"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_thermostat_power",
+   "description": "Switch the home's heating and cooling on or off. The result gives the thermostat's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "on": {
+      "type": "boolean",
+      "description": "true to switch it on, false to switch it off."
+     }
+    },
+    "required": [
+     "on"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_thermostat_mode",
+   "description": "Set the thermostat to cool or heat. The result gives the thermostat's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "cool",
+       "heat"
+      ],
+      "description": "cool or heat."
+     }
+    },
+    "required": [
+     "mode"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_thermostat_temperature",
+   "description": "Set the target temperature, in whole degrees Celsius from 16 to 30. The result gives the thermostat's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "target_c": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 30,
+      "description": "The target temperature in degrees Celsius."
+     }
+    },
+    "required": [
+     "target_c"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_thermostat_fan_speed",
+   "description": "Set the thermostat's fan speed. The result gives the thermostat's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "speed": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "description": "low, medium or high."
+     }
+    },
+    "required": [
+     "speed"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "get_current_temperature",
+   "description": "Read the home's current temperature, in degrees Celsius.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_exhaust_power",
+   "description": "Switch the kitchen exhaust hood over the stove on or off. The result gives the hood's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "on": {
+      "type": "boolean",
+      "description": "true to switch it on, false to switch it off."
+     }
+    },
+    "required": [
+     "on"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "set_exhaust_speed",
+   "description": "Set the kitchen exhaust hood's speed. The result gives the hood's state after the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "speed": {
+      "type": "string",
+      "enum": [
+       "low",
+       "high"
+      ],
+      "description": "low or high."
+     }
+    },
+    "required": [
+     "speed"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

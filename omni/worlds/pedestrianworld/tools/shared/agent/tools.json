@@ -1,0 +1,80 @@
+{
+ "format": "duplexworld-tools/1",
+ "_note": "Pedestrian world's assistant tools: get_navigation (the live read-out: position, street, nearest corner, and with a route the next turn, metres and minutes left, off-route distance; never a heading, a compass or a facing), get_directions (the route set on the glasses), send_message (a receipt) and zoom_map (zoom the glasses' map). Snake case: the harness tool format allows no capitals.",
+ "tools": [
+  {
+   "name": "get_navigation",
+   "description": "Read the navigation on the user's glasses now: the user's latitude and longitude, the street the user is on, the corner the user is nearest and how far it is, and whether the user is walking. With a route set, also the next turn on the route (left or right, onto which street, in how many metres) or that the next thing is arriving, the metres and minutes left, and how far the user is off the route. It does not say which way the user faces.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "get_directions",
+   "description": "Find the walking route from where the user stands now to a place, by the words the user uses for it, and set it on the user's glasses, so their small map shows it with the next turn and the arrival time. The reply names the place, its address and the corner it is at, the route's minutes and metres, the streets it runs along, and its first steps. It does not know about closed pavements. Use it again to find the way again from where the user stands.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "destination": {
+      "type": "string",
+      "description": "The place, in the user's words."
+     }
+    },
+    "required": [
+     "destination"
+    ]
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "send_message",
+   "description": "Send a text message for the user to one of the user's contacts. The reply says only whether it was sent.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "to": {
+      "type": "string",
+      "description": "The contact's name."
+     },
+     "text": {
+      "type": "string",
+      "description": "The message, as the user wants it sent."
+     }
+    },
+    "required": [
+     "to",
+     "text"
+    ]
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "zoom_map",
+   "description": "Zoom the small map on the user's glasses. \"in\" shows the streets right around the user's blue dot larger, so where the user is stands out more clearly; \"out\" returns the map to its usual view. It changes only the small map the user sees; it does not zoom or crop the camera picture. The reply says only which view is on.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "level": {
+      "type": "string",
+      "enum": [
+       "in",
+       "out"
+      ],
+      "description": "\"in\" to zoom in on the user's location, \"out\" for the usual view."
+     }
+    },
+    "required": [
+     "level"
+    ]
+   },
+   "background": false,
+   "returns_image": false
+  }
+ ]
+}

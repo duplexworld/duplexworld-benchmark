@@ -1,0 +1,16 @@
+# rebuilt, never committed
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# builds and calls write here; kept on disk, out of git
+experiments/
+# C03: the region's downloads and work files stay on this disk; git keeps only their provenance
+data/region/*
+!data/region/provenance.json
+# frozen maps (ADR 0003): the files stay on disk, each release's manifest is in git
+releases/**
+!releases/**/
+!releases/*/manifest.json
+.venv-map/
+*.egg-info/

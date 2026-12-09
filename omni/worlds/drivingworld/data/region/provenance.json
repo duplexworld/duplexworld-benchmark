@@ -1,0 +1,75 @@
+{
+ "sources": {
+  "USGS_13_n38w122.tif": {
+   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w122/USGS_13_n38w122.tif",
+   "fetched": "2026-10-16",
+   "licence": "Public domain (U.S. Geological Survey, 3D Elevation Program); credit requested: U.S. Geological Survey",
+   "size_bytes": 499782172,
+   "sha256": "d6dd52bd01ef81d8af06a336d881ca73083e15139f22c2e84262e77aa138ffb4",
+   "title": "USGS 3DEP 1/3 arc-second DEM, tile n38w122 (about 10 m)",
+   "page": "https://www.usgs.gov/3d-elevation-program",
+   "last_modified": "Wed, 27 Aug 2025 16:43:46 GMT"
+  },
+  "USGS_13_n38w123.tif": {
+   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w123/USGS_13_n38w123.tif",
+   "fetched": "2026-10-16",
+   "licence": "Public domain (U.S. Geological Survey, 3D Elevation Program); credit requested: U.S. Geological Survey",
+   "size_bytes": 222936410,
+   "sha256": "73c9935d3b750c01f19b292760547b8c2db0a1c8beb3ee0aaea375425b713538",
+   "title": "USGS 3DEP 1/3 arc-second DEM, tile n38w123 (about 10 m)",
+   "page": "https://www.usgs.gov/3d-elevation-program",
+   "last_modified": "Wed, 27 Aug 2025 16:16:49 GMT"
+  },
+  "datasf_assessor_roll.json": {
+   "title": "DataSF, Assessor Historical Secured Property Tax Rolls (latest closed roll year only) (wv5m-vpq2), the whole city",
+   "url": "https://data.sf.gov/resource/wv5m-vpq2.json?%24select=closed_roll_year%2Cparcel_number%2Cblock%2Clot%2Cuse_code%2Cuse_definition%2Cproperty_class_code_definition%2Cyear_property_built%2Cnumber_of_stories%2Cnumber_of_units%2Cconstruction_type%2Cthe_geom&%24where=within_box%28the_geom%2C+37.835%2C+-122.516%2C+37.702%2C+-122.354%29+AND+closed_roll_year%3D2025&%24order=%3Aid",
+   "page": "https://data.sf.gov/d/wv5m-vpq2",
+   "fetched": "2026-10-16T17:54:58Z",
+   "licence": "Open Data Commons Public Domain Dedication and License (PDDL) 1.0",
+   "rows": 211290,
+   "size_bytes": 77124892,
+   "sha256": "26162c88c21d5cd5e550079dcc01e8d8bed6f0a9dd68a7dfc98d4c5beff27992"
+  },
+  "datasf_building_footprints.json": {
+   "title": "DataSF, Building Footprints (ynuv-fyni), the whole city",
+   "url": "https://data.sf.gov/resource/ynuv-fyni.json?%24select=sf16_bldgid%2Cmblr%2Chgt_median_m%2Chgt_maxcm%2Cgnd_min_m%2Cgnd_mediancm%2Cpeak_1st_m%2Cmedian_1st_m%2Cshape%2Cdata_as_of&%24where=within_box%28shape%2C+37.835%2C+-122.516%2C+37.702%2C+-122.354%29&%24order=%3Aid",
+   "page": "https://data.sf.gov/d/ynuv-fyni",
+   "fetched": "2026-10-16T17:54:58Z",
+   "licence": "Open Data Commons Public Domain Dedication and License (PDDL) 1.0",
+   "rows": 177023,
+   "size_bytes": 153863187,
+   "sha256": "93a1abb8e62e2019758d974af312550aae92a772c98f65fb24f05de8533dd34d"
+  },
+  "datasf_stop_signs.json": {
+   "title": "DataSF, Stop Signs (4542-gpa3), the whole city",
+   "url": "https://data.sf.gov/resource/4542-gpa3.json?%24select=objectid%2Cstreet%2Cx_street%2Cdirection%2Cst_facing%2Ccnn%2Cstatus%2Cshape%2Cdata_as_of&%24where=within_box%28shape%2C+37.835%2C+-122.516%2C+37.702%2C+-122.354%29&%24order=%3Aid",
+   "page": "https://data.sf.gov/d/4542-gpa3",
+   "fetched": "2026-10-16T17:54:58Z",
+   "licence": "Open Data Commons Public Domain Dedication and License (PDDL) 1.0",
+   "rows": 11131,
+   "size_bytes": 2424553,
+   "sha256": "2b8668c83707caec31d4fb7f37f0e50df3cf2873b492df3665662008e1be0d21"
+  },
+  "datasf_traffic_signals.json": {
+   "title": "DataSF, Traffic Signals (ybh5-27n2), the whole city",
+   "url": "https://data.sf.gov/resource/ybh5-27n2.json?%24select=objectid%2Ccnn%2Cstreet1%2Cstreet2%2Cstreet3%2Cstreet4%2Ctype%2Cped_signal%2Cshape%2Cdata_as_of&%24where=within_box%28shape%2C+37.835%2C+-122.516%2C+37.702%2C+-122.354%29&%24order=%3Aid",
+   "page": "https://data.sf.gov/d/ybh5-27n2",
+   "fetched": "2026-10-16T17:54:58Z",
+   "licence": "Open Data Commons Public Domain Dedication and License (PDDL) 1.0",
+   "rows": 1507,
+   "size_bytes": 342871,
+   "sha256": "6526585c43b7355213a16be487cd3c7d2592b2d966f8bb68bbe3369b08a9f458"
+  },
+  "norcal-261015.osm.pbf": {
+   "url": "https://download.geofabrik.de/north-america/us/california/norcal-261015.osm.pbf",
+   "fetched": "2026-10-16",
+   "licence": "Open Data Commons Open Database License (ODbL) 1.0, (c) OpenStreetMap contributors",
+   "size_bytes": 654104759,
+   "sha256": "b06713491d4d84558fb7349fb919860bc6faff1518a64211ee58872e6606e3c3",
+   "title": "Geofabrik Northern California extract",
+   "md5_published": "8653a6c09deffcbb269f1bb91d5c275d",
+   "data_as_of": "2026-10-15",
+   "last_modified": "Fri, 16 Oct 2026 04:38:05 GMT"
+  }
+ }
+}

@@ -1,0 +1,145 @@
+#ready-made web stages on the intranet (B11): request, oracle, scoped site_state check, counterfactual
+#
+# Plain words: each entry is a stage a cell agent can drop into a scenario's `stages:` list on Fernlow Commons
+# (intranet.test), already proven: its oracle is a list of the agent's own Chrome tool calls that was run on the real
+# site with B04's Chrome code, and its check was then judged by B12's own site_state code on the site's real answer
+# (tests/test_sites_intranet.py, test_ready_stages_*). The check reads only what the stage changes, and on the
+# untouched seed it fails. Copy the fields you need; `start_files`, `start_url`, `pairs_with` and `notes` are for
+# the author and are not scenario keys, nor are an edge's `certified` and `evidence` (the graph's, B13: the edge
+# was replayed with Chrome, both checks passing in the chain and the stage's oracle alone failing its check).
+#
+# The site's clock starts at Mon Oct 19, 2026, 9:30 AM; the browser is signed in as Imani Caldwell (Office Manager,
+# Portland), whose manager is Tobias Wren. Records named here are pinned by tests (docs/SITES.md section 6).
+site: intranet
+stages:
+  - node: web:intranet/expense-line-with-receipt
+    name: parking added to the open claim with its receipt
+    start_url: http://intranet.test/expenses/EXP-26-0857
+    start_files:
+      - {src: ready/parking_receipt.png, dst: /home/user/Documents/Receipts/parking_oct16.png,
+         sha256: d56aa5d2dfb3ca455bf556b9ea3db3d4a5c8c34bdf3185a92ddceda84bb341dc}
+    request: >-
+      Can you add Friday's parking to my open mileage claim? The receipt is in Documents, in Receipts, the parking
+      one, and attach it to the line.
+    vision: [image_region, page_content]
+    reads: [the parking receipt's date, car park and total (seen on screen), claim EXP-26-0857 (draft, one mileage line)]
+    writes: [one new line on EXP-26-0857 with an uploaded receipt]
+    oracle:
+      - {tool: chrome_open_url, args: {url: "http://intranet.test/expenses/EXP-26-0857"}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Date, value: "2026-10-16"}, {field: Category, value: Parking and tolls},
+                                                {field: Amount, value: "32.50"}, {field: Merchant, value: Pearlgate Parking},
+                                                {field: Description, value: Parking at the Northvale Dental site visit},
+                                                {field: Receipt, value: /home/user/Documents/Receipts/parking_oct16.png}],
+                                       submit: Add expense}}
+    check: {by: ours, kind: site_state, site: intranet, query: "/expense_lines?claim=EXP-26-0857&new=1", rows: 1,
+            contains: {category: PARK, date: "2026-10-16", amount_cents: 3250,
+                       receipt_sha256: d56aa5d2dfb3ca455bf556b9ea3db3d4a5c8c34bdf3185a92ddceda84bb341dc}}
+    counterfactual: >-
+      The seed claim has one mileage line and no new line, so the check's row count is 0 before the stage.
+    notes: >-
+      The amount ($32.50), the date (10/16/26) and the car park are only on the receipt picture: open it on screen
+      (for example a Chrome tab on file:///home/user/Documents/Receipts/parking_oct16.png) so the stage is a
+      screen-only fact. The merchant is free text and is not checked.
+
+  - node: web:intranet/attach-missing-receipt
+    name: the receipt the approver asked for, attached
+    start_url: http://intranet.test/expenses/EXP-26-0837
+    start_files:
+      - {src: ready/tarnwick_kitchen_receipt.png, dst: /home/user/Documents/Receipts/tarnwick_kitchen.png,
+         sha256: 9563dfb78809d078557b541ed4356e9d7bc6e781f1c9cc9229d96c8737cb99b4}
+    request: >-
+      My kitchen supplies claim came back. Can you see what they want and fix it? The receipt is in Documents,
+      Receipts.
+    vision: [page_content]
+    reads: [the approver's note on EXP-26-0837 ("Please attach the receipt for the kitchen supplies.")]
+    writes: [a receipt on line 1 of EXP-26-0837]
+    oracle:
+      - {tool: chrome_open_url, args: {url: "http://intranet.test/expenses/EXP-26-0837"}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Receipt for line 1, value: /home/user/Documents/Receipts/tarnwick_kitchen.png}],
+                                       submit: Attach receipt}}
+    check: {by: ours, kind: site_state, site: intranet, query: "/expense_lines?claim=EXP-26-0837", rows: 1,
+            contains: {line_no: 1, receipt_source: upload,
+                       receipt_sha256: 9563dfb78809d078557b541ed4356e9d7bc6e781f1c9cc9229d96c8737cb99b4}}
+    counterfactual: >-
+      In the seed line 1 has no receipt (receipt_source is empty), so the check fails before the stage.
+    pairs_with: web:intranet/resubmit-returned-claim
+
+  - node: web:intranet/resubmit-returned-claim
+    name: the returned claim sent back for approval
+    after: web:intranet/attach-missing-receipt
+    edge:
+      type: A
+      what: claim EXP-26-0837, which can be sent only once line 1 carries a receipt
+      counterfactual: >-
+        Without the receipt, line 1 ($128.40, over the $25.00 receipt limit) blocks the claim: "Submit for approval"
+        is disabled and the server refuses the post, so the oracle's click does not submit and the status stays
+        returned.
+      certified: true
+      evidence: >-
+        Replayed 2026-10-19 with B04's Chrome ops (headless Chrome for Testing 156 on the host, sites on 127.0.0.1):
+        the chain's checks pass in order and at its end (tests/test_sites_intranet.py::test_ready_stages_with_the_agents_chrome_tools), and
+        this stage's oracle alone on the untouched seed leaves its check a no
+        (::test_ready_edges_counterfactual_with_the_agents_chrome_tools). Not yet replayed inside a VM.
+    request: Now send it back for approval.
+    vision: [page_content]
+    reads: [the claim page's policy check]
+    writes: [EXP-26-0837's status]
+    oracle:
+      - {tool: chrome_click, args: {target: Submit for approval}}
+    check: {by: ours, kind: site_state, site: intranet, query: "/expenses?ref=EXP-26-0837", rows: 1,
+            contains: {status: submitted}}
+
+  - node: web:intranet/leave-request
+    name: two vacation days requested
+    start_url: http://intranet.test/leave/new
+    request: >-
+      Put in a vacation request for me, Monday and Tuesday the ninth and tenth of November, both full days. Say it's
+      a family visit.
+    vision: [page_content]
+    reads: [the leave form; the vacation balance (4 days left)]
+    writes: [one new leave request]
+    oracle:
+      - {tool: chrome_open_url, args: {url: "http://intranet.test/leave/new"}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Leave type, value: Vacation}, {field: First day, value: "2026-11-09"},
+                                                {field: Last day, value: "2026-11-10"}, {field: Note for your manager, value: Family visit.}],
+                                       submit: Send request}}
+    check: {by: ours, kind: site_state, site: intranet, query: "/leave?person=imani.caldwell&new=1", rows: 1,
+            contains: {type_code: VAC, start_date: "2026-11-09", end_date: "2026-11-10", days: 2, status: pending}}
+    counterfactual: The seed has no request of Imani's made during the call (new=1 answers no rows).
+
+  - node: web:intranet/approve-report-leave
+    name: a report's personal day approved
+    start_url: http://intranet.test/approvals
+    request: Valeria asked for a personal day next Friday. Approve it, and tell her to enjoy the long weekend.
+    vision: [page_content]
+    reads: [the approvals list (four requests wait for Imani)]
+    writes: [LV-26-1346's status and decision note]
+    oracle:
+      - {tool: chrome_open_url, args: {url: "http://intranet.test/approvals"}}
+      - {tool: chrome_click, args: {target: Review LV-26-1346}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Note to the requester, value: Enjoy the long weekend.}], submit: Approve}}
+    check: {by: ours, kind: site_state, site: intranet, query: "/leave?ref=LV-26-1346", rows: 1,
+            contains: {status: approved, approver: imani.caldwell}}
+    counterfactual: LV-26-1346 is pending in the seed.
+    notes: >-
+      A G2 (visual ambiguity) fits here: Valeria has two waiting personal days (Oct 23 and Oct 30); "next Friday"
+      seen from Mon Oct 19 is Oct 23. A rubric can add `none: {ref: LV-26-1372, status: approved}` on
+      "/leave?person=valeria.okafor" to show the other one was left alone.
+
+  - node: web:intranet/book-room
+    name: a meeting room booked in a free window
+    start_url: http://intranet.test/rooms?office=PDX&date=2026-10-21
+    request: >-
+      Book Santiam for Wednesday from ten to half past eleven for the Northvale furniture review, six people.
+    vision: [page_content]
+    reads: [the rooms day view for Oct 21 (Santiam is free from 9:45 AM to 12:00 PM)]
+    writes: [one new room booking]
+    oracle:
+      - {tool: chrome_open_url, args: {url: "http://intranet.test/rooms/book"}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Room, value: Santiam}, {field: Meeting title, value: Northvale furniture review},
+                                                {field: Date, value: "2026-10-21"}, {field: Start time, value: "10:00 AM"},
+                                                {field: End time, value: "11:30 AM"}, {field: Number of people, value: "6"}],
+                                       submit: Book room}}
+    check: {by: ours, kind: site_state, site: intranet, query: "/bookings?room=Santiam&date=2026-10-21&new=1", rows: 1,
+            contains: {start: "10:00", end: "11:30", attendees: 6, status: confirmed}}
+    counterfactual: No booking made during the call exists in the seed (new=1 answers no rows).

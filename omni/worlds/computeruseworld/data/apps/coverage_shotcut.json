@@ -1,0 +1,2798 @@
+{
+ "app": "shotcut",
+ "source": "Studio task ideas: C1 S1 to S12 (docs/computer_use_world/research/C1_studio_video_editing.md) and the Shotcut stages of E3 T1 to T10 (research/E3_studio_realism.md); OSWorld has no Shotcut tasks",
+ "tools_file": "tools/apps/shotcut/agent/tools.json",
+ "plain": "Which of the Studio task ideas' Shotcut stages the eight Shotcut tools can do. Each solvable idea has an oracle: tool calls on library media that do it. 'expect' is what the saved project must show afterwards; tests/test_shotcut_coverage.py replays every oracle through the real op code (a fake Shotcut window) and checks it.",
+ "method": "Oracles written by B07 from each idea's one-line description, on data/media/library clips copied to /home/user/Videos. Offline replay: tests/test_shotcut_coverage.py (every solvable oracle, op code and MLT file real, the Shotcut window faked, exports prepared but not run). Live: tests/test_shotcut_live.py runs a C1:S1 plus S8 plus T9 style edit in Shotcut 26.9.27 and checks the melt export frame by frame with the code strip.",
+ "statuses": {
+  "solvable": "an oracle exists using only the Shotcut tools (plus world tools)",
+  "not_solvable": "needs an action no Shotcut tool offers; 'missing' says which"
+ },
+ "summary": {
+  "ideas": 23,
+  "solvable": 18,
+  "yes_as_asked": 16,
+  "yes_by_workaround": 2,
+  "not_solvable": 5,
+  "as_asked_fraction": 0.696,
+  "solvable_fraction": 0.783,
+  "missing_families": [
+   "markers",
+   "speed",
+   "still export",
+   "subtitles"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "C1:S1",
+   "idea": "Rough cut",
+   "stage": "assemble three clips in the pointed order, trim one to the moment that matters, export 720p",
+   "status": "solvable",
+   "media": [
+    "city_street",
+    "coffee_pour",
+    "pita_oven"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s1.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "pita_oven.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "city_street.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "coffee_pour.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_trim_clip",
+     "args": {
+      "track": "V1",
+      "clip": "city_street.mp4",
+      "new_start": "00:00:22.000",
+      "ripple": true
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s1.mp4",
+      "resolution": "1280x720"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "pita_oven.mp4",
+     "city_street.mp4",
+     "coffee_pour.mp4"
+    ],
+    "V1_in": [
+     0,
+     250,
+     0
+    ],
+    "export": "s1.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/pita_oven.mp4",
+    "/home/user/Videos/city_street.mp4",
+    "/home/user/Videos/coffee_pour.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/s1.mlt",
+    "/home/user/Videos/s1.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "C1:S2",
+   "idea": "Cut where it happens",
+   "stage": "split a clip at the visible moment, ripple-delete the head, 1 s fade-in, export",
+   "status": "solvable",
+   "media": [
+    "coffee_pour"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s2.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "coffee_pour.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_split_clip",
+     "args": {
+      "track": "V1",
+      "at": "00:00:03.000"
+     }
+    },
+    {
+     "tool": "shotcut_remove_clip",
+     "args": {
+      "track": "V1",
+      "clip": "00:00:01.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "coffee_pour.mp4",
+      "filter": "Fade In Video",
+      "seconds": 1
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s2.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "coffee_pour.mp4"
+    ],
+    "V1_in": [
+     75
+    ],
+    "filters": {
+     "V1/coffee_pour.mp4": [
+      "Fade In Video"
+     ]
+    },
+    "export": "s2.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/coffee_pour.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/s2.mlt",
+    "/home/user/Videos/s2.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "C1:S3",
+   "idea": "Title from the notes",
+   "stage": "two clips joined by a dissolve, a title over the first 3 s, export",
+   "status": "solvable",
+   "note": "loop 3: the dissolve is shotcut_trim_clip dissolve_s on the second clip, as dragging it onto the first does",
+   "media": [
+    "coffee_cherries",
+    "coffee_pour"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s3.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "coffee_cherries.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "coffee_pour.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_trim_clip",
+     "args": {
+      "track": "V1",
+      "clip": "coffee_pour.mp4",
+      "dissolve_s": 1
+     }
+    },
+    {
+     "tool": "shotcut_split_clip",
+     "args": {
+      "track": "V1",
+      "at": "00:00:03.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "00:00:01.000",
+      "filter": "Text: Simple",
+      "text": "Harvest to cup"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s3.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "coffee_cherries.mp4",
+     "coffee_cherries.mp4",
+     "coffee_pour.mp4"
+    ],
+    "transitions": {
+     "V1": [
+      [
+       "Dissolve",
+       25,
+       "coffee_cherries.mp4",
+       "coffee_pour.mp4"
+      ]
+     ]
+    },
+    "filters": {
+     "V1@0": [
+      "Text: Simple"
+     ]
+    },
+    "export": "s3.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/coffee_cherries.mp4",
+    "/home/user/Videos/coffee_pour.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/s3.mlt",
+    "/home/user/Videos/s3.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "C1:S4",
+   "idea": "Music from the old promo (Shotcut stages)",
+   "stage": "lay the music under the cut, mute one clip's camera sound, fade the music out, export",
+   "status": "solvable",
+   "media": [
+    "chefs_plating",
+    "pastry_tray",
+    "music_chopin_valse"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s4.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "chefs_plating.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "pastry_tray.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "music_chopin_valse.mp3",
+      "track": "A1",
+      "start": "0",
+      "source_out": "00:00:21.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "pastry_tray.mp4",
+      "filter": "Mute"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "A1",
+      "clip": "music_chopin_valse.mp3",
+      "filter": "Fade Out Audio",
+      "seconds": 2
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s4.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "chefs_plating.mp4",
+     "pastry_tray.mp4"
+    ],
+    "A1": [
+     "music_chopin_valse.mp3"
+    ],
+    "filters": {
+     "V1/pastry_tray.mp4": [
+      "Mute"
+     ],
+     "A1/music_chopin_valse.mp3": [
+      "Fade Out Audio"
+     ]
+    },
+    "export": "s4.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/chefs_plating.mp4",
+    "/home/user/Videos/pastry_tray.mp4",
+    "/home/user/Videos/music_chopin_valse.mp3"
+   ],
+   "writes": [
+    "/home/user/Videos/s4.mlt",
+    "/home/user/Videos/s4.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "C1:S5",
+   "idea": "Voice-over with ducking",
+   "stage": "place the voice-over when the logo appears, the music 12 dB down under it, export",
+   "status": "solvable",
+   "media": [
+    "logo_marrowind_coffee",
+    "coffee_pour",
+    "music_brahms_allegretto",
+    "vo_reading_male"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s5.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "logo_marrowind_coffee.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "coffee_pour.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "music_brahms_allegretto.mp3",
+      "track": "A1",
+      "start": "0",
+      "source_out": "00:00:19.000"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "vo_reading_male.wav",
+      "track": "A2",
+      "start": "00:00:01.520",
+      "source_out": "00:00:12.000"
+     }
+    },
+    {
+     "tool": "shotcut_split_clip",
+     "args": {
+      "track": "A1",
+      "at": "00:00:01.520"
+     }
+    },
+    {
+     "tool": "shotcut_split_clip",
+     "args": {
+      "track": "A1",
+      "at": "00:00:13.520"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "A1",
+      "clip": "00:00:05.000",
+      "filter": "Gain / Volume",
+      "level_db": -12
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s5.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "A2": [
+     "vo_reading_male.wav"
+    ],
+    "A2_start": [
+     38
+    ],
+    "A1": [
+     "music_brahms_allegretto.mp3",
+     "music_brahms_allegretto.mp3",
+     "music_brahms_allegretto.mp3"
+    ],
+    "filters": {
+     "A1@1": [
+      "Gain / Volume"
+     ]
+    },
+    "export": "s5.mp4"
+   },
+   "note": "ducking is the music split at the voice-over's ends with Gain / Volume on the middle part; a keyframed duck is not offered",
+   "reads": [
+    "/home/user/Videos/logo_marrowind_coffee.mp4",
+    "/home/user/Videos/coffee_pour.mp4",
+    "/home/user/Videos/music_brahms_allegretto.mp3",
+    "/home/user/Videos/vo_reading_male.wav"
+   ],
+   "writes": [
+    "/home/user/Videos/s5.mlt",
+    "/home/user/Videos/s5.mp4"
+   ],
+   "as_asked": false,
+   "intent": "a fixed duck: the music is split at the voice-over's ends and the middle part turned down; Shotcut's keyframed or automatic ducking is not offered"
+  },
+  {
+   "id": "C1:S6",
+   "idea": "Fix the upside-down clip (Shotcut stage)",
+   "stage": "replace a clip with its fixed file, keeping its place and its trim",
+   "status": "solvable",
+   "media": [
+    "steam_train",
+    "river_canyon",
+    "aquarium"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s6.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "steam_train.mp4",
+      "track": "V1",
+      "start": "0",
+      "source_in": "00:00:02.000",
+      "source_out": "00:00:06.000"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "river_canyon.mp4",
+      "track": "V1",
+      "start": "end",
+      "source_in": "00:00:01.000",
+      "source_out": "00:00:05.000"
+     }
+    },
+    {
+     "tool": "shotcut_remove_clip",
+     "args": {
+      "track": "V1",
+      "clip": "river_canyon.mp4",
+      "close_gap": false
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "aquarium.mp4",
+      "track": "V1",
+      "start": "00:00:04.000",
+      "source_in": "00:00:01.000",
+      "source_out": "00:00:05.000",
+      "mode": "overwrite"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "steam_train.mp4",
+     "aquarium.mp4"
+    ],
+    "V1_in": [
+     50,
+     25
+    ],
+    "V1_start": [
+     0,
+     100
+    ]
+   },
+   "note": "no replace tool: remove with the gap left, then add the fixed file over the gap with the same in and out points",
+   "reads": [
+    "/home/user/Videos/steam_train.mp4",
+    "/home/user/Videos/river_canyon.mp4",
+    "/home/user/Videos/aquarium.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/s6.mlt"
+   ],
+   "as_asked": false,
+   "intent": "no replace tool: the clip is removed with the gap left and the fixed file added over the gap"
+  },
+  {
+   "id": "C1:S7",
+   "idea": "Thumbnail from the wave (Shotcut stage)",
+   "stage": "a 2 s still at the start, then a dissolve into the clip, export",
+   "status": "solvable",
+   "media": [
+    "still_river_canyon",
+    "river_canyon"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s7.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "still_river_canyon.jpg",
+      "track": "V1",
+      "start": "0",
+      "source_out": "00:00:02.000"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "river_canyon.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_trim_clip",
+     "args": {
+      "track": "V1",
+      "clip": "river_canyon.mp4",
+      "dissolve_s": 1
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s7.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "still_river_canyon.jpg",
+     "river_canyon.mp4"
+    ],
+    "transitions": {
+     "V1": [
+      [
+       "Dissolve",
+       25,
+       "still_river_canyon.jpg",
+       "river_canyon.mp4"
+      ]
+     ]
+    },
+    "export": "s7.mp4"
+   },
+   "note": "loop 3: the still holds alone for 1 s, then dissolves into the clip over 1 s",
+   "reads": [
+    "/home/user/Videos/still_river_canyon.jpg",
+    "/home/user/Videos/river_canyon.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/s7.mlt",
+    "/home/user/Videos/s7.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "C1:S8",
+   "idea": "Picture in picture",
+   "stage": "a second clip on V2 at the pointed time, shrunk to a quarter inset at the pointed spot, export",
+   "status": "solvable",
+   "media": [
+    "interview_teacher",
+    "robot_workbench"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s8.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "interview_teacher.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "robot_workbench.mp4",
+      "track": "V2",
+      "start": "00:00:04.000",
+      "source_out": "00:00:06.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V2",
+      "clip": "robot_workbench.mp4",
+      "filter": "Size, Position & Rotate",
+      "rect": "640 40 600 338"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s8.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V2": [
+     "robot_workbench.mp4"
+    ],
+    "V2_start": [
+     100
+    ],
+    "filters": {
+     "V2/robot_workbench.mp4": [
+      "Size, Position & Rotate"
+     ]
+    },
+    "export": "s8.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/interview_teacher.mp4",
+    "/home/user/Videos/robot_workbench.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/s8.mlt",
+    "/home/user/Videos/s8.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "C1:S9",
+   "idea": "Captions",
+   "stage": "import an SRT, fix the typo the user points at, export with the captions burned in",
+   "status": "not_solvable",
+   "missing": "subtitles: no tool imports or edits Shotcut's subtitle tracks; burned-in captions go through HandBrake (handbrake_encode subtitle_file, burn_subtitles) instead"
+  },
+  {
+   "id": "C1:S10",
+   "idea": "Vertical social cut",
+   "stage": "keep the 15 s the user picks, switch to vertical and reframe on the person, export",
+   "status": "solvable",
+   "media": [
+    "interview_scientist"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/s10.mlt",
+      "video_mode": "Vertical HD 30 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "interview_scientist.mp4",
+      "track": "V1",
+      "start": "0",
+      "source_in": "00:00:02.000",
+      "source_out": "00:00:17.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "interview_scientist.mp4",
+      "filter": "Size, Position & Rotate",
+      "rect": "-1150 0 3413 1920"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/s10.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "interview_scientist.mp4"
+    ],
+    "size": [
+     1080,
+     1920
+    ],
+    "export": "s10.mp4"
+   },
+   "note": "a vertical project is created anew (an open project's video mode is not changed); the reframe is a Size, Position & Rotate box larger than the frame",
+   "reads": [
+    "/home/user/Videos/interview_scientist.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/s10.mlt",
+    "/home/user/Videos/s10.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "C1:S11",
+   "idea": "Slow-motion GIF of the wave",
+   "stage": "keep only the moment, half speed, export a 480 px GIF",
+   "status": "not_solvable",
+   "missing": "speed: no tool changes a clip's speed; the GIF export itself is solvable (export preset GIF Animation, resolution 480x270)"
+  },
+  {
+   "id": "C1:S12",
+   "idea": "Chapters for the upload",
+   "stage": "markers at each scene change named from the notes, export the chapters text",
+   "status": "not_solvable",
+   "missing": "markers: no tool adds Timeline markers or exports chapters"
+  },
+  {
+   "id": "E3:T1:ST2-3",
+   "idea": "Clean voice-over under the cut (Shotcut stages)",
+   "stage": "lay the cleaned voice-over in when the logo appears, the clips' sound down 12 dB, export 1080p",
+   "status": "solvable",
+   "media": [
+    "logo_quintara_labs",
+    "robot_test_stand",
+    "vo_reading_female_a"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t1.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "logo_quintara_labs.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "robot_test_stand.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "vo_reading_female_a.wav",
+      "track": "A1",
+      "start": "00:00:01.520",
+      "source_out": "00:00:12.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "logo_quintara_labs.mp4",
+      "filter": "Gain / Volume",
+      "level_db": -12
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "robot_test_stand.mp4",
+      "filter": "Gain / Volume",
+      "level_db": -12
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t1.mp4",
+      "resolution": "1920x1080"
+     }
+    }
+   ],
+   "expect": {
+    "A1_start": [
+     38
+    ],
+    "filters": {
+     "V1/robot_test_stand.mp4": [
+      "Gain / Volume"
+     ]
+    },
+    "export": "t1.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/logo_quintara_labs.mp4",
+    "/home/user/Videos/robot_test_stand.mp4",
+    "/home/user/Videos/vo_reading_female_a.wav"
+   ],
+   "writes": [
+    "/home/user/Videos/t1.mlt",
+    "/home/user/Videos/t1.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T2:ST3",
+   "idea": "Thumbnail with a title (Shotcut stage)",
+   "stage": "a 2 s opening still from the thumbnail, then the cut, export",
+   "status": "solvable",
+   "media": [
+    "still_canyon_sunset",
+    "canyon_overlook"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t2.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "canyon_overlook.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "still_canyon_sunset.jpg",
+      "track": "V1",
+      "start": "0",
+      "source_out": "00:00:02.000"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t2.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "still_canyon_sunset.jpg",
+     "canyon_overlook.mp4"
+    ],
+    "V1_start": [
+     0,
+     50
+    ],
+    "export": "t2.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/canyon_overlook.mp4",
+    "/home/user/Videos/still_canyon_sunset.jpg"
+   ],
+   "writes": [
+    "/home/user/Videos/t2.mlt",
+    "/home/user/Videos/t2.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T3:ST2-3",
+   "idea": "Lower third in the brand colour (Shotcut stages)",
+   "stage": "the lower-third PNG over the interview from when she starts talking, 4 s, export",
+   "status": "solvable",
+   "media": [
+    "interview_remote_es",
+    "brindlewick_bakery_on_dark"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t3.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "interview_remote_es.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "brindlewick_bakery_on_dark.png",
+      "track": "V2",
+      "start": "00:00:00.400",
+      "source_out": "00:00:04.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V2",
+      "clip": "brindlewick_bakery_on_dark.png",
+      "filter": "Size, Position & Rotate",
+      "rect": "60 520 480 160"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t3.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V2": [
+     "brindlewick_bakery_on_dark.png"
+    ],
+    "V2_start": [
+     10
+    ],
+    "export": "t3.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/interview_remote_es.mp4",
+    "/home/user/Videos/brindlewick_bakery_on_dark.png"
+   ],
+   "writes": [
+    "/home/user/Videos/t3.mlt",
+    "/home/user/Videos/t3.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T4:ST1",
+   "idea": "The clip that hums: its sound out (Shotcut stage)",
+   "stage": "export the pointed clip's sound to WAV",
+   "status": "solvable",
+   "media": [
+    "steam_train",
+    "aquarium"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t4.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "aquarium.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "steam_train.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/train_sound.wav",
+      "preset": "audio/WAV",
+      "from": "00:00:15.000",
+      "to": "00:00:29.000"
+     }
+    }
+   ],
+   "expect": {
+    "export": "train_sound.wav"
+   },
+   "note": "the export's range covers the clip; any other track's sound in that range is mixed in, as in Shotcut",
+   "reads": [
+    "/home/user/Videos/aquarium.mp4",
+    "/home/user/Videos/steam_train.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/t4.mlt",
+    "/home/user/Videos/train_sound.wav"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T4:ST3",
+   "idea": "The clip that hums: the fixed sound back (Shotcut stage)",
+   "stage": "mute the clip, lay the fixed sound in sync, export",
+   "status": "solvable",
+   "media": [
+    "steam_train",
+    "aquarium",
+    "vo_reading_male"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t4b.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "aquarium.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "steam_train.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "steam_train.mp4",
+      "filter": "Mute"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "vo_reading_male.wav",
+      "track": "A1",
+      "start": "00:00:15.000",
+      "source_out": "00:00:14.000"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t4.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "A1_start": [
+     375
+    ],
+    "filters": {
+     "V1/steam_train.mp4": [
+      "Mute"
+     ]
+    },
+    "export": "t4.mp4"
+   },
+   "note": "the library has no hummed copy of a clip yet; any WAV stands in for the fixed sound here",
+   "reads": [
+    "/home/user/Videos/aquarium.mp4",
+    "/home/user/Videos/steam_train.mp4",
+    "/home/user/Videos/vo_reading_male.wav"
+   ],
+   "writes": [
+    "/home/user/Videos/t4b.mlt",
+    "/home/user/Videos/t4.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T5:ST1",
+   "idea": "Poster frame (Shotcut stage)",
+   "stage": "Export Frame at the pointed moment",
+   "status": "not_solvable",
+   "missing": "still export: no tool exports one frame as an image (Shotcut's Export Frame); VLC's snapshot does it in the multi-app scenarios"
+  },
+  {
+   "id": "E3:T6:ST2",
+   "idea": "Cut to the beat (Shotcut stage)",
+   "stage": "cuts on the accented hits, export the master",
+   "status": "solvable",
+   "media": [
+    "river_canyon",
+    "canyon_clouds",
+    "city_street",
+    "music_chopin_valse"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t6.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "music_chopin_valse.mp3",
+      "track": "A1",
+      "start": "0",
+      "source_out": "00:00:20.000"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "river_canyon.mp4",
+      "track": "V1",
+      "start": "0",
+      "source_out": "00:00:06.400"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "canyon_clouds.mp4",
+      "track": "V1",
+      "start": "end",
+      "source_out": "00:00:06.000"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "city_street.mp4",
+      "track": "V1",
+      "start": "end",
+      "source_in": "00:00:08.400",
+      "source_out": "00:00:16.000"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t6.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1_start": [
+     0,
+     160,
+     310
+    ],
+    "export": "t6.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/music_chopin_valse.mp3",
+    "/home/user/Videos/river_canyon.mp4",
+    "/home/user/Videos/canyon_clouds.mp4",
+    "/home/user/Videos/city_street.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/t6.mlt",
+    "/home/user/Videos/t6.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T7:ST2",
+   "idea": "Captions from the voice-over (Shotcut stage)",
+   "stage": "subtitles at the labelled times, export SRT and video",
+   "status": "not_solvable",
+   "missing": "subtitles: no subtitle tool (see C1:S9)"
+  },
+  {
+   "id": "E3:T8:ST3",
+   "idea": "The client's music (Shotcut stage)",
+   "stage": "the chorus under the cut, ducked under the interview, export",
+   "status": "solvable",
+   "media": [
+    "interview_teacher",
+    "music_brahms_poco_allegretto"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t8.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "interview_teacher.mp4",
+      "track": "V1",
+      "start": "00:00:04.000"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "music_brahms_poco_allegretto.mp3",
+      "track": "A1",
+      "start": "0",
+      "source_in": "00:00:20.000",
+      "source_out": "00:00:44.000"
+     }
+    },
+    {
+     "tool": "shotcut_split_clip",
+     "args": {
+      "track": "A1",
+      "at": "00:00:04.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "A1",
+      "clip": "00:00:10.000",
+      "filter": "Gain / Volume",
+      "level_db": -14
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "A1",
+      "clip": "00:00:10.000",
+      "filter": "Fade Out Audio",
+      "seconds": 2
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t8.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "A1": [
+     "music_brahms_poco_allegretto.mp3",
+     "music_brahms_poco_allegretto.mp3"
+    ],
+    "filters": {
+     "A1@1": [
+      "Gain / Volume",
+      "Fade Out Audio"
+     ]
+    },
+    "export": "t8.mp4"
+   },
+   "reads": [
+    "/home/user/Videos/interview_teacher.mp4",
+    "/home/user/Videos/music_brahms_poco_allegretto.mp3"
+   ],
+   "writes": [
+    "/home/user/Videos/t8.mlt",
+    "/home/user/Videos/t8.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T9:ST1-2",
+   "idea": "Brighten, master (Shotcut stages)",
+   "stage": "brighten the clip that is too dark, export the master",
+   "status": "solvable",
+   "media": [
+    "canyon_sunset",
+    "river_reflections",
+    "canyon_overlook"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t9.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "canyon_overlook.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "river_reflections.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "canyon_sunset.mp4",
+      "track": "V1",
+      "start": "end"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "river_reflections.mp4",
+      "filter": "Brightness",
+      "percent": 150
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t9_master.mp4",
+      "preset": "H.264 High Profile"
+     }
+    }
+   ],
+   "expect": {
+    "filters": {
+     "V1/river_reflections.mp4": [
+      "Brightness"
+     ]
+    },
+    "export": "t9_master.mp4"
+   },
+   "note": "the library has no darkened copy of a clip yet; river_reflections, the darkest clip, stands in",
+   "reads": [
+    "/home/user/Videos/canyon_overlook.mp4",
+    "/home/user/Videos/river_reflections.mp4",
+    "/home/user/Videos/canyon_sunset.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/t9.mlt",
+    "/home/user/Videos/t9_master.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T10:ST2-3",
+   "idea": "Stereo interview, kept in sync (Shotcut stages)",
+   "stage": "cut the long pause from the picture, replace the sound, export in sync",
+   "status": "solvable",
+   "media": [
+    "interview_scientist",
+    "vo_reading_female_b"
+   ],
+   "oracle": [
+    {
+     "tool": "shotcut_open_project",
+     "args": {
+      "path": "/home/user/Videos/t10.mlt",
+      "video_mode": "HD 720p 25 fps"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "interview_scientist.mp4",
+      "track": "V1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "shotcut_split_clip",
+     "args": {
+      "track": "V1",
+      "at": "00:00:11.440"
+     }
+    },
+    {
+     "tool": "shotcut_split_clip",
+     "args": {
+      "track": "V1",
+      "at": "00:00:12.600"
+     }
+    },
+    {
+     "tool": "shotcut_remove_clip",
+     "args": {
+      "track": "V1",
+      "clip": "00:00:12.000"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "00:00:01.000",
+      "filter": "Mute"
+     }
+    },
+    {
+     "tool": "shotcut_set_filter",
+     "args": {
+      "track": "V1",
+      "clip": "00:00:13.000",
+      "filter": "Mute"
+     }
+    },
+    {
+     "tool": "shotcut_add_clip",
+     "args": {
+      "file": "vo_reading_female_b.wav",
+      "track": "A1",
+      "start": "0",
+      "source_out": "00:00:17.700"
+     }
+    },
+    {
+     "tool": "shotcut_export",
+     "args": {
+      "file": "/home/user/Videos/t10.mp4"
+     }
+    }
+   ],
+   "expect": {
+    "V1": [
+     "interview_scientist.mp4",
+     "interview_scientist.mp4"
+    ],
+    "V1_in": [
+     0,
+     315
+    ],
+    "export": "t10.mp4"
+   },
+   "note": "the pause is a library pause of interview_scientist (frames 286 to 315); the edited WAV from Audacity would replace the stand-in voice",
+   "reads": [
+    "/home/user/Videos/interview_scientist.mp4",
+    "/home/user/Videos/vo_reading_female_b.wav"
+   ],
+   "writes": [
+    "/home/user/Videos/t10.mlt",
+    "/home/user/Videos/t10.mp4"
+   ],
+   "as_asked": true
+  }
+ ],
+ "outside": {
+  "source": "the official Shotcut User Guide, table of contents at https://forum.shotcut.org/t/table-of-contents/43285 (one task per editing, timeline, export and common filter topic; the 360, keying, HDR and generator-only topics left out)",
+  "method": "Tasks taken from the guide's topics by B07 in loop 2, one concrete user goal each, before checking whether the tools can do them; the oracles are B07's and replay through the real op code in tests/test_shotcut_coverage.py like the Studio ideas'.",
+  "plain": "The answer to V7's loop 1 finding 1: our own task ideas are a circular measure, so these tasks come from the app's own documentation, written for people. Each solvable task has an oracle and the files it reads and writes (absolute VM paths, for B13's graph nodes).",
+  "summary": {
+   "tasks": 31,
+   "solvable": 18,
+   "yes_as_asked": 13,
+   "yes_by_workaround": 5,
+   "not_solvable": 13,
+   "as_asked_fraction": 0.419,
+   "solvable_fraction": 0.581,
+   "missing_families": [
+    "adjustment clips and track filters",
+    "crop",
+    "freeze frame",
+    "generators",
+    "loudness normalization",
+    "markers",
+    "recording",
+    "ripple across tracks",
+    "speed",
+    "still export",
+    "subtitles",
+    "undo"
+   ]
+  },
+  "tasks": [
+   {
+    "id": "UG:01",
+    "guide_topic": "Quick Start Guide",
+    "source_url": "https://forum.shotcut.org/t/quick-start-guide/12977",
+    "task": "start a new HD 1080p 30 fps project, put a clip on the timeline and export it with the Stock Default preset",
+    "status": "solvable",
+    "media": [
+     "canyon_overlook"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug01.mlt",
+       "video_mode": "HD 1080p 30 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "canyon_overlook.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_export",
+      "args": {
+       "file": "/home/user/Videos/ug01.mp4"
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "canyon_overlook.mp4"
+     ],
+     "size": [
+      1920,
+      1080
+     ],
+     "export": "ug01.mp4"
+    },
+    "reads": [
+     "/home/user/Videos/canyon_overlook.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug01.mlt",
+     "/home/user/Videos/ug01.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:02",
+    "guide_topic": "Adding Media",
+    "source_url": "https://forum.shotcut.org/t/adding-media/12950",
+    "task": "add a video, a picture and a music file to a new project's timeline, each on its own track",
+    "status": "solvable",
+    "media": [
+     "city_street",
+     "still_coffee_pour",
+     "music_chopin_valse"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug02.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "city_street.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "still_coffee_pour.jpg",
+       "track": "V2",
+       "start": "00:00:02.000"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "music_chopin_valse.mp3",
+       "track": "A1",
+       "start": "0",
+       "source_out": "00:00:16.000"
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "city_street.mp4"
+     ],
+     "V2": [
+      "still_coffee_pour.jpg"
+     ],
+     "A1": [
+      "music_chopin_valse.mp3"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/city_street.mp4",
+     "/home/user/Videos/still_coffee_pour.jpg",
+     "/home/user/Videos/music_chopin_valse.mp3"
+    ],
+    "writes": [
+     "/home/user/Videos/ug02.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:03",
+    "guide_topic": "Trimming Clips",
+    "source_url": "https://forum.shotcut.org/t/trimming-clips/49216",
+    "task": "trim a clip on the timeline so it starts 2 s later and ends 3 s earlier, leaving no gap",
+    "status": "solvable",
+    "media": [
+     "pita_oven",
+     "coffee_pour"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug03.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "pita_oven.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "coffee_pour.mp4",
+       "track": "V1",
+       "start": "end"
+      }
+     },
+     {
+      "tool": "shotcut_trim_clip",
+      "args": {
+       "track": "V1",
+       "clip": "pita_oven.mp4",
+       "new_start": "00:00:02.000",
+       "ripple": true
+      }
+     },
+     {
+      "tool": "shotcut_trim_clip",
+      "args": {
+       "track": "V1",
+       "clip": "pita_oven.mp4",
+       "new_end": "00:00:07.000",
+       "ripple": true
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "pita_oven.mp4",
+      "coffee_pour.mp4"
+     ],
+     "V1_in": [
+      50,
+      0
+     ],
+     "V1_start": [
+      0,
+      175
+     ]
+    },
+    "note": "the second trim reads the timeline after the first: the clip then spans 0 to 10 s, and its end moves to 7 s",
+    "reads": [
+     "/home/user/Videos/pita_oven.mp4",
+     "/home/user/Videos/coffee_pour.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug03.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:04",
+    "guide_topic": "Three Point Editing",
+    "source_url": "https://forum.shotcut.org/t/three-point-editing/12575",
+    "task": "overwrite the timeline from 4 s with the part of a source clip between its in point at 2 s and its out point at 5 s",
+    "status": "solvable",
+    "media": [
+     "river_canyon",
+     "steam_train"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug04.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "river_canyon.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "steam_train.mp4",
+       "track": "V1",
+       "start": "00:00:04.000",
+       "source_in": "00:00:02.000",
+       "source_out": "00:00:05.000",
+       "mode": "overwrite"
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "river_canyon.mp4",
+      "steam_train.mp4",
+      "river_canyon.mp4"
+     ],
+     "V1_in": [
+      0,
+      50,
+      175
+     ],
+     "V1_start": [
+      0,
+      100,
+      175
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/river_canyon.mp4",
+     "/home/user/Videos/steam_train.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug04.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:05",
+    "guide_topic": "Undo and Redo",
+    "source_url": "https://forum.shotcut.org/t/undo-and-redo/12979",
+    "task": "undo the last edit with Edit, Undo",
+    "status": "not_solvable",
+    "missing": "undo: no tool presses Undo, and the reopen clears Shotcut's own Undo list; the agent reverts an edit with the other tools instead (remove what it added, trim back, remove a filter)"
+   },
+   {
+    "id": "UG:06",
+    "guide_topic": "File > Export > Frame",
+    "source_url": "https://forum.shotcut.org/t/export-frame/12947",
+    "task": "save the frame under the playhead as a PNG picture",
+    "status": "not_solvable",
+    "missing": "still export: shotcut_export writes video or audio files only"
+   },
+   {
+    "id": "UG:07",
+    "guide_topic": "Cut, Copy, and Paste Editing",
+    "source_url": "https://forum.shotcut.org/t/cut-copy-and-paste-editing/12981",
+    "task": "copy a clip and paste a second copy of it at the end of the track",
+    "status": "solvable",
+    "media": [
+     "logo_quintara_labs",
+     "robot_workbench"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug07.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "logo_quintara_labs.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "robot_workbench.mp4",
+       "track": "V1",
+       "start": "end"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "logo_quintara_labs.mp4",
+       "track": "V1",
+       "start": "end"
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "logo_quintara_labs.mp4",
+      "robot_workbench.mp4",
+      "logo_quintara_labs.mp4"
+     ]
+    },
+    "note": "the paste is a second shotcut_add_clip of the same file with the same in and out points; a copied clip's filters are not carried (they are set again with shotcut_set_filter)",
+    "reads": [
+     "/home/user/Videos/logo_quintara_labs.mp4",
+     "/home/user/Videos/robot_workbench.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug07.mlt"
+    ],
+    "as_asked": false,
+    "intent": "the paste is a second add of the same file; the copied clip's filters are set again by hand"
+   },
+   {
+    "id": "UG:08",
+    "guide_topic": "Ripple All Tracks",
+    "source_url": "https://forum.shotcut.org/t/timeline-ripple-all-tracks/23701",
+    "task": "delete a clip and close the gap on every track at once, so the music stays in sync",
+    "status": "not_solvable",
+    "missing": "ripple across tracks: shotcut_remove_clip closes the gap on its own track only; the other tracks need their own trims"
+   },
+   {
+    "id": "UG:09",
+    "guide_topic": "Nudge tool",
+    "source_url": "https://forum.shotcut.org/t/nudge-tool/43158",
+    "task": "nudge a clip on V2 one frame later",
+    "status": "solvable",
+    "media": [
+     "canyon_clouds",
+     "solvane_studio"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug09.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "canyon_clouds.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "solvane_studio.png",
+       "track": "V2",
+       "start": "00:00:02.000"
+      }
+     },
+     {
+      "tool": "shotcut_remove_clip",
+      "args": {
+       "track": "V2",
+       "clip": "solvane_studio.png",
+       "close_gap": false
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "solvane_studio.png",
+       "track": "V2",
+       "start": "00:00:02.040"
+      }
+     }
+    ],
+    "expect": {
+     "V2": [
+      "solvane_studio.png"
+     ],
+     "V2_start": [
+      51
+     ]
+    },
+    "note": "since loop 2 there is no move tool: a clip moves by remove (gap left) and add at the new time; its filters are set again",
+    "reads": [
+     "/home/user/Videos/canyon_clouds.mp4",
+     "/home/user/Videos/solvane_studio.png"
+    ],
+    "writes": [
+     "/home/user/Videos/ug09.mlt"
+    ],
+    "as_asked": false,
+    "intent": "a nudge is a remove (gap left) and an add one frame later; the clip's filters are set again"
+   },
+   {
+    "id": "UG:10",
+    "guide_topic": "Adjustment Clip",
+    "source_url": "https://forum.shotcut.org/t/timeline-adjustment-clip/51999",
+    "task": "add an adjustment clip on a track above so one colour filter applies to every clip below",
+    "status": "not_solvable",
+    "missing": "adjustment clips and track filters: filters go on one clip at a time"
+   },
+   {
+    "id": "UG:11",
+    "guide_topic": "Automatic Audio Ducking",
+    "source_url": "https://forum.shotcut.org/t/automatic-audio-ducking/51998",
+    "task": "lower the music while the voice-over speaks",
+    "status": "solvable",
+    "media": [
+     "robot_test_stand",
+     "music_brahms_allegretto",
+     "vo_reading_male"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug11.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "robot_test_stand.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "music_brahms_allegretto.mp3",
+       "track": "A1",
+       "start": "0",
+       "source_out": "00:00:10.000"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "vo_reading_male.wav",
+       "track": "A2",
+       "start": "00:00:03.000",
+       "source_out": "00:00:05.000"
+      }
+     },
+     {
+      "tool": "shotcut_split_clip",
+      "args": {
+       "track": "A1",
+       "at": "00:00:03.000"
+      }
+     },
+     {
+      "tool": "shotcut_split_clip",
+      "args": {
+       "track": "A1",
+       "at": "00:00:08.000"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "A1",
+       "clip": "00:00:05.000",
+       "filter": "Gain / Volume",
+       "level_db": -12
+      }
+     }
+    ],
+    "expect": {
+     "A1": [
+      "music_brahms_allegretto.mp3",
+      "music_brahms_allegretto.mp3",
+      "music_brahms_allegretto.mp3"
+     ],
+     "A2": [
+      "vo_reading_male.wav"
+     ],
+     "filters": {
+      "A1@0": [],
+      "A1@1": [
+       "Gain / Volume"
+      ],
+      "A1@2": []
+     }
+    },
+    "note": "a fixed duck: the music is split where the voice starts and ends, and the middle part is turned down; Shotcut's own automatic ducking follows the voice's level",
+    "reads": [
+     "/home/user/Videos/robot_test_stand.mp4",
+     "/home/user/Videos/music_brahms_allegretto.mp3",
+     "/home/user/Videos/vo_reading_male.wav"
+    ],
+    "writes": [
+     "/home/user/Videos/ug11.mlt"
+    ],
+    "as_asked": false,
+    "intent": "Automatic Audio Ducking is done as two splits and a Gain / Volume on the middle part"
+   },
+   {
+    "id": "UG:12",
+    "guide_topic": "Markers",
+    "source_url": "https://forum.shotcut.org/t/timeline-markers/30535",
+    "task": "add a marker at 00:00:05 named Logo",
+    "status": "not_solvable",
+    "missing": "markers: no tool adds or names a marker"
+   },
+   {
+    "id": "UG:13",
+    "guide_topic": "Record Audio / Voice-over",
+    "source_url": "https://forum.shotcut.org/t/record-audio-voice-over/33111",
+    "task": "record a voice-over from the microphone onto a new audio track",
+    "status": "not_solvable",
+    "missing": "recording: the VM has no microphone and no tool records; a recorded file is placed with shotcut_add_clip"
+   },
+   {
+    "id": "UG:14",
+    "guide_topic": "Freeze Frame",
+    "source_url": "https://forum.shotcut.org/t/freeze-frame/49215",
+    "task": "hold the frame under the playhead for 3 s",
+    "status": "not_solvable",
+    "missing": "freeze frame: no tool makes a still from a frame"
+   },
+   {
+    "id": "UG:15",
+    "guide_topic": "Adjust Clip Gain/Volume",
+    "source_url": "https://forum.shotcut.org/t/timeline-adjust-clip-gain-volume/49236",
+    "task": "turn one clip's sound down by 6 dB",
+    "status": "solvable",
+    "media": [
+     "cooking_class"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug15.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "cooking_class.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V1",
+       "clip": "cooking_class.mp4",
+       "filter": "Gain / Volume",
+       "level_db": -6
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "cooking_class.mp4"
+     ],
+     "filters": {
+      "V1/cooking_class.mp4": [
+       "Gain / Volume"
+      ]
+     }
+    },
+    "reads": [
+     "/home/user/Videos/cooking_class.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug15.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:16",
+    "guide_topic": "Creating and Removing Transitions",
+    "source_url": "https://forum.shotcut.org/t/creating-a-transition/12958",
+    "task": "make a 1 s dissolve between two clips by overlapping them",
+    "status": "solvable",
+    "media": [
+     "canyon_overlook",
+     "canyon_sunset"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug16.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "canyon_overlook.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "canyon_sunset.mp4",
+       "track": "V1",
+       "start": "end"
+      }
+     },
+     {
+      "tool": "shotcut_trim_clip",
+      "args": {
+       "track": "V1",
+       "clip": "canyon_sunset.mp4",
+       "dissolve_s": 1
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "canyon_overlook.mp4",
+      "canyon_sunset.mp4"
+     ],
+     "transitions": {
+      "V1": [
+       [
+        "Dissolve",
+        25,
+        "canyon_overlook.mp4",
+        "canyon_sunset.mp4"
+       ]
+      ]
+     }
+    },
+    "note": "loop 3: written exactly as Shotcut's own drag writes it (checked against Shotcut's own Save in the B07 container); removing it is shotcut_trim_clip dissolve_s 0 or shotcut_remove_clip on a time inside it",
+    "reads": [
+     "/home/user/Videos/canyon_overlook.mp4",
+     "/home/user/Videos/canyon_sunset.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug16.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:17",
+    "guide_topic": "View > Subtitles",
+    "source_url": "https://forum.shotcut.org/t/subtitles-panel/45312/1",
+    "task": "add a subtitle track and type three captions",
+    "status": "not_solvable",
+    "missing": "subtitles: no tool edits Shotcut's Subtitles panel (captions are added later with HandBrake from an SRT file)"
+   },
+   {
+    "id": "UG:18",
+    "guide_topic": "Export Basics",
+    "source_url": "https://forum.shotcut.org/t/export-basics/12953",
+    "task": "export only 00:00:02 to 00:00:08 of the timeline with the YouTube preset",
+    "status": "solvable",
+    "media": [
+     "aquarium"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug18.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "aquarium.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_export",
+      "args": {
+       "file": "/home/user/Videos/ug18.mp4",
+       "preset": "YouTube",
+       "from": "00:00:02.000",
+       "to": "00:00:08.000"
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "aquarium.mp4"
+     ],
+     "export": "ug18.mp4"
+    },
+    "reads": [
+     "/home/user/Videos/aquarium.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug18.mlt",
+     "/home/user/Videos/ug18.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:19",
+    "guide_topic": "Fade In Video",
+    "source_url": "https://forum.shotcut.org/t/fade-in-video/12845/1",
+    "task": "fade the first clip in from black over 1 s and the last clip out to black over 2 s",
+    "status": "solvable",
+    "media": [
+     "canyon_sunset",
+     "river_reflections"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug19.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "canyon_sunset.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "river_reflections.mp4",
+       "track": "V1",
+       "start": "end"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V1",
+       "clip": "canyon_sunset.mp4",
+       "filter": "Fade In Video",
+       "seconds": 1
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V1",
+       "clip": "river_reflections.mp4",
+       "filter": "Fade Out Video",
+       "seconds": 2
+      }
+     }
+    ],
+    "expect": {
+     "filters": {
+      "V1/canyon_sunset.mp4": [
+       "Fade In Video"
+      ],
+      "V1/river_reflections.mp4": [
+       "Fade Out Video"
+      ]
+     }
+    },
+    "reads": [
+     "/home/user/Videos/canyon_sunset.mp4",
+     "/home/user/Videos/river_reflections.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug19.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:20",
+    "guide_topic": "Text: Simple",
+    "source_url": "https://forum.shotcut.org/t/text-simple/12888",
+    "task": "put a title over the first 4 s of the opening clip",
+    "status": "solvable",
+    "media": [
+     "city_street"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug20.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "city_street.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_split_clip",
+      "args": {
+       "track": "V1",
+       "at": "00:00:04.000"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V1",
+       "clip": "00:00:01.000",
+       "filter": "Text: Simple",
+       "text": "Bandung by day",
+       "position": "center"
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "city_street.mp4",
+      "city_street.mp4"
+     ],
+     "filters": {
+      "V1@0": [
+       "Text: Simple"
+      ],
+      "V1@1": []
+     }
+    },
+    "reads": [
+     "/home/user/Videos/city_street.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug20.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:21",
+    "guide_topic": "Size, Position & Rotate",
+    "source_url": "https://forum.shotcut.org/t/size-position-rotate/12881",
+    "task": "show a second clip small in the top right corner over the first (picture in picture)",
+    "status": "solvable",
+    "media": [
+     "robot_lab_team",
+     "interview_scientist"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug21.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "robot_lab_team.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "interview_scientist.mp4",
+       "track": "V2",
+       "start": "0",
+       "source_out": "00:00:08.000"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V2",
+       "clip": "interview_scientist.mp4",
+       "filter": "Size, Position & Rotate",
+       "rect": "896 24 360 203"
+      }
+     }
+    ],
+    "expect": {
+     "V2": [
+      "interview_scientist.mp4"
+     ],
+     "filters": {
+      "V2/interview_scientist.mp4": [
+       "Size, Position & Rotate"
+      ]
+     }
+    },
+    "reads": [
+     "/home/user/Videos/robot_lab_team.mp4",
+     "/home/user/Videos/interview_scientist.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug21.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:22",
+    "guide_topic": "Crop: Rectangle",
+    "source_url": "https://forum.shotcut.org/t/crop-rectangle/12839",
+    "task": "crop the black bars off the sides of an upright phone clip",
+    "status": "not_solvable",
+    "missing": "crop: no crop filter in shotcut_set_filter (Size, Position & Rotate scales, it does not cut)"
+   },
+   {
+    "id": "UG:23",
+    "guide_topic": "Brightness",
+    "source_url": "https://forum.shotcut.org/t/brightness/12832",
+    "task": "make a dark clip 30 percent brighter",
+    "status": "solvable",
+    "media": [
+     "canyon_sunset"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug23.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "canyon_sunset.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V1",
+       "clip": "canyon_sunset.mp4",
+       "filter": "Brightness",
+       "percent": 130
+      }
+     }
+    ],
+    "expect": {
+     "filters": {
+      "V1/canyon_sunset.mp4": [
+       "Brightness"
+      ]
+     }
+    },
+    "reads": [
+     "/home/user/Videos/canyon_sunset.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug23.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:24",
+    "guide_topic": "Opacity",
+    "source_url": "https://forum.shotcut.org/t/opacity/12871",
+    "task": "make a logo on V2 half see-through over the footage",
+    "status": "solvable",
+    "media": [
+     "pastry_tray",
+     "brindlewick_bakery"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug24.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "pastry_tray.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "brindlewick_bakery.png",
+       "track": "V2",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V2",
+       "clip": "brindlewick_bakery.png",
+       "filter": "Opacity",
+       "percent": 50
+      }
+     }
+    ],
+    "expect": {
+     "V2": [
+      "brindlewick_bakery.png"
+     ],
+     "filters": {
+      "V2/brindlewick_bakery.png": [
+       "Opacity"
+      ]
+     }
+    },
+    "reads": [
+     "/home/user/Videos/pastry_tray.mp4",
+     "/home/user/Videos/brindlewick_bakery.png"
+    ],
+    "writes": [
+     "/home/user/Videos/ug24.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:25",
+    "guide_topic": "Mute Audio Filter",
+    "source_url": "https://forum.shotcut.org/t/mute-audio-filter/12910",
+    "task": "silence one clip's own sound",
+    "status": "solvable",
+    "media": [
+     "steam_train"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug25.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "steam_train.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     },
+     {
+      "tool": "shotcut_set_filter",
+      "args": {
+       "track": "V1",
+       "clip": "steam_train.mp4",
+       "filter": "Mute"
+      }
+     }
+    ],
+    "expect": {
+     "filters": {
+      "V1/steam_train.mp4": [
+       "Mute"
+      ]
+     }
+    },
+    "reads": [
+     "/home/user/Videos/steam_train.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug25.mlt"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "UG:26",
+    "guide_topic": "Normalize: Two Pass",
+    "source_url": "https://forum.shotcut.org/t/normalize-two-pass/12912",
+    "task": "even out the loudness of a clip to a target level",
+    "status": "not_solvable",
+    "missing": "loudness normalization: Gain / Volume is a fixed change in decibels (normalizing belongs to Audacity in this world)"
+   },
+   {
+    "id": "UG:27",
+    "guide_topic": "Speed: Forward Only",
+    "source_url": "https://forum.shotcut.org/t/speed-forward-only-time-filter/40785",
+    "task": "play a clip at half speed",
+    "status": "not_solvable",
+    "missing": "speed: no speed filter"
+   },
+   {
+    "id": "UG:28",
+    "guide_topic": "Extract Sub-clip",
+    "source_url": "https://forum.shotcut.org/t/extract-sub-clip/36374",
+    "task": "save the part of a source clip from 3 s to 9 s as its own file",
+    "status": "solvable",
+    "media": [
+     "milk_pan"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug28.mlt",
+       "video_mode": "HD 720p 25 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "milk_pan.mp4",
+       "track": "V1",
+       "start": "0",
+       "source_in": "00:00:03.000",
+       "source_out": "00:00:09.000"
+      }
+     },
+     {
+      "tool": "shotcut_export",
+      "args": {
+       "file": "/home/user/Videos/ug28_sub.mp4"
+      }
+     }
+    ],
+    "expect": {
+     "V1": [
+      "milk_pan.mp4"
+     ],
+     "V1_in": [
+      75
+     ],
+     "export": "ug28_sub.mp4"
+    },
+    "note": "Shotcut's Extract Sub-clip re-encodes the in-to-out part; here the part goes on a timeline and is exported",
+    "reads": [
+     "/home/user/Videos/milk_pan.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug28.mlt",
+     "/home/user/Videos/ug28_sub.mp4"
+    ],
+    "as_asked": false,
+    "intent": "Extract Sub-clip is done as a timeline of the part, exported"
+   },
+   {
+    "id": "UG:29",
+    "guide_topic": "Color Generator",
+    "source_url": "https://forum.shotcut.org/t/open-other-color/12925",
+    "task": "add 2 s of solid black before the first clip",
+    "status": "not_solvable",
+    "missing": "generators: no tool makes a colour clip (a gap of 2 s plays as black and exports as black: add the first clip at 00:00:02.000)",
+    "note": "the gap form is solvable; the generator itself is not"
+   },
+   {
+    "id": "UG:30",
+    "guide_topic": "Text Generator",
+    "source_url": "https://forum.shotcut.org/t/open-other-text/12926",
+    "task": "make a title card: white text on a black clip",
+    "status": "not_solvable",
+    "missing": "generators: Text: Simple needs a clip under it"
+   },
+   {
+    "id": "UG:31",
+    "guide_topic": "Video Mode",
+    "source_url": "https://forum.shotcut.org/t/video-mode/12790",
+    "task": "set the project to Vertical HD 30 fps for a phone video",
+    "status": "solvable",
+    "media": [
+     "cooking_class"
+    ],
+    "oracle": [
+     {
+      "tool": "shotcut_open_project",
+      "args": {
+       "path": "/home/user/Videos/ug31.mlt",
+       "video_mode": "Vertical HD 30 fps"
+      }
+     },
+     {
+      "tool": "shotcut_add_clip",
+      "args": {
+       "file": "cooking_class.mp4",
+       "track": "V1",
+       "start": "0"
+      }
+     }
+    ],
+    "expect": {
+     "size": [
+      1080,
+      1920
+     ],
+     "V1": [
+      "cooking_class.mp4"
+     ]
+    },
+    "note": "for a new project; changing an existing project's video mode is not a tool",
+    "reads": [
+     "/home/user/Videos/cooking_class.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/ug31.mlt"
+    ],
+    "as_asked": false,
+    "intent": "the video mode is chosen for a new project; an open project's mode is not changed"
+   }
+  ]
+ },
+ "reads_writes": "every solvable task, the Studio ideas and the outside tasks, lists reads and writes: absolute VM paths of the files it reads and the files it changes or makes (B13's request, loop 1)",
+ "as_asked": "loop 3 (V7 loop 2 finding B07-1): every solvable task says whether the tools do it as the user asked (as_asked true) or another way that reaches the same result (as_asked false, with the way in intent); summary.yes_as_asked counts the first, yes_by_workaround the second, and as_asked_fraction is the headline number"
+}

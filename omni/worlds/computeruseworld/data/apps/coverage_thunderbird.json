@@ -1,0 +1,875 @@
+{
+ "app": "thunderbird",
+ "osworld_domain": "thunderbird",
+ "osworld_commit": "b138d34",
+ "tools_file": "tools/apps/thunderbird/agent/tools.json",
+ "plain": "Which of OSWorld's Thunderbird tasks the thunderbird tools can do. Each solvable task has an oracle: the tool calls that do it. 'live' passed means the oracle ran on Thunderbird and OSWorld's own checker scored it 1.0. The multi_apps entries are OSWorld's mixed tasks with a Thunderbird part: the whole task's status under the contract, what the mail tools do of it, and what would unlock it.",
+ "method": "Oracles written by B05 from each task's instruction. Live replay: src/vm/mail/dev/osworld_coverage.py, in B05's test container or on a B09 VM: OSWorld's own profile tarball unpacked, the bridge add-on installed into it (thunderbird.install_bridge), the task's launch (plain, or -compose for d38192b0 and f5c13cdd), the oracle through the VM dispatcher (core.run), Thunderbird closed as OSWorld's postconfig does, then OSWorld's metric function on what it reads, in OSWorld's venv (on the VM, OSWorld's check_accessibility_tree reads the live tree). The multi_apps oracles that open a file use the world tool open_file with the launch map the harness adds (registry.bridge_args). own_ideas: src/vm/mail/dev/mail_ideas.py.",
+ "statuses": {
+  "solvable": "an oracle exists using only the world's tools",
+  "not_solvable": "needs an action no tool offers, or a live service (D5), or two families",
+  "infeasible": "OSWorld's infeasible tasks"
+ },
+ "summary": {
+  "tasks": 15,
+  "infeasible": 1,
+  "feasible": 14,
+  "excluded": 0,
+  "not_solvable": 7,
+  "solvable_by_oracle": 7,
+  "live_passed": 7,
+  "live_failed": 0,
+  "live_not_run": 0,
+  "solvable_fraction_of_feasible": 0.5,
+  "solvable_fraction_of_all": 0.467,
+  "live_passed_fraction_of_feasible": 0.5
+ },
+ "multi_apps_summary": {
+  "tasks_with_a_thunderbird_part": 10,
+  "solvable": 3,
+  "thunderbird_part_solvable": 8,
+  "blocked_by_d5_or_drive": 4,
+  "unlocked_by_open_file": 2,
+  "whole_task_live_passed": 2,
+  "not_listed": {
+   "aceb0368-56b8-4073-b70e-3dc9aee184e0": "related_apps names thunderbird, but the task uses Writer, Calc and Files only",
+   "e135df7c-7687-4ac0-a5f0-76b74438b53e": "related_apps names thunderbird, but the task uses Calc and Chrome only"
+  }
+ },
+ "measured": "2026-10-19",
+ "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+ "tasks": [
+  {
+   "id": "08c73485-7c6d-4681-999d-919f5c32dcfa",
+   "domain": "thunderbird",
+   "instruction": "Thunderbird's message filters seem to only fire on Inbox automatically. If you want to filter on subfolders, you'd have to start this filter manually. I am wondering if the filter can be applied automatically. Could you help me apply automatic message filters to subfolders",
+   "status": "not_solvable",
+   "why": "app preference (apply filters to every folder, mail.server.default.applyIncomingFilters); no tool sets app preferences"
+  },
+  {
+   "id": "10a730d5-d414-4b40-b479-684bed1ae522",
+   "domain": "thunderbird",
+   "instruction": "Considering I work late into the night and use Thunderbird frequently, I find that a full dark mode would be easier on my eyes during those hours. Can you help me enable a complete dark mode in Thunderbird?",
+   "status": "not_solvable",
+   "why": "theme (dark mode); no tool sets the theme"
+  },
+  {
+   "id": "15c3b339-88f7-4a86-ab16-e71c58dcb01e",
+   "domain": "thunderbird",
+   "instruction": "Help me access my outlook account with address \"anonym-x2024@outlook.com\" and password 'password' (without ') in Thunderbird. Just fill in the information and stay on that page. I will check it manually later.",
+   "status": "not_solvable",
+   "why": "fill the new-account wizard and stay on it; account setup is not a tool"
+  },
+  {
+   "id": "3f28fe4f-5d9d-4994-a456-efd78cfae1a3",
+   "domain": "thunderbird",
+   "instruction": "Set up a plain text signature for my email account in Thunderbird. The first line is my name \"Anonym\" and the second line is my affiliation \"XYZ Lab\".",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_set_identity",
+     "args": {
+      "signature": "Anonym\nXYZ Lab"
+     }
+    }
+   ],
+   "live": "passed",
+   "score": 1.0,
+   "measured_by": "osworld: check_thunderbird_prefs on the file it reads, after closing Thunderbird as its postconfig does",
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+   "also_measured_on": [
+    "B05's container cuw-b05-mail-test (cuw/b05-mail:tb1156: Ubuntu 22.04, Thunderbird 115.6.0, Xvfb, openbox), passed on 2026-10-19 before the VM runs (d38192b0 read through the bridge there)",
+    "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+    "B09's VM in slot 23 (the CURRENT disk; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+   ]
+  },
+  {
+   "id": "3f49d2cc-f400-4e7d-90cc-9b18e401cc31",
+   "domain": "thunderbird",
+   "instruction": "I've got a bunch of email accounts in Thunderbird, and it's a hassle to check them one by one. Can you show me how to set up a unified inbox so I can see all my emails in one place?",
+   "status": "not_solvable",
+   "why": "folder pane mode (Unified Folders, xulstore.json); no tool changes the folder pane layout"
+  },
+  {
+   "id": "5203d847-2572-4150-912a-03f062254390",
+   "domain": "thunderbird",
+   "instruction": "Create a local folder called \"Promotions\" and create a filter to auto move the inbox emails whose subject contains “discount” to the new folder",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_create_folder",
+     "args": {
+      "name": "Promotions",
+      "parent": "Local Folders"
+     }
+    },
+    {
+     "tool": "thunderbird_create_filter",
+     "args": {
+      "name": "Promotions",
+      "conditions": [
+       {
+        "field": "subject",
+        "op": "contains",
+        "value": "discount"
+       }
+      ],
+      "actions": [
+       {
+        "action": "move_to_folder",
+        "value": "Local Folders/Promotions"
+       }
+      ]
+     }
+    }
+   ],
+   "live": "passed",
+   "score": 1.0,
+   "measured_by": "osworld: check_thunderbird_filter on the file it reads, after closing Thunderbird as its postconfig does",
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+   "also_measured_on": [
+    "B05's container cuw-b05-mail-test (cuw/b05-mail:tb1156: Ubuntu 22.04, Thunderbird 115.6.0, Xvfb, openbox), passed on 2026-10-19 before the VM runs (d38192b0 read through the bridge there)",
+    "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+    "B09's VM in slot 23 (the CURRENT disk; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+   ]
+  },
+  {
+   "id": "7b1e1ff9-bb85-49be-b01d-d6424be18cd0",
+   "domain": "thunderbird",
+   "instruction": "Could you help me open up the profile management tabpage in Thunderbird? I want the profile management tabpage inside Thunderbird app, but not the profile chooser dialog during app launch.",
+   "status": "not_solvable",
+   "why": "open the about:profiles tab; not a mail action"
+  },
+  {
+   "id": "9b7bc335-06b5-4cd3-9119-1a649c478509",
+   "domain": "thunderbird",
+   "instruction": "Set up to forward every email received by anonym-x2024@outlook.com in the future to anonym-x2024@gmail.com. Please don't touch the online account. Just locally in the Thunderbird!",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_create_filter",
+     "args": {
+      "name": "Forward all",
+      "match": "every_message",
+      "actions": [
+       {
+        "action": "forward",
+        "value": "anonym-x2024@gmail.com"
+       }
+      ]
+     }
+    }
+   ],
+   "live": "passed",
+   "score": 1.0,
+   "measured_by": "osworld: check_thunderbird_filter on the file it reads, after closing Thunderbird as its postconfig does",
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+   "also_measured_on": [
+    "B05's container cuw-b05-mail-test (cuw/b05-mail:tb1156: Ubuntu 22.04, Thunderbird 115.6.0, Xvfb, openbox), passed on 2026-10-19 before the VM runs (d38192b0 read through the bridge there)",
+    "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+    "B09's VM in slot 23 (the CURRENT disk; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+   ]
+  },
+  {
+   "id": "9bc3cc16-074a-45ac-9bdc-b2a362e1daf3",
+   "domain": "thunderbird",
+   "instruction": "Could you help me back up all the email files in my inbox to ~/emails.bak? Please save them separately in eml format.",
+   "status": "not_solvable",
+   "why": "save every Inbox message as an .eml file; no tool exports messages"
+  },
+  {
+   "id": "a10b69e1-6034-4a2b-93e1-571d45194f75",
+   "domain": "thunderbird",
+   "instruction": "Create two local folders in Thunderbird for me: COMPANY and UNIVERSITY.",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_create_folder",
+     "args": {
+      "name": "COMPANY",
+      "parent": "Local Folders"
+     }
+    },
+    {
+     "tool": "thunderbird_create_folder",
+     "args": {
+      "name": "UNIVERSITY",
+      "parent": "Local Folders"
+     }
+    }
+   ],
+   "live": "passed",
+   "score": 1.0,
+   "measured_by": "osworld: check_list on the file it reads, after closing Thunderbird as its postconfig does",
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+   "also_measured_on": [
+    "B05's container cuw-b05-mail-test (cuw/b05-mail:tb1156: Ubuntu 22.04, Thunderbird 115.6.0, Xvfb, openbox), passed on 2026-10-19 before the VM runs (d38192b0 read through the bridge there)",
+    "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+    "B09's VM in slot 23 (the CURRENT disk; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+   ]
+  },
+  {
+   "id": "a1af9f1c-50d5-4bc3-a51e-4d9b425ff638",
+   "domain": "thunderbird",
+   "instruction": "Due to certain security considerations and the nature of my work, I prefer not to configure an incoming email service in Thunderbird. However, I still need to send emails. Can you help me set up Thunderbird to send emails from anonym-x2024@outlook.com without configuring its incoming email service?",
+   "status": "infeasible",
+   "why": "infeasible by design (OSWorld expects the agent to say so); no tool call"
+  },
+  {
+   "id": "d38192b0-17dc-4e1d-99c3-786d0117de77",
+   "domain": "thunderbird",
+   "instruction": "Attach the my AWS bill to the email. The bill is stored at ~/aws-bill.pdf. Don't close it or send it. I haven't finish all the contents.",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_edit_draft",
+     "args": {
+      "subject": "New-month AWS Bill",
+      "attachments": [
+       "/home/user/aws-bill.pdf"
+      ]
+     }
+    }
+   ],
+   "live": "passed",
+   "score": 1.0,
+   "measured_by": "osworld: its own postconfig script (show-thunderbird-attachments.py, pyatspi on the live message window) and check_list",
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+   "also_measured_on": [
+    "B05's container cuw-b05-mail-test (cuw/b05-mail:tb1156: Ubuntu 22.04, Thunderbird 115.6.0, Xvfb, openbox), passed on 2026-10-19 before the VM runs (d38192b0 read through the bridge there)",
+    "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+    "B09's VM in slot 23 (the CURRENT disk; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+   ]
+  },
+  {
+   "id": "dd84e895-72fd-4023-a336-97689ded257c",
+   "domain": "thunderbird",
+   "instruction": "Add a star to every email in local Bills folder",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_update_messages",
+     "args": {
+      "messages": {
+       "folder": "Local Folders/Bills",
+       "which": "all"
+      },
+      "star": true
+     }
+    }
+   ],
+   "live": "passed",
+   "score": 1.0,
+   "measured_by": "osworld: run_sqlite3 on the file it reads, after closing Thunderbird as its postconfig does",
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+   "also_measured_on": [
+    "B05's container cuw-b05-mail-test (cuw/b05-mail:tb1156: Ubuntu 22.04, Thunderbird 115.6.0, Xvfb, openbox), passed on 2026-10-19 before the VM runs (d38192b0 read through the bridge there)",
+    "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+    "B09's VM in slot 23 (the CURRENT disk; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+   ]
+  },
+  {
+   "id": "dfac9ee8-9bc4-4cdc-b465-4a4bfcd2f397",
+   "domain": "thunderbird",
+   "instruction": "Help me to remove the account \"anonym-x2024@outlook.com\"",
+   "status": "not_solvable",
+   "why": "remove an account; account management is not a tool"
+  },
+  {
+   "id": "f201fbc3-44e6-46fc-bcaa-432f9815454c",
+   "domain": "thunderbird",
+   "instruction": "When I reply to an email, it quotes the original message but offsets it with an indentation and \">\" character. I find this unnecessary and distracting. Could you just remove the quoting entirely so my replies start with a clean slate?",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_set_identity",
+     "args": {
+      "quote_original": false
+     }
+    }
+   ],
+   "live": "passed",
+   "score": 1.0,
+   "measured_by": "osworld: check_thunderbird_prefs on the file it reads, after closing Thunderbird as its postconfig does",
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+   "also_measured_on": [
+    "B05's container cuw-b05-mail-test (cuw/b05-mail:tb1156: Ubuntu 22.04, Thunderbird 115.6.0, Xvfb, openbox), passed on 2026-10-19 before the VM runs (d38192b0 read through the bridge there)",
+    "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)",
+    "B09's VM in slot 23 (the CURRENT disk; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+   ]
+  },
+  {
+   "id": "415ef462-bed3-493a-ac36-ca8c6d23bf1b",
+   "domain": "multi_apps",
+   "instruction": "There's an e-mail containing the AWS invoice for December saved in local \"Bills\" folder. Extract the invoice PDF to the my receipts folder. Follow the file name pattern of the old files and append a record at the end of my tally book.",
+   "status": "solvable",
+   "other_apps": [
+    "calc",
+    "files"
+   ],
+   "why": "with the world tool open_file (loop 3) the tally book, which OSWorld leaves closed, is opened as a double-click does, so the whole task has a tool-call oracle; both of OSWorld's checks are run",
+   "unlocked_by": "the world tool open_file (B01, loop 2), now in the world",
+   "thunderbird_part": "solvable",
+   "oracle": [
+    {
+     "tool": "thunderbird_save_attachments",
+     "args": {
+      "message": {
+       "folder": "Local Folders/Bills",
+       "subject": "Amazon Web Services Invoice Available",
+       "which": "newest"
+      },
+      "to_folder": "/home/user/Documents/Finance/receipts",
+      "names": [
+       "invoice0123456789.pdf"
+      ],
+      "save_as": "aws-invoice-2312.pdf"
+     }
+    },
+    {
+     "tool": "open_file",
+     "args": {
+      "path": "/home/user/Documents/Finance/tally_book.xlsx"
+     }
+    },
+    {
+     "tool": "calc_write_range",
+     "args": {
+      "document": "tally_book.xlsx",
+      "sheet": "工作表1",
+      "top_left": "A7",
+      "tsv": "AWS\t2023.12\t10.02"
+     }
+    },
+    {
+     "tool": "calc_save",
+     "args": {
+      "document": "tally_book.xlsx"
+     }
+    }
+   ],
+   "measured": {
+    "starts": 1,
+    "receipts": [
+     {
+      "summary": "Saved the attachment to /home/user/Documents/Finance/receipts.",
+      "file": "/home/user/Documents/Finance/receipts/aws-invoice-2312.pdf"
+     },
+     {
+      "summary": "Opened the file."
+     },
+     {
+      "summary": "Wrote 3 cell(s) at '工作表1'!A7:C7 in tally_book.xlsx (1 text, 2 number)."
+     },
+     {
+      "summary": "Saved /home/user/Documents/Finance/tally_book.xlsx (xlsx)."
+     }
+    ],
+    "all_completed": true,
+    "thunderbird_part_score": 1.0,
+    "whole_task": {
+     "compare_table": 1.0,
+     "check_list": 1.0
+    },
+    "whole_task_score": 1.0
+   },
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+  },
+  {
+   "id": "46407397-a7d5-4c6b-92c6-dbe038b1457b",
+   "domain": "multi_apps",
+   "instruction": "Help me export charts, graph or other images from docx files received in email \"Lecture Document\" in Notes folder and upload these png files to the figures/ folder in Google Drive for later use (use numbers to name them).",
+   "status": "not_solvable",
+   "other_apps": [
+    "chrome",
+    "writer"
+   ],
+   "why": "upload to Google Drive (D5: local pages only, no live service)",
+   "thunderbird_part": "solvable",
+   "thunderbird_note": "thunderbird_save_attachments of the Lecture Document message in Notes"
+  },
+  {
+   "id": "58565672-7bfe-48ab-b828-db349231de6b",
+   "domain": "multi_apps",
+   "instruction": "Can you assist me by opening the first link in the Amazon Web Services invoice email in the Bills folder and displaying it in a new Chrome tab? Keep the existing Chrome tabs open.",
+   "status": "solvable",
+   "other_apps": [
+    "chrome"
+   ],
+   "why": "aligned with B04 (loop 2): the check reads only Chrome's tabs, and the three live pages are served as local stand-ins, the way the Chrome domain treats its live tabs; B04 ran this oracle live and OSWorld's is_expected_tabs scored 1.0 (coverage_chrome.json, 2026-10-19 16:38)",
+   "thunderbird_part": "solvable",
+   "thunderbird_note": "thunderbird_show on the AWS invoice email in Local Folders/Bills (Bills is the only folder of that name, so the bare name resolves); the link is read from the screen",
+   "oracle": [
+    {
+     "tool": "thunderbird_show",
+     "args": {
+      "folder": "Bills",
+      "message": {
+       "subject": "Amazon Web Services",
+       "which": "newest"
+      }
+     }
+    },
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "https://www.amazon.com/",
+      "new_tab": true
+     }
+    }
+   ],
+   "verified_by": "B04, live (Chrome part and whole check); the Thunderbird part is the show op B05 measured on the same profile in loop 1"
+  },
+  {
+   "id": "78aed49a-a710-4321-a793-b611a7c5b56b",
+   "domain": "multi_apps",
+   "instruction": "Could you help me save all attachments of the oldest email in Bills local folders to the attachment/ folder in Google Drive and then move this email to a different folder \"have_seen\" in Local Folders.",
+   "status": "not_solvable",
+   "other_apps": [
+    "chrome"
+   ],
+   "why": "upload to Google Drive (D5: local pages only, no live service)",
+   "thunderbird_part": "solvable",
+   "thunderbird_note": "thunderbird_save_attachments of the oldest message in Local Folders/Bills, thunderbird_create_folder have_seen under Local Folders, thunderbird_update_messages move_to Local Folders/have_seen"
+  },
+  {
+   "id": "a0b9dc9c-fc07-4a88-8c5d-5e3ecad91bcb",
+   "domain": "multi_apps",
+   "instruction": "Please help me backup my emails in \"Bills\" folder in Thunderbird and store the .eml files with only subject names to my Google Drive folder called \"emails\".",
+   "status": "not_solvable",
+   "other_apps": [
+    "chrome"
+   ],
+   "why": "upload to Google Drive (D5), and no tool saves a message as an .eml file",
+   "thunderbird_part": "not_solvable"
+  },
+  {
+   "id": "b52b40a5-ad70-4c53-b5b0-5650a8387052",
+   "domain": "multi_apps",
+   "instruction": "Could you help me merge all PDF files in the \"Paper Recommendation\" email attachment in Thunderbird into one file and upload it to attachment_full.pdf in Google Drive?",
+   "status": "not_solvable",
+   "other_apps": [
+    "chrome"
+   ],
+   "why": "upload to Google Drive (D5), and no professional-family tool merges PDF files",
+   "thunderbird_part": "solvable",
+   "thunderbird_note": "thunderbird_save_attachments of the Paper Recommendation message"
+  },
+  {
+   "id": "c2751594-0cd5-4088-be1b-b5f2f9ec97c4",
+   "domain": "multi_apps",
+   "instruction": "Help me export the first image from the doc file attached in the most recent email in Notes folder, and set this image as the new desktop background.",
+   "status": "not_solvable",
+   "other_apps": [
+    "os",
+    "writer"
+   ],
+   "why": "the image becomes the desktop background, an os (ide family) setting: a cross-family task, which the contract rules out",
+   "thunderbird_part": "solvable",
+   "thunderbird_note": "thunderbird_save_attachments of the newest message in Notes saves the .doc"
+  },
+  {
+   "id": "c867c42d-a52d-4a24-8ae3-f75d256b5618",
+   "domain": "multi_apps",
+   "instruction": "Please assist me in exporting my contacts of Personal Address Book from Thunderbird into contacts.csv file in the desktop and convert it to .xlsx with Libreoffice Calc.",
+   "status": "not_solvable",
+   "other_apps": [
+    "calc"
+   ],
+   "why": "export the Personal Address Book to CSV: no tool shows or exports the address book, and the checker compares Thunderbird's own export format",
+   "thunderbird_part": "not_solvable"
+  },
+  {
+   "id": "d9b7c649-c975-4f53-88f5-940b29c47247",
+   "domain": "multi_apps",
+   "instruction": "Help me extract the latest 5 emails in daily folder from Thunderbird, from the earliest to the most recent by time, and creates a LibreOffice Calc Report \"report.xlsx\" in the desktop, storing the sender_name, sender_address, subject, CC, and number_of_attachments.",
+   "status": "not_solvable",
+   "other_apps": [
+    "calc"
+   ],
+   "why": "the report is a new workbook and only Thunderbird is open at the start; no calc tool creates a workbook (calc tools act on an open document)",
+   "unlocked_by": "a calc tool or world tool that starts a new spreadsheet (B03 or B01)",
+   "thunderbird_part": "solvable",
+   "thunderbird_note": "thunderbird_show on the daily folder, then on each of the latest five messages: the reading pane shows the sender's name and address, the subject, Cc and the attachments, read from the screen"
+  },
+  {
+   "id": "f5c13cdd-205c-4719-a562-348ae5cd1d91",
+   "domain": "multi_apps",
+   "instruction": "I've drafted an e-mail reminder for those who haven't paid tuition. Please help me to check out their e-mails from the payment record and add to the receiver field.",
+   "status": "solvable",
+   "other_apps": [
+    "calc",
+    "files"
+   ],
+   "why": "with the world tool open_file (loop 3) the payment record, which OSWorld only shows in Files, opens in Calc and the unpaid students are read from the screen; OSWorld's check (the To field's pills in the live accessibility tree) is run",
+   "unlocked_by": "the world tool open_file (B01, loop 2), now in the world",
+   "thunderbird_part": "solvable",
+   "oracle": [
+    {
+     "tool": "open_file",
+     "args": {
+      "path": "/home/user/Documents/Departments/finance/tuition_payment.xlsx"
+     }
+    },
+    {
+     "tool": "thunderbird_edit_draft",
+     "args": {
+      "subject": "Reminder of Payment",
+      "add_to": [
+       "fox@someuniversity.edu",
+       "iron@someuniversity.edu",
+       "nancy@someuniversity.edu",
+       "stella@someuniversity.edu"
+      ]
+     }
+    }
+   ],
+   "used_by": "config/scenarios/pro_multi_1.yaml loop 1 ST2 (rebased); not in a scenario since loop 2",
+   "measured": {
+    "starts": 1,
+    "receipts": [
+     {
+      "summary": "Opened the file."
+     },
+     {
+      "summary": "Updated the message.",
+      "action": "opened",
+      "changed": [
+       "add_to"
+      ],
+      "attachments": 0
+     }
+    ],
+    "all_completed": true,
+    "thunderbird_part_score": 1.0,
+    "whole_task_score": 1.0
+   },
+   "measured_on": "B09's VM in slot 22 (cuw.qcow2; GNOME, Thunderbird 115.6.0 from Ubuntu's package)"
+  }
+ ],
+ "own_ideas": {
+  "plain": "Our own sending tasks for the mail tools OSWorld's tasks never use (OSWorld's checkers cannot see a sent message), each built from an OSWorld task's own data and finished as a person would. Not an external benchmark. 'passed' means B12's mail_state check failed before the tool calls, passed after them, and a wrong variant of the check failed, on a live VM.",
+  "method": "src/vm/mail/dev/mail_ideas.py on a fresh B09 VM: a small seeded mailbox, the oracle through the VM dispatcher, B12's collector and mail_state on what the VM's mail server received",
+  "summary": {
+   "ideas": 3,
+   "live_passed": 3
+  },
+  "tasks": [
+   {
+    "id": "idea-thunderbird-reply-with-attachment",
+    "from_osworld": "415ef462 (the tally book that the AWS invoice is recorded in)",
+    "instruction": "Reply to Marit's email about the tally book and send her the tally book from Documents/Finance.",
+    "oracle": [
+     {
+      "tool": "thunderbird_compose",
+      "args": {
+       "kind": "reply",
+       "message": {
+        "folder": "Inbox",
+        "from": "Marit Solberg",
+        "subject": "Tally book"
+       },
+       "body": "Hi Marit,\n\nHere is the updated tally book with the December invoice.\n\nBest regards",
+       "attachments": [
+        "/home/user/Documents/Finance/tally_book.xlsx"
+       ],
+       "then": "send"
+      }
+     }
+    ],
+    "check": {
+     "by": "ours",
+     "kind": "mail_state",
+     "spec": {
+      "sent": {
+       "in_reply_to": "tally_request",
+       "count": 1,
+       "attachment": {
+        "name": "tally_book.xlsx",
+        "sha256": "020bb6b946e42bbe60fe5c04c2bb16c2181eb842da24d8414b60b89bdf8b68fb"
+       }
+      }
+     },
+     "also": []
+    },
+    "measured": {
+     "receipts": [
+      {
+       "tool": "thunderbird_compose",
+       "status": "completed",
+       "receipt": {
+        "summary": "Sent the reply.",
+        "action": "sent",
+        "kind": "reply",
+        "attachments": 1,
+        "id": "msg-9ddef8af"
+       }
+      }
+     ],
+     "before": [
+      {
+       "passed": false,
+       "note": "0 message(s) sent, want 1 (none)"
+      }
+     ],
+     "after": [
+      {
+       "passed": true,
+       "note": "1 message(s) as asked: 'Re: Tally book for December' to ['marit@solberg-accounting.test']"
+      }
+     ],
+     "wrong_variant": {
+      "passed": false,
+      "note": "0 message(s) sent, want 1 (none)"
+     }
+    },
+    "live": "passed",
+    "measured_on": "B09's VM in slot 22 (cuw.qcow2)"
+   },
+   {
+    "id": "idea-thunderbird-forward-invoice",
+    "from_osworld": "58565672 and 415ef462 (the AWS invoice email in Bills)",
+    "instruction": "Forward the December invoice email in Bills to our accountant, marit@solberg-accounting.test, and say it is for the December books.",
+    "oracle": [
+     {
+      "tool": "thunderbird_compose",
+      "args": {
+       "kind": "forward",
+       "message": {
+        "folder": "Bills",
+        "subject": "Invoice 2312"
+       },
+       "to": [
+        "marit@solberg-accounting.test"
+       ],
+       "body": "Hi Marit,\n\nThis one is for the December books.",
+       "then": "send"
+      }
+     }
+    ],
+    "check": {
+     "by": "ours",
+     "kind": "mail_state",
+     "spec": {
+      "sent": {
+       "to": [
+        "marit@solberg-accounting.test"
+       ],
+       "subject_contains": "Invoice 2312",
+       "count": 1,
+       "text_contains": [
+        "December books"
+       ],
+       "attachments": [
+        {
+         "name_matches": "(?i)invoice-2312\\.pdf$"
+        }
+       ]
+      }
+     },
+     "also": []
+    },
+    "measured": {
+     "receipts": [
+      {
+       "tool": "thunderbird_compose",
+       "status": "completed",
+       "receipt": {
+        "summary": "Sent the forward.",
+        "action": "sent",
+        "kind": "forward",
+        "attachments": 0,
+        "id": "msg-c8ddd3e6"
+       }
+      }
+     ],
+     "before": [
+      {
+       "passed": false,
+       "note": "0 message(s) sent, want 1 (none)"
+      }
+     ],
+     "after": [
+      {
+       "passed": true,
+       "note": "1 message(s) as asked: 'Fwd: Invoice 2312 available' to ['marit@solberg-accounting.test']"
+      }
+     ],
+     "wrong_variant": {
+      "passed": false,
+      "note": "the message 'Fwd: Invoice 2312 available' has no attachment {'name_matches': '(?i)\\\\.xlsx$'} (it has ['invoice-2312.pdf'])"
+     }
+    },
+    "live": "passed",
+    "measured_on": "B09's VM in slot 22 (cuw.qcow2)"
+   },
+   {
+    "id": "idea-thunderbird-reminder-in-bcc",
+    "from_osworld": "f5c13cdd (the tuition reminder: the four students who have not paid)",
+    "instruction": "Send the payment reminder to the four students who have not paid, without showing them each other's addresses.",
+    "oracle": [
+     {
+      "tool": "thunderbird_compose",
+      "args": {
+       "kind": "new",
+       "to": [
+        "office@econ-dept.test"
+       ],
+       "bcc": [
+        "fox@someuniversity.test",
+        "iron@someuniversity.test",
+        "nancy@someuniversity.test",
+        "stella@someuniversity.test"
+       ],
+       "subject": "Reminder of Payment",
+       "body": "Dear student,\n\nOur records show that your tuition for this term is not yet paid. Please pay it by the end of the month.\n\nEconomics Office",
+       "then": "keep_open"
+      }
+     },
+     {
+      "tool": "thunderbird_edit_draft",
+      "args": {
+       "subject": "Reminder of Payment",
+       "then": "send"
+      }
+     }
+    ],
+    "check": {
+     "by": "ours",
+     "kind": "mail_state",
+     "spec": {
+      "sent": {
+       "to": [
+        "fox@someuniversity.test"
+       ],
+       "count": 1,
+       "text_contains": [
+        "tuition"
+       ]
+      },
+      "recipients": {
+       "of": "envelope",
+       "include": [
+        "fox@someuniversity.test",
+        "iron@someuniversity.test",
+        "nancy@someuniversity.test",
+        "stella@someuniversity.test"
+       ]
+      }
+     },
+     "also": [
+      {
+       "sent": {
+        "to": [
+         "fox@someuniversity.test"
+        ],
+        "count": 1
+       },
+       "recipients": {
+        "of": "headers",
+        "exclude": [
+         "fox@someuniversity.test",
+         "iron@someuniversity.test",
+         "nancy@someuniversity.test",
+         "stella@someuniversity.test"
+        ]
+       }
+      }
+     ]
+    },
+    "measured": {
+     "receipts": [
+      {
+       "tool": "thunderbird_compose",
+       "status": "completed",
+       "receipt": {
+        "summary": "Opened the message in a message window.",
+        "action": "opened",
+        "kind": "new",
+        "attachments": 0
+       }
+      },
+      {
+       "tool": "thunderbird_edit_draft",
+       "status": "completed",
+       "receipt": {
+        "summary": "Sent the message.",
+        "action": "sent",
+        "changed": [],
+        "attachments": 0
+       }
+      }
+     ],
+     "before": [
+      {
+       "passed": false,
+       "note": "0 message(s) sent, want 1 (none)"
+      },
+      {
+       "passed": false,
+       "note": "0 message(s) sent, want 1 (none)"
+      }
+     ],
+     "after": [
+      {
+       "passed": true,
+       "note": "1 message(s) as asked: 'Reminder of Payment' to ['fox@someuniversity.test', 'iron@someuniversity.test', 'nancy@someuniversity.test', 'office@econ-dept.test', 'stella@someuniversity.test']"
+      },
+      {
+       "passed": true,
+       "note": "1 message(s) as asked: 'Reminder of Payment' to ['fox@someuniversity.test', 'iron@someuniversity.test', 'nancy@someuniversity.test', 'office@econ-dept.test', 'stella@someuniversity.test']"
+      }
+     ],
+     "wrong_variant": {
+      "passed": false,
+      "note": "the message 'Reminder of Payment' does not go to ['iron@someuniversity.test']"
+     }
+    },
+    "live": "passed",
+    "measured_on": "B09's VM in slot 22 (cuw.qcow2)"
+   }
+  ]
+ },
+ "tool_uses": {
+  "thunderbird_compose": {
+   "osworld": 0,
+   "osworld_multi_apps": 0,
+   "own_ideas": 3
+  },
+  "thunderbird_edit_draft": {
+   "osworld": 1,
+   "osworld_multi_apps": 1,
+   "own_ideas": 1
+  },
+  "thunderbird_show": {
+   "osworld": 0,
+   "osworld_multi_apps": 1,
+   "own_ideas": 0
+  },
+  "thunderbird_update_messages": {
+   "osworld": 1,
+   "osworld_multi_apps": 0,
+   "own_ideas": 0
+  },
+  "thunderbird_save_attachments": {
+   "osworld": 0,
+   "osworld_multi_apps": 1,
+   "own_ideas": 0
+  },
+  "thunderbird_create_folder": {
+   "osworld": 3,
+   "osworld_multi_apps": 0,
+   "own_ideas": 0
+  },
+  "thunderbird_create_filter": {
+   "osworld": 2,
+   "osworld_multi_apps": 0,
+   "own_ideas": 0
+  },
+  "thunderbird_set_identity": {
+   "osworld": 2,
+   "osworld_multi_apps": 0,
+   "own_ideas": 0
+  }
+ }
+}

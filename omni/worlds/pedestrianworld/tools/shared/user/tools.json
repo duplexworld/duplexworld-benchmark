@@ -1,0 +1,88 @@
+{
+ "format": "duplexworld-tools/1",
+ "_note": "Pedestrian world's walker tools (the user simulator's own actions). The walker moves only by these, only as the agent says. A walk stops at the next corner's kerb. step is a few steps forward or back.",
+ "tools": [
+  {
+   "name": "walk",
+   "description": "Start walking, or walk on, straight ahead the way you face, at a normal pace. You walk along the pavement to the next corner and stop at the kerb; walking again there takes you across the street (when the walk signal allows) and on to the next corner. You are told when you stop and when you cannot go on.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "stop",
+   "description": "Stop walking and stand where you are.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "turn",
+   "description": "Turn left, right or around. Standing still, you turn on the spot and stay standing. While walking, left or right is made at the next corner and you walk on after it; around turns you back the way you came and you walk on.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "direction": {
+      "type": "string",
+      "enum": [
+       "left",
+       "right",
+       "around"
+      ],
+      "description": "Which way to turn."
+     }
+    },
+    "required": [
+     "direction"
+    ]
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "cross",
+   "description": "Cross the street in front of you at the crossing here (waiting for the walk signal) and stop on the far side.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": false,
+   "returns_image": false
+  },
+  {
+   "name": "step",
+   "description": "Take a few steps forward, or back without turning round, along the pavement (about 4 metres, or the metres the agent says, at most 10), then stand still. Use it when the agent asks for a few steps or a couple of metres; it never crosses a street.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "direction": {
+      "type": "string",
+      "enum": [
+       "forward",
+       "back"
+      ],
+      "description": "Forward the way you face, or back."
+     },
+     "metres": {
+      "type": "number",
+      "description": "How far, when the agent says it."
+     }
+    },
+    "required": [
+     "direction"
+    ]
+   },
+   "background": false,
+   "returns_image": false
+  }
+ ]
+}

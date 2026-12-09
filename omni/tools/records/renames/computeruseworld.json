@@ -1,0 +1,7 @@
+{"world": "computeruseworld",
+ "task_ids": {},
+ "files": {},
+ "tokens": {"cuw-v7.qcow2": "cuw.qcow2",
+            "cuw-vm-7": "cuw-vm",
+            "cuw-v7": "cuw",
+            "config/scenarios/v3": "config/scenarios"}}

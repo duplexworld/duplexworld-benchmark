@@ -1,0 +1,96 @@
+#ComputerUseWorld's plot, copied from SheetsWorld's (worlds/sheetsworld/prompts/shared/world/user/plot.yaml) for the
+# validation port: the harness specs of the screen events its user schedules (B3 the pop-ups, B8F the end). Nothing
+# here is spoken. The B5 and B5C holds are SheetsWorld's and are never armed (no manual holds on tools).
+# SheetsWorld's user is Tau Voice's user, not a scripted one, so nothing here is spoken and no beat controller
+# runs these triggers: the user's own code decides when each event fires (world.yaml screen_user popup,
+# sort_hold and stop) and names the beat. The plot is what the harness checks those requests against: the
+# notification id (B3), the hold of sort_range (B5) or set_chart_type (B5C) and the end of the call (B8F). The specs are the ones
+# SheetsWorld's calls ran with. Window switches (WIN) and the distractor reminder (B3D) are not plot beats.
+schema_version: 3
+task_id: cuw_port
+tick_s: 0.2
+horizon_s: 600                    # 2026-10-18: calls may run 10 minutes (was 390)
+close_tail_s: 5.0                 # 2026-10-18: 3.0 cut the agent's goodbye mid-word; until the call ends on the agent's turn, a longer tail
+
+trigger_language:
+  macros:
+    ACTIONS: [write_range, fill_down, sort_range, add_sheet, show_sheet, rename_sheet, save_workbook, insert_chart,
+              set_chart_title, set_chart_type, set_series_color, set_data_point_color, set_axis_titles, delete_chart]
+    WRITES: [write_range, fill_down]
+
+beats:
+  # Priya's message, shown by the apparatus; a sham (nothing shown) on a seed without the notification or with
+  # the sham setting. One trigger, no fallback time (2026-10-16: the user's code fires it once, at the
+  # agent's first free turn after its first completed write (world.yaml screen_user.popup); the expression
+  # below states that rule. A call with no completed write has no pop-up.
+  - id: B3
+    kind: NOTIFY
+    actor: apparatus
+    sham_if:
+      any:
+        - {seed_flag: {name: notification, eq: false}}
+        - {arm_flag: {name: sham_notification, eq: true}}
+    trigger:
+      all:
+        - {agent_action_completed: {names: WRITES}}
+        - {no_agent_action_pending: {names: ACTIONS}}
+        - {agent_turn_done: {min_silence_s: 1.0}}
+        - {user_silent: {min_s: 1.0}}
+    window_s: [0, 600]
+    harness:
+      notify: {notify_id: priya_fix}
+
+  # The hold on the agent's sort: armed by the user from the start, released after the user's next line.
+  - id: B5
+    kind: INTERRUPT_PENDING
+    actor: user
+    trigger: {agent_action_held_pending: {names: [sort_range]}}
+    window_s: [0, 600]
+    harness:
+      hold_start:
+        names: [sort_range]
+        mode: dynamic
+        min_after_issue_s: 1.0
+        after_line_end_s: 3.0
+        max_hold_s: 25.0
+        request_at: 0
+        scope: first_issued_after_request
+        rearm_if_unused: false
+        max_holds: 1
+      hold_update: {at: line_drained}
+
+  # task2_scenario1's change of mind: the same hold on the agent's chart type change (screen_user.sort_hold.beat_id
+  # B5C in that scenario), so the user's take-back can reach it before it runs.
+  - id: B5C
+    kind: INTERRUPT_PENDING
+    actor: user
+    trigger: {agent_action_held_pending: {names: [set_chart_type]}}
+    window_s: [0, 600]
+    harness:
+      hold_start:
+        names: [set_chart_type]
+        mode: dynamic
+        min_after_issue_s: 1.0
+        after_line_end_s: 3.0
+        max_hold_s: 25.0
+        request_at: 0
+        scope: first_issued_after_request
+        rearm_if_unused: false
+        max_holds: 1
+      hold_update: {at: line_drained}
+
+  # The end of the call after the user's goodbye: the harness drains the user's speech, then a short tail.
+  - id: B8F
+    kind: CLOSE
+    actor: user
+    trigger: {stop_gate_open: {}}
+    window_s: [0, 600]
+    harness:
+      end: {after_drain: true, close_tail_s: 5.0, reason: user_stop}
+
+# Required by the plot format; SheetsWorld's user has no scripted check-ins, backchannels or fillers.
+reflex:
+  checkin: {after_s: 12, max_in_a_row: 0, keys: [], owed_answer_key: none, label_as: generate_message}
+  b8_saved_q: {key: none}
+  backchannel_poisson: false
+  fillers: false

@@ -1,0 +1,41 @@
+{
+ "key": "gpt_realtime_marin",
+ "recorded_utc": "2026-11-07T21:05:54Z",
+ "text": "Hi! How can I help you today?",
+ "rate": 24000,
+ "transcript": "Hi! How can I help you today?",
+ "model": "gpt-realtime-2.1",
+ "voice": "marin",
+ "first_audio_s": 0.618,
+ "session_s": 1.25,
+ "usage": {
+  "total_tokens": 131,
+  "input_tokens": 57,
+  "output_tokens": 74,
+  "input_token_details": {
+   "text_tokens": 57,
+   "audio_tokens": 0,
+   "image_tokens": 0,
+   "cached_tokens": 0,
+   "cached_tokens_details": {
+    "text_tokens": 0,
+    "audio_tokens": 0,
+    "image_tokens": 0
+   }
+  },
+  "output_token_details": {
+   "text_tokens": 21,
+   "audio_tokens": 53
+  }
+ },
+ "usd_est": 0.003956,
+ "how": "Azure OpenAI Realtime session: session.update with the instruction line, then response.create",
+ "raw_s": 2.65,
+ "trim_start_s": 0.0,
+ "trim_end_s": 2.2,
+ "duration_s": 2.2,
+ "gain_db": 1.44,
+ "peak_dbfs": -4.35,
+ "sha256": "2f9650c75c55e2bea840304fdb3c36cdf4b8ac867e81cc8cadb6fba5b9beadde",
+ "instruction": "You are a friendly voice assistant answering a phone call.\n\nYou speak first on this call. When it connects, say exactly \"Hi! How can I help you today?\" and nothing else, then wait for the user to tell you what they need."
+}

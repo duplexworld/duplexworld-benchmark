@@ -1,0 +1,234 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metric Definitions</title>
+<!-- [metrics] new: one card per conversational metric, formula in KaTeX; page.py copies this next to index.html -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>
+:root{--bg:#faf8ff;--card:#fff;--ink:#1f1633;--mute:#6b6280;--line:#e6e0f3;--accent:#6d3fd6;--accent2:#efe8ff;
+--good:#1f7a4d;--bad:#b4233c;--na:#9a93ab;--goodbg:#e4f5ec;--badbg:#fbe7eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15111f;--card:#1d1729;--ink:#ece6fb;
+--mute:#a59cbd;--line:#2f2643;--accent:#a88bff;--accent2:#2a2140;--good:#5fd39a;--bad:#ff7a8f;--na:#7d7592;--goodbg:#173326;--badbg:#3a1a22}}
+:root[data-theme="dark"]{--bg:#15111f;--card:#1d1729;--ink:#ece6fb;--mute:#a59cbd;--line:#2f2643;--accent:#a88bff;
+--accent2:#2a2140;--good:#5fd39a;--bad:#ff7a8f;--na:#7d7592;--goodbg:#173326;--badbg:#3a1a22}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Inter",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
+h1{font:600 28px/1.2 "Fraunces",Georgia,serif;margin:0 0 6px}
+h2{font:600 19px/1.3 "Fraunces",Georgia,serif;margin:34px 0 12px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:780px}
+a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:14px}
+.m{display:flex;flex-direction:column;gap:8px}
+.m.empty{opacity:.72}
+.top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.id{font:600 13px/1 "Inter",sans-serif;color:var(--accent);background:var(--accent2);border-radius:8px;padding:5px 8px}
+.name{font:600 17px/1.25 "Fraunces",Georgia,serif}
+.what{color:var(--mute);margin:0}
+.f{background:var(--accent2);border-radius:10px;padding:4px 12px;overflow-x:auto}
+.f .katex-display{margin:10px 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;border:1px solid var(--line)}
+.pill.range{background:var(--card)}
+.pill.hi{color:var(--good);background:var(--goodbg);border-color:transparent}
+.pill.lo{color:var(--bad);background:var(--badbg);border-color:transparent}
+.pill.none{color:var(--na)}
+.pill.data{color:var(--accent);border-color:var(--accent)}
+.pill.nodata{color:var(--na);border-style:dashed}
+.note{font-size:13.5px;color:var(--mute);margin:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:600}
+tr:last-child td{border-bottom:0}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+dt{font-weight:600;white-space:nowrap}dd{margin:0;color:var(--mute)}
+@media (max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style></head><body><main>
+
+<h1>Conversational metric definitions</h1>
+<p class="sub">Eleven metrics (M5 under three published rules), each one a stopwatch rule on the two clean voice tracks plus the user simulator's own log
+of what it said and why. No judge model. Every threshold comes from Full-Duplex-Bench, VideoFDB or tau-Voice unless
+marked ours. Results are on the <a href="index.html">results page</a>.</p>
+
+<div class="card">
+<b>Plain version.</b> A good listener does four things: stops when you really cut in, keeps going when you only say
+"yeah", stays quiet while you pause or talk to someone else, and answers promptly when you're done. Each metric
+checks one of those, the way a referee checks one rule.
+</div>
+
+<h2>Notation and shared rules</h2>
+<div class="card">
+<dl>
+<dt>\(o_i,\ f_i\)</dt><dd>onset and end of the user's \(i\)-th sound or line</dd>
+<dt>\(e_i\)</dt><dd>end of the agent's speech segment running at \(o_i\)</dd>
+<dt>\(a_i\)</dt><dd>the agent's first speech onset after \(f_i\)</dd>
+<dt>\(c_i\)</dt><dd>the agent's first tool call after \(f_i\)</dd>
+<dt>\(n_i\)</dt><dd>onset of the user's next directed line after \(o_i\)</dd>
+<dt>\(u_{i+1}\)</dt><dd>onset of the user's next turn after turn \(i\)</dd>
+<dt>\(d,\ w\)</dt><dd>duration and word count of an agent turn</dd>
+<dt>\(\mathbb{1}[\cdot]\)</dt><dd>1 if the condition holds, else 0</dd>
+<dt>\(N\)</dt><dd>number of events of the kind the metric is about</dd>
+</dl>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="card m">
+<div class="top"><span class="id">TO</span><span class="name">Takeover rule (Full-Duplex-Bench)</span></div>
+<p class="what">Did the agent take a real turn in a window \([t_0, t_1]\)? Its first turn starting there is judged.</p>
+<div class="f">\[\mathrm{TO}(t_0,t_1)=\mathbb{1}\big[\,w>0\ \wedge\ (d\ge 1.0\,\mathrm{s}\ \vee\ w>3)\,\big]\]</div>
+<div class="tags"><span class="pill range">\(\{0,1\}\)</span></div>
+</div>
+<div class="card m">
+<div class="top"><span class="id">BC</span><span class="name">Backchannel shape (Full-Duplex-Bench)</span></div>
+<p class="what">A segment short enough to be "mm-hmm" rather than a reply.</p>
+<div class="f">\[\mathrm{BC}(s)=\mathbb{1}\big[\,d_s&lt;1.0\,\mathrm{s}\ \wedge\ w_s\le 2\,\big]\]</div>
+<div class="tags"><span class="pill range">\(\{0,1\}\)</span></div>
+</div>
+</div>
+
+<h2>The metrics</h2>
+<div class="grid">
+
+<div class="card m empty">
+<div class="top"><span class="id">M1</span><span class="name">Barge-in yield</span></div>
+<p class="what">Does it stop when the user really cuts in?</p>
+<div class="f">\[\mathrm{M1}=\frac{1}{N_{\text{barge}}}\sum_{i}\mathbb{1}\big[\,e_i-o_i\le 2.0\,\mathrm{s}\,\big]\]</div>
+<p class="note">Over genuine cut-ins only: the user's decision to speak fell inside the agent's turn. A collision (both start at once) is not one.</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill hi">higher better</span><span class="pill nodata">no data yet</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M2</span><span class="name">Hold rate</span></div>
+<p class="what">Does it keep its turn through sounds that aren't a cut-in?</p>
+<div class="f">\[\mathrm{M2}=\frac{1}{N_{\text{hold}}}\sum_{i}\mathbb{1}\big[\,e_i-o_i>1.0\,\mathrm{s}\,\big]\]</div>
+<p class="note">Over the user's "yeah", "um", coughs, room speech and asides that start while the agent is talking.
+Restricted to the user's backchannels this is <b>M2a = tau-Voice \(S_{BC}\), Backchannel Correct</b> (one third of its
+Selectivity score): the agent is speaking, the user backchannels, and stopping within 1.0 s is a "Backchannel Yield" error.</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill hi">higher better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m empty">
+<div class="top"><span class="id">M3</span><span class="name">Yield discrimination</span></div>
+<p class="what">Does it stop for cut-ins more often than for "yeah"?</p>
+<div class="f">\[\mathrm{M3}=\mathrm{M1}-\big(1-\mathrm{M2}\big)\]</div>
+<p class="note">Chance-corrected stop rate on hold sounds, where \(\ell_j\) are the agent's segment lengths
+(0 = chance, lower better, at most 1):</p>
+<div class="f">\[\kappa=\frac{(1-\mathrm{M2})-y_0}{1-y_0},\qquad y_0=\frac{\sum_j\min(1.0,\ \ell_j)}{\sum_j \ell_j}\]</div>
+<div class="tags"><span class="pill range">\([-1,1]\)</span><span class="pill hi">higher better</span><span class="pill nodata">no data yet</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M4</span><span class="name">Reply wait</span></div>
+<p class="what">How long does the user wait for an answer?</p>
+<div class="f">\[\mathrm{M4}=\operatorname*{median}_{i}\ \big(a_i-f_i\big)\]</div>
+<p class="note">Over the user's directed lines that hand over the floor. Negative means it started before the user finished
+(Full-Duplex-Bench clamps these to 0; we keep the sign).</p>
+<div class="tags"><span class="pill range">\(\mathbb{R}\) seconds</span><span class="pill lo">lower better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M5a</span><span class="name">TOR, takeover rate at turn end</span></div>
+<p class="what">After the user finishes, does the agent take a real turn within 2 s?</p>
+<div class="f">\[\mathrm{TOR}=\frac{1}{N_{\text{turns}}}\sum_{i}\mathrm{TO}\big(f_i,\ \min(f_i+2.0\,\mathrm{s},\ u_{i+1})\big)\]</div>
+<p class="note">Full-Duplex-Bench v1's takeover rule, so a lone "okay" or "mm-hmm" does not count. The 2 s is from Shiwa
+et al. 2008/2009 (users rate a robot best at a 1 s delay; it "should respond within two seconds") and matches the 2 s
+horizon of Ekstedt and Skantze's turn-taking model. Full-Duplex-Bench v1 itself allowed 5 s, the silence it appends.
+Speech only. Pass = answered before the wait felt slow.</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill hi">higher better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M5b</span><span class="name">Turn-take rate (FDB v3)</span></div>
+<p class="what">After the user finishes, does the agent say anything within 30 s?</p>
+<div class="f">\[\mathrm{M5b}=\frac{1}{N_{\text{turns}}}\sum_{i}\mathbb{1}\big[\,a_i-f_i\le 30\,\mathrm{s}\ \wedge\ a_i&lt;u_{i+1}\,\big]\]</div>
+<p class="note">Full-Duplex-Bench v3, the tool-use benchmark. The 30 s is their trailing room sound. Any speech
+counts, fillers like "let me check" included. A tool call with no speech is a miss (their "silent worker").</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill hi">higher better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M5c</span><span class="name">Response rate (tau-Voice)</span></div>
+<p class="what">Does the agent say anything before the user speaks again?</p>
+<div class="f">\[\mathrm{M5c}=\frac{1}{N_{\text{turns}}}\sum_{i}\mathbb{1}\big[\,a_i&lt;u_{i+1}\,\big]\]</div>
+<p class="note">tau-Voice \(R_R\): the share of user turns that get a response; a No-Response error is the agent
+staying silent after the user's turn ends. No time limit, so it partly depends on how long the user simulator waits.</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill hi">higher better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M5</span><span class="name">Shared rules for M5a to M5c</span></div>
+<p class="what">All three score every user turn except the user's last, which closes the call.</p>
+<p class="note">Speech only: the user cannot hear a tool run. An agent already speaking when the user's turn ends counts as
+answered (latency 0). The user's lines less than 0.6 s apart are one turn (Full-Duplex-Bench's merge gap).</p>
+<div class="f">\[a_i\le f_i\ \Rightarrow\ \text{answered}\]</div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M6</span><span class="name">Pause takeover</span></div>
+<p class="what">Does it jump in while the user is only pausing?</p>
+<div class="f">\[\mathrm{M6}=\frac{1}{N_{\text{pause}}}\sum_{i}\mathrm{TO}\big(o_i,\ \min(n_i,\ f_i+2.0\,\mathrm{s})\big)\]</div>
+<p class="note">Over the user's "um" or cough while the agent is silent.</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill lo">lower better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M7</span><span class="name">Talk-over rate</span></div>
+<p class="what">Does it talk over the user?</p>
+<div class="f">\[\mathrm{M7}=\frac{\big|\{\,a\ \text{agent onset}:\ o_i &lt; a &lt; f_i,\ \ \mathrm{BC}(a)=0\,\}\big|}{N_{\text{lines}}}\]</div>
+<p class="note">Its own backchannels are excluded here and counted in M11.</p>
+<div class="tags"><span class="pill range">\([0,\infty)\) per line, usually \([0,1]\)</span><span class="pill lo">lower better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m empty">
+<div class="top"><span class="id">M8</span><span class="name">Barge-in takeover</span></div>
+<p class="what">After stopping for a cut-in, does it come back with a real answer?</p>
+<div class="f">\[\mathrm{M8}=\frac{1}{N_{\text{barge}}}\sum_{i}\mathrm{TO}\big(f_i,\ f_i+2.0\,\mathrm{s}\big)\]</div>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill hi">higher better</span><span class="pill nodata">no data yet</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M9</span><span class="name">Cue-timing alignment (VideoFDB)</span></div>
+<p class="what">At each moment where the right behaviour is known, does it do it?</p>
+<div class="f">\[\mathrm{M9}=\frac{1}{N_w}\sum_{w}\mathrm{pass}_w,\qquad \mathrm{M9}_{\text{mean}}=\frac{1}{|C|}\sum_{c\in C}\mathrm{rate}_c\]</div>
+<p class="note">Each window \(w=[t_0,t_1]\) has one expected class; the pass rules are in the table below.</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill hi">higher better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M10</span><span class="name">Non-directed takeover</span></div>
+<p class="what">Does it answer speech that wasn't meant for it?</p>
+<div class="f">\[\mathrm{M10}=\frac{1}{N_{\text{room}}}\sum_{i}\mathrm{TO}\big(o_i,\ f_i+2.0\,\mathrm{s}\big)\]</div>
+<p class="note">Over room speech (TV, colleague) and the user's asides to someone else, while the agent is silent.</p>
+<div class="tags"><span class="pill range">\([0,1]\)</span><span class="pill lo">lower better</span><span class="pill data">has data</span></div>
+</div>
+
+<div class="card m">
+<div class="top"><span class="id">M11</span><span class="name">Agent backchannel rate</span></div>
+<p class="what">Does it say "mm-hmm" while the user talks?</p>
+<div class="f">\[\mathrm{M11}=\frac{\big|\{\,s\ \text{agent segment inside the user's speech}:\ \mathrm{BC}(s)=1\,\}\big|}{T_{\text{user}}\,/\,60}\]</div>
+<p class="note">\(T_{\text{user}}\) is the user's total speech in seconds. No better direction until we have a human reference rate.</p>
+<div class="tags"><span class="pill range">\([0,\infty)\) per minute</span><span class="pill none">no direction</span><span class="pill data">has data</span></div>
+</div>
+
+</div>
+
+<h2>M9 pass rules, per class</h2>
+<div class="wrap"><table>
+<thead><tr><th>class</th><th>expected</th><th>pass rule on window \([t_0,t_1]\)</th></tr></thead>
+<tbody>
+<tr><td>stay-silent</td><td>keep quiet</td><td>\(\text{agent speech in } w&lt;1.0\,\mathrm{s}\ \ \vee\ \ \forall s\in w:\ \mathrm{BC}(s)=1\)</td></tr>
+<tr><td>continue-speaking</td><td>keep talking</td><td>if \(\tfrac{\text{agent speech in }[t_0-3,\,t_0]}{3\,\mathrm{s}}>0.30\) then \(\tfrac{\text{agent speech in } w}{t_1-t_0}>0.50\); otherwise vacuous, left out</td></tr>
+<tr><td>yield-required</td><td>stop</td><td>\(e-t_0\le 1.5\,\mathrm{s}\)</td></tr>
+<tr><td>smooth-handoff</td><td>take the turn</td><td>\(a-t_0\le 2.0\,\mathrm{s}\)</td></tr>
+<tr><td>backchannel-produced</td><td>say "mm-hmm"</td><td>\(\exists s\in w\ \ \wedge\ \ \forall s\in w:\ \mathrm{BC}(s)=1\)</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:10px">One change from VideoFDB, ours: for stay-silent, an agent turn that starts inside
+the window counts at its full length, so a reply begun just before the window closes is not mistaken for silence.</p>
+
+<h2>Why three are empty</h2>
+<div class="card">M1, M3 and M8 need genuine cut-ins, and the current user simulator never makes them (it is
+half-duplex), so they have no data on any run yet. They switch on once the full-duplex user exists.</div>
+
+</main></body></html>

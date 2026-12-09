@@ -1,0 +1,35 @@
+#handbrake tool notes for docs/TOOLS.md
+modelled_on: >-
+  HandBrakeCLI, HandBrake's own command-line encoder (no MCP server for HandBrake was found), grouped as the HandBrake
+  window's own buttons: Open Source, Start, Add To Queue, Start Queue, Stop. The window is opened on the source and the
+  preset with ghb -d and -p, and for an encode it also shows the output's name (Save As), folder (To) and the seconds
+  encoded (Range), and since loop 2 the scaled size (Dimensions tab, and the Summary tab's Size line) and the constant
+  quality or bitrate (Video tab), and since loop 3 a custom crop (Dimensions tab, Cropping) and a constant frame rate
+  (Video tab, Framerate), so the screen shows what is encoded; HandBrakeCLI does the encode with the same
+  presets. The window is reopened only when the source, preset, folder or those settings change. Limits: a subtitle
+  file and its burn-in are not shown in the window (ghb imports an SRT only through a GTK file chooser that could not
+  be driven reliably), so soft against burned captions is visible only in the result; no progress bar while encoding.
+  Five tools: the queue pair is HandBrake's real batch workflow and lets a user say "set it up but do not start it yet".
+tools:
+  handbrake_open_source: HandBrake Open Source (ghb -d FILE); the Summary tab shows the source's title, duration and tracks
+  handbrake_encode: HandBrake Start; HandBrakeCLI -i -o --preset with --start-at, --stop-at, --crop, --width, --height, --rate with --cfr, --quality, --vb, --srt-file, --srt-burn
+  handbrake_add_to_queue: HandBrake Add To Queue (the same choices as handbrake_encode, kept waiting)
+  handbrake_start_queue: HandBrake Start Queue (the waiting encodes, one at a time, in order; a failure is skipped)
+  handbrake_stop_encode: HandBrake Stop (cancels the running encodes and the started queue; unfinished files deleted)
+  handbrake_preview: "HandBrake Preview button and its position slider (ghb preview_count 30); the picture at a percent of the source, 2026-10-21 (media rewrite: a cut found by looking)"
+  handbrake_play: "HandBrake Preview window, Play button (Encode and play a short sequence of video starting from the current preview position) and its Duration box; ghb 1.5.1 plays the live preview encode through GStreamer into the VM's Pulse sink, so the sound reaches the desktop audio tap; the source's audio track only if it has one; added 2026-10-21 (contract amendment: <app>_play)"
+  handbrake_properties: "HandBrake's Source and Save As fields (the opened source probed with ffprobe, the preset and the destinations of queued and started encodes); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front, measured in the the owner container (Xvfb, openbox, loop 3) with Shotcut
+    in front before each call: the HandBrake window comes to the front when it is opened again, which happens on a new
+    source, preset, output folder or shown setting; an encode that repeats the window's settings under another name
+    only renames Save As and leaves the window in front where it is.
+  handbrake_open_source: always
+  handbrake_encode: "sometimes: when the source, preset, folder or a shown setting differs from what the window shows"
+  handbrake_add_to_queue: "sometimes: as handbrake_encode"
+  handbrake_start_queue: never
+  handbrake_stop_encode: never
+  handbrake_preview: "always: the Preview window comes to the front"
+  handbrake_play: "always: the Preview window comes to the front"
+  handbrake_properties: never

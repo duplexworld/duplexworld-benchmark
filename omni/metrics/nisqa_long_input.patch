@@ -1,0 +1,16 @@
+diff --git a/nisqa/NISQA_model.py b/nisqa/NISQA_model.py
+index 665b5af..ddec779 100644
+--- a/nisqa/NISQA_model.py
++++ b/nisqa/NISQA_model.py
+@@ -940,6 +940,11 @@ class nisqaModel(object):
+             # update checkpoint arguments with new arguments
+             checkpoint['args'].update(self.args)
+             self.args = checkpoint['args']
++            # local patch: allow long call recordings (env override, default 20000
++            # windows ~ 33 min) instead of the checkpoint's 1300-window cap
++            _env_max = os.environ.get('NISQA_MS_MAX_SEGMENTS')
++            self.args['ms_max_segments'] = int(_env_max) if _env_max else max(
++                int(self.args.get('ms_max_segments') or 0), 20000)
+             
+         if self.args['model']=='NISQA_DIM':
+             self.args['dim'] = True

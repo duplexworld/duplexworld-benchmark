@@ -1,0 +1,6 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {"name": "remove_item", "description": "Remove one item from the list.", "parameters": {"type": "object", "properties": {"item": {"type": "string", "description": "The item text."}}, "required": ["item"]}, "background": true, "returns_image": false}
+ ]
+}

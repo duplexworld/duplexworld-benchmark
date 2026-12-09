@@ -1,0 +1,225 @@
+#ComputerUseWorld app registry: the twelve apps, their family, windows, VM backend, tools file and launch
+# Read by src/apps/registry.py (refuses unknown keys and missing ones). One entry per app of CONTRACT.md section 3.
+#
+#family professional | ide | studio (a scenario never mixes families)
+#product the product in the Ubuntu 22.04 VM
+#version the version on current image (var/vm/CURRENT, cuw #the same app versions as cuw); tests/test_registry_apps.py compares them with CURRENT's manifest
+#control how the app's tools reach the running app (the backend owner confirms it)
+#owner the agent that owns the backend module and the tools file
+#backend the VM-side module in src/vm/app_ops/ that registers the app's ops (<app>.<verb>)
+#tools the app's agent tools file (duplexworld-tools/1), relative to the world folder
+#windows the app's windows: a name, the names a person calls it (focus_window accepts them), a title match
+#(any of these substrings, case-insensitive) and the X11 WM_CLASS (wmctrl -lx; any of these);
+#optional main_role: the WM_WINDOW_ROLE of the app's main window, so focus_window on the app's name
+#picks it when the app also has message or compose windows open
+#startup_titles optional: title parts of a start-up splash that is not the app's window yet
+#opens optional: the file extensions the world tool open_file opens in this app (its launch command)
+#launch window name: the command that opens it; {path} is a file, folder or URL
+#survey the real MCP servers or app APIs found for it (docs/computer_use_world/research/E2_action_space.md
+#4.3); docs/TOOLS.md shows it until the owner's tools/apps/<app>/notes.yaml says more
+#
+# WM_CLASS values and titles were measured by with wmctrl -lx on the image, all twelve (docs/VM.md section 5);
+# Thunderbird's main_role was measured by on cuw (3pane; a message window is messageWindow).
+format: cuw-apps/1
+
+apps:
+
+  # == professional
+  calc:
+    family: professional
+    product: LibreOffice Calc
+    version: "7.3.7.2"
+    control: UNO on the running soffice (as SheetsWorld's calc_ops.py)
+    owner: world
+    backend: office_calc
+    tools: tools/apps/calc/agent/tools.json
+    windows:
+      - {name: calc, aliases: [Calc, LibreOffice Calc], title_match: [" - LibreOffice Calc"], wm_class: [libreoffice-calc]}
+    launch:
+      calc: soffice --calc --norestore "--accept=socket,host=127.0.0.1,port=2002;urp;" {path}
+    opens: [xlsx, xls, ods]          # not csv: Calc asks its Text Import questions first, a dialog no tool answers
+    survey: OSWorld-MCP Calc tools (30, UNO); nelson-mcp (LibreOffice extension, live); excel-mcp-server (files only)
+
+  writer:
+    family: professional
+    product: LibreOffice Writer
+    version: "7.3.7.2"
+    control: UNO on the running soffice
+    owner: world
+    backend: office_writer
+    tools: tools/apps/writer/agent/tools.json
+    windows:
+      - {name: writer, aliases: [Writer, LibreOffice Writer], title_match: [" - LibreOffice Writer"], wm_class: [libreoffice-writer]}
+    launch:
+      writer: soffice --writer --norestore "--accept=socket,host=127.0.0.1,port=2002;urp;" {path}
+    opens: [docx, doc, odt, rtf]
+    survey: OSWorld-MCP Writer tools (15, UNO); nelson-mcp (live); Office-Word-MCP-Server (python-docx, files only)
+
+  impress:
+    family: professional
+    product: LibreOffice Impress
+    version: "7.3.7.2"
+    control: UNO on the running soffice
+    owner: world
+    backend: office_impress
+    tools: tools/apps/impress/agent/tools.json
+    windows:
+      - {name: impress, aliases: [Impress, LibreOffice Impress], title_match: [" - LibreOffice Impress"], wm_class: [libreoffice-impress]}
+    launch:
+      impress: soffice --impress --norestore "--accept=socket,host=127.0.0.1,port=2002;urp;" {path}
+    opens: [pptx, ppt, odp]
+    survey: OSWorld-MCP Impress tools (22, UNO); nelson-mcp (live)
+
+  thunderbird:
+    family: professional
+    product: Mozilla Thunderbird
+    version: "115.6.0"
+    control: the CUW Bridge add-on inside Thunderbird (compose, folders, filters, identities); mail on the VM's own Dovecot IMAP plus an SMTP sink
+    owner: world
+    backend: thunderbird
+    tools: tools/apps/thunderbird/agent/tools.json
+    windows:
+      - {name: thunderbird, aliases: [Thunderbird, Mozilla Thunderbird], title_match: ["Mozilla Thunderbird", "Thunderbird"], wm_class: [Mail, thunderbird], main_role: [3pane]}
+    launch:
+      thunderbird: thunderbird {path}
+    survey: thunderbird-mcp (add-on with a localhost MCP server, 40 tools, live); imap-mcp-server (server side)
+
+  chrome:
+    family: professional
+    product: Google Chrome
+    version: "130.0.6723.58"
+    control: Chrome DevTools Protocol (OSWorld starts Chrome with a debugging port)
+    owner: world
+    backend: chrome
+    tools: tools/apps/chrome/agent/tools.json
+    windows:
+      - {name: chrome, aliases: [Chrome, Google Chrome, browser], title_match: [" - Google Chrome"], wm_class: [google-chrome]}
+    launch:
+      chrome: google-chrome --remote-debugging-port=1337 {path}
+    also_in: [ide]                   # the running web app in ide scenarios ("Chrome joins the ide family")
+    survey: Chrome DevTools MCP (official, 32 tools by default, attaches over CDP); Playwright MCP (official)
+
+  # == ide
+  vscode:
+    family: ide
+    product: Visual Studio Code
+    version: "1.85.1"
+    control: files (VS Code reloads them live), the code CLI, settings.json, the integrated terminal
+    owner: world
+    backend: vscode
+    tools: tools/apps/vscode/agent/tools.json
+    windows:
+      - {name: vscode, aliases: [VS Code, Visual Studio Code, Code], title_match: ["Visual Studio Code"], wm_class: [code]}
+    launch:
+      vscode: code {path}
+    survey: OSWorld-MCP VS Code tools (20, code CLI and settings.json); vscode-mcp-server (extension, 12 tools, live)
+
+  os:
+    family: ide
+    product: "GNOME desktop: Terminal, Files, Settings"
+    version: GNOME Shell 42.9
+    control: commands typed into the visible terminal, gsettings, file operations
+    owner: world
+    backend: os_desktop
+    tools: tools/apps/os/agent/tools.json
+    windows:
+      - {name: terminal, aliases: [Terminal], title_match: ["user@"], wm_class: [gnome-terminal-server, Gnome-terminal]}
+      - {name: files, aliases: [Files, file manager], title_match: [], wm_class: [org.gnome.Nautilus]}   # title: the folder's name
+      - {name: settings, aliases: [Settings], title_match: ["Settings"], wm_class: [gnome-control-center]}
+    launch:
+      terminal: gnome-terminal --working-directory={path}
+      files: nautilus {path}
+      settings: gnome-control-center {path}
+    survey: "OSWorld-MCP OS tools (47: own, filesystem and git servers); MCP filesystem and git reference servers; Desktop Commander"
+
+  code:
+    family: ide
+    product: "Coding tools: read, write, edit, search and list files, run commands and jobs in the project (shown in VS Code)"
+    version: "the VM's bash and the project venv /opt/cuw/venvs/dev (cuw)"
+    control: files and processes in the VM, each read revealed and each command echoed in VS Code
+    owner: world
+    backend: code_tools
+    tools: tools/apps/code/agent/tools.json
+    windows:
+      - {name: editor, aliases: [the editor, code editor], title_match: ["Visual Studio Code"], wm_class: [code]}
+    launch:
+      editor: code {path}
+    survey: Claude Code and similar coding harnesses (read, write, edit, grep, glob, bash with background jobs); MCP filesystem and shell servers
+    #Added by the ide scenario rebuild so the rebuilt scenarios validate; the code-tools owner may refine
+    # every field (window, launch, survey) when the backend lands.
+
+  # == studio
+  shotcut:
+    family: studio
+    product: Shotcut
+    version: "26.9.27 (MLT and melt 7.41.0, the bundle in /opt/shotcut)"
+    control: the saved MLT project file, reopened by the running Shotcut; melt (MLT) for export, as a job
+    owner: world
+    backend: shotcut
+    tools: tools/apps/shotcut/agent/tools.json
+    windows:
+      - {name: shotcut, aliases: [Shotcut], title_match: [" - Shotcut", "Shotcut"], wm_class: [shotcut]}
+    launch:
+      shotcut: shotcut {path}
+    survey: shotcut-mcp (28 tools, edits saved .mlt files, not live); ffmpeg-mcp (files)
+
+  audacity:
+    family: studio
+    product: Audacity
+    version: "3.7.8"
+    control: mod-script-pipe, through a resident broker (the pipe serves one client session)
+    owner: world
+    backend: audacity
+    tools: tools/apps/audacity/agent/tools.json
+    windows:
+      - {name: audacity, aliases: [Audacity], title_match: ["Audacity"], wm_class: [audacity]}
+    launch:
+      audacity: audacity {path}
+    startup_titles: ["is starting up"]
+    survey: Audacity-MCP (mod-script-pipe on Audacity 3.x, 144 tools, live)
+
+  gimp:
+    family: studio
+    product: GIMP
+    version: "2.10.30"
+    control: the Script-Fu server on 127.0.0.1:10008 (GIMP 2.10 on Ubuntu 22.04 has no Python-Fu)
+    owner: world
+    backend: gimp
+    tools: tools/apps/gimp/agent/tools.json
+    windows:
+      - {name: gimp, aliases: [GIMP], title_match: ["GIMP"], wm_class: [gimp, gimp-2.10]}
+    launch:
+      # launcher (GIMP plus its Script-Fu server on 127.0.0.1:10008), after one gimprc line that adds the image's
+      # full path (%F) to the window title: GIMP never shows a file's folder, and agents exported to the wrong one
+      #(gimp_t3). The "-<id>.<view> (" part that app_ops/gimp.py reads is kept.
+      gimp: sh -c 'f=$HOME/.config/GIMP/2.10/gimprc; mkdir -p "${f%/*}"; touch "$f"; grep -q "^(image-title-format" "$f" || printf "%s\n" "(image-title-format \"%D*%f-%p.%i (%t, %L) %wx%h, %F\")" >> "$f"; exec /usr/local/bin/cuw-gimp "$@"' cuw-gimp {path}
+    startup_titles: ["GIMP Startup"]
+    survey: gimp-mcp (plug-in, 79 tools, needs GIMP 3.2+); the GIMP 2.10 server (4 tools)
+
+  vlc:
+    family: studio
+    product: VLC media player
+    version: "3.0.16"
+    control: the HTTP interface on 127.0.0.1:8080 (OSWorld's vlcrc)
+    owner: world
+    backend: vlc
+    tools: tools/apps/vlc/agent/tools.json
+    windows:
+      - {name: vlc, aliases: [VLC, VLC media player], title_match: ["VLC media player"], wm_class: [vlc]}
+    launch:
+      vlc: vlc {path}
+    survey: OSWorld-MCP VLC tools (12, HTTP interface on port 8080); vlc-mcp-server (8 tools)
+
+  handbrake:
+    family: studio
+    product: HandBrake
+    version: "1.5.1"
+    control: the HandBrake window reopened on the source and preset; HandBrakeCLI encodes, as a job
+    owner: world
+    backend: handbrake
+    tools: tools/apps/handbrake/agent/tools.json
+    windows:
+      - {name: handbrake, aliases: [HandBrake], title_match: ["HandBrake"], wm_class: [ghb, fr.handbrake.ghb]}
+    launch:
+      handbrake: ghb {path}
+    survey: no MCP server found; HandBrakeCLI is the app's own command-line API

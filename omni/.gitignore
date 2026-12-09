@@ -1,0 +1,69 @@
+# Machine-local state: everything under var/ except its README (envs, VM disks, run records, caches, keys, scratch)
+/var/*
+!/var/README.txt
+# links and folders made by scripts/setup_paths.sh
+/harness/var
+/harness/worlds
+/harness/baselines
+/baselines/var
+/baselines/harness
+/baselines/worlds
+/baselines/baselines
+/worlds/*/var
+/worlds/*/experiments
+# Python environments and caches
+.venv*/
+venv/
+envs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+# keys: never commit a filled env file (the templates stay)
+.env
+.env.*
+*.env
+!.env.example
+!*.example
+!/config/paths.env
+# outputs (call records, pages, replay videos, logs) live under var/, ignored above; task fixtures may hold .log files
+# AI2-THOR's downloaded build and caches
+.ai2thor/
+homeworld_home/
+# open-model repositories cloned during setup
+/baselines/DuplexOmni/
+/baselines/Gander/
+/baselines/Realtime-Venus/
+/baselines/MiniCPM-o-Demo/
+/baselines/open_runs/STOP_*
+# task content: fetched from Hugging Face by scripts/fetch_tasks.py (the list is scripts/benchmark_paths.txt)
+/harness/data/tau2/
+/harness/data/voice/
+/worlds/computeruseworld/config/scenarios/
+/worlds/computeruseworld/data/scenarios/
+/worlds/computeruseworld/data/media/
+/worlds/homeworld/config/scenarios/
+/worlds/homeworld/config/homes/
+/worlds/homeworld/data/music/
+/worlds/homeworld/data/pointer/
+/worlds/homeworld/data/assets/
+/worlds/homeworld/data/room_sounds/
+/worlds/homeworld/data/fonts/
+/worlds/minecraftworld/config/scenarios/
+/worlds/pedestrianworld/config/scenarios/
+/worlds/pedestrianworld/config/specs/
+/worlds/pedestrianworld/config/assertions/
+/worlds/pedestrianworld/data/street_sounds/
+/worlds/pedestrianworld/web/public/models/
+/worlds/pedestrianworld/web/public/real/
+/worlds/pedestrianworld/web/public/banners/
+/worlds/pedestrianworld/web/data/
+/worlds/pedestrianworld/releases/
+/worlds/drivingworld/config/scenarios/
+/worlds/drivingworld/web/public/models/
+/worlds/drivingworld/web/public/audio/
+/worlds/drivingworld/web/assets/sounds/
+/worlds/drivingworld/web/assets/src/
+/worlds/drivingworld/releases/

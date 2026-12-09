@@ -1,0 +1,31 @@
+#vscode tool notes for docs/TOOLS.md
+modelled_on: >-
+  VS Code's own agent tools (replace_string_in_file, insert_edit_into_file, create_file, run_in_terminal,
+  install_extension), juehang/vscode-mcp-server (an extension serving MCP on 127.0.0.1, MIT; we wrote our own
+  bridge extension on the same pattern), the code CLI and OSWorld-MCP's VS Code tools (code.json CodeTools: goto_file, add_folder, install_extension; code2.json VSCodeTools: settings.json edits such as set_color_theme).
+  Edits go into the editor through the bridge, so Ctrl+Z undoes them, the file is saved, and the editor shows it at
+  the changed lines (as VS Code's own agent edits show). Eight tools: three for files, two for settings and shortcuts, one each for opening, extensions and the
+  terminal.
+tools:
+  vscode_open: code -g file:line, -r folder, -a folder (the CLI's own flags); VS Code agent tools open a file at a line
+  vscode_edit_file: VS Code agent replace_string_in_file and insert_edit_into_file; Anthropic's text editor tool (str_replace, insert); vscode-mcp-server replace_lines_code
+  vscode_create_file: VS Code agent create_file; filesystem MCP write_file. Text that names a GUI-input program (the os_run_command list) is refused, as is such new text in vscode_edit_file, so a script cannot carry what the terminal refuses (contract D0)
+  vscode_rename_file: renaming in VS Code's Explorer (WorkspaceEdit.renameFile, open tabs follow); filesystem MCP move_file
+  vscode_set_setting: the Settings editor writing settings.json; OSWorld-MCP VSCodeTools.set_color_theme and VSCodeTools.add_files_exclude
+  vscode_set_keybinding: the Keyboard Shortcuts editor writing keybindings.json (a leading minus removes a built-in binding)
+  vscode_install_extension: VS Code agent install_extension; code --install-extension; Install from VSIX (local only, no marketplace)
+  vscode_run_in_terminal: VS Code agent run_in_terminal; vscode-mcp-server execute_shell_command_code; the receipt says only succeeded or failed (from shell integration, or the cuw bash hook on VS Code 1.85; the exit status itself goes to the records), never the output; a program waiting for keys or running in its own window ends the call at once with "still running"; GUI-input lines (xdotool and the like) are refused, as in os_run_command
+  vscode_properties: "VS Code Explorer and editor tabs (the bridge's state call: open folders, workspace file, active editor, tabs); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings VS Code's window to the front, measured on the cuw VM (VS Code 1.85.1, the bridge
+    running) with GNOME Terminal in front before each call (tests/test_vscode_vm_live.py, loop 3).
+  vscode_open: "always: VS Code comes to the front with the file at the line (how editor), or with the folder (how window or add_to_workspace)"
+  vscode_edit_file: "never with the bridge (the edited file is shown in VS Code's window without raising it); without the bridge, code -g raises VS Code"
+  vscode_create_file: "always: the new file opens in an editor tab and VS Code comes to the front"
+  vscode_rename_file: never
+  vscode_set_setting: never
+  vscode_set_keybinding: never
+  vscode_install_extension: never
+  vscode_run_in_terminal: "never with the bridge (VS Code's terminal panel shows the line, its window stays where it is); without the bridge, VS Code comes to the front to type the line"
+  vscode_properties: never

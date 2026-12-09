@@ -1,0 +1,510 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "writer_replace_text",
+   "description": "Find text in the document and replace every occurrence, like Find and Replace with Replace All. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The surrounding text keeps its formatting. Returns not_found if the text does not occur.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "find": {
+      "type": "string",
+      "description": "The text to find, as shown in the document, for example Q3 results."
+     },
+     "replace": {
+      "type": "string",
+      "description": "The new text; an empty text deletes each occurrence."
+     },
+     "match_case": {
+      "type": "boolean",
+      "description": "Optional: true to match upper and lower case exactly."
+     },
+     "whole_words": {
+      "type": "boolean",
+      "description": "Optional: true to match whole words only."
+     },
+     "regex": {
+      "type": "boolean",
+      "description": "Optional: true to read find as a regular expression, as in LibreOffice's Find and Replace; $1 in replace inserts the first group."
+     }
+    },
+    "required": [
+     "document",
+     "find",
+     "replace"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_write_text",
+   "description": "Write text into the document as new paragraphs, add to a paragraph, or replace or delete whole paragraphs. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Each newline in text starts a new paragraph; new paragraphs take the style that follows the anchor's paragraph style unless style is given.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "text": {
+      "type": "string",
+      "description": "The text to write; a newline starts a new paragraph. With replace_paragraphs, an empty text deletes the paragraphs."
+     },
+     "where": {
+      "type": "string",
+      "description": "Where it goes: after_paragraph or before_paragraph (in a new paragraph next to the anchor's paragraph), end_of_paragraph (at the end of the anchor's paragraph), after_text (right after the anchor's words, inside their line), at_cursor (where the text cursor is), start_of_document, end_of_document, or replace_paragraphs (instead of the anchor's paragraph and those counted after it)."
+     },
+     "anchor": {
+      "type": "string",
+      "description": "For the positions next to a paragraph or text: words from it, as shown in the document, enough to find it, for example Total budget for 2026."
+     },
+     "occurrence": {
+      "type": "integer",
+      "description": "Optional: which one to use when the words appear in several paragraphs, counted from 1 from the top.",
+      "minimum": 1
+     },
+     "count": {
+      "type": "integer",
+      "description": "Optional, for after_paragraph, end_of_paragraph and replace_paragraphs: how many paragraphs, from the anchor's one down, to take together. Defaults to 1.",
+      "minimum": 1,
+      "maximum": 500
+     },
+     "style": {
+      "type": "string",
+      "description": "Optional: the paragraph style of the new paragraphs, as shown in the style box, for example Heading 1."
+     },
+     "page_break_before": {
+      "type": "boolean",
+      "description": "Optional: true starts the new text on a new page."
+     }
+    },
+    "required": [
+     "document",
+     "text",
+     "where"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_format_text",
+   "description": "Change the character formatting of text: bold, italic, underline, strikethrough, font, size, colour, highlighting, subscript or superscript, or its case, as in the Format menu. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. scope picks the text: every occurrence of text, whole paragraphs, or the whole document; only_text_that_is narrows it to text that already has a format. Only the formats given change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "scope": {
+      "type": "string",
+      "description": "matches (every occurrence of text), paragraphs (the whole paragraphs named by paragraph), or document (all text).",
+      "enum": [
+       "matches",
+       "paragraphs",
+       "document"
+      ]
+     },
+     "text": {
+      "type": "string",
+      "description": "For matches: the text to format, as shown in the document, for example H2O."
+     },
+     "paragraph": {
+      "type": "string",
+      "description": "For paragraphs, or to limit matches to one paragraph: words from it, as shown in the document, enough to find it."
+     },
+     "occurrence": {
+      "type": "integer",
+      "description": "Optional: which one to use when the words appear in several paragraphs, counted from 1 from the top.",
+      "minimum": 1
+     },
+     "count": {
+      "type": "integer",
+      "description": "Optional: how many paragraphs, from the named one down, to include. Defaults to 1.",
+      "minimum": 1,
+      "maximum": 500
+     },
+     "match_case": {
+      "type": "boolean",
+      "description": "Optional, for matches: true to match upper and lower case exactly."
+     },
+     "whole_words": {
+      "type": "boolean",
+      "description": "Optional, for matches: true to match whole words only."
+     },
+     "regex": {
+      "type": "boolean",
+      "description": "Optional, for matches: true to read text as a regular expression, as in LibreOffice's Find and Replace."
+     },
+     "only_text_that_is": {
+      "type": "string",
+      "description": "Optional: change only the text that is already italic, bold, underlined, struck through or highlighted.",
+      "enum": [
+       "italic",
+       "bold",
+       "underlined",
+       "struck_through",
+       "highlighted"
+      ]
+     },
+     "bold": {
+      "type": "boolean",
+      "description": "Optional: true for bold, false for not bold."
+     },
+     "italic": {
+      "type": "boolean",
+      "description": "Optional: true for italic, false for upright."
+     },
+     "underline": {
+      "type": "boolean",
+      "description": "Optional: true to underline, false to remove underlining."
+     },
+     "strikethrough": {
+      "type": "boolean",
+      "description": "Optional: true to strike through, false to remove it."
+     },
+     "font_name": {
+      "type": "string",
+      "description": "Optional: the font, as shown in the font box, for example Times New Roman."
+     },
+     "font_size": {
+      "type": "number",
+      "description": "Optional: the font size in points, for example 12."
+     },
+     "color": {
+      "type": "string",
+      "description": "Optional: the font colour, a colour as #RRGGBB or a name from LibreOffice's standard palette, for example Red, Dark Red 2 or Light Blue 3; automatic restores the default."
+     },
+     "highlight": {
+      "type": "string",
+      "description": "Optional: the highlighting colour, for example Yellow; none removes highlighting."
+     },
+     "position": {
+      "type": "string",
+      "description": "Optional: normal, subscript or superscript.",
+      "enum": [
+       "normal",
+       "subscript",
+       "superscript"
+      ]
+     },
+     "case": {
+      "type": "string",
+      "description": "Optional: upper (UPPERCASE), lower (lowercase), title (Capitalize Every Word) or sentence (Sentence case). The letters themselves change.",
+      "enum": [
+       "upper",
+       "lower",
+       "title",
+       "sentence"
+      ]
+     }
+    },
+    "required": [
+     "document",
+     "scope"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_format_paragraph",
+   "description": "Change the layout of whole paragraphs: alignment, line spacing, spacing above and below, indents, the paragraph style, or a page break before. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Only the formats given change; a style given here is applied first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "scope": {
+      "type": "string",
+      "description": "paragraphs (those named by paragraph and count) or document (every paragraph).",
+      "enum": [
+       "paragraphs",
+       "document"
+      ]
+     },
+     "paragraph": {
+      "type": "string",
+      "description": "For paragraphs: words from the first paragraph, as shown in the document, enough to find it, for example Introduction."
+     },
+     "occurrence": {
+      "type": "integer",
+      "description": "Optional: which one to use when the words appear in several paragraphs, counted from 1 from the top.",
+      "minimum": 1
+     },
+     "count": {
+      "type": "integer",
+      "description": "Optional: how many paragraphs, from the named one down, to change, empty ones included. Defaults to 1.",
+      "minimum": 1,
+      "maximum": 2000
+     },
+     "alignment": {
+      "type": "string",
+      "description": "Optional: left, center, right or justify.",
+      "enum": [
+       "left",
+       "center",
+       "right",
+       "justify"
+      ]
+     },
+     "line_spacing": {
+      "type": "string",
+      "description": "Optional: single, 1.15, 1.5, double, or a multiple such as 1.25."
+     },
+     "space_before_cm": {
+      "type": "number",
+      "description": "Optional: space above each paragraph in centimetres, for example 0.2."
+     },
+     "space_after_cm": {
+      "type": "number",
+      "description": "Optional: space below each paragraph in centimetres, for example 0.2."
+     },
+     "indent_left_cm": {
+      "type": "number",
+      "description": "Optional: indent from the left margin in centimetres."
+     },
+     "first_line_indent_cm": {
+      "type": "number",
+      "description": "Optional: extra indent of the first line in centimetres; negative for a hanging indent."
+     },
+     "style": {
+      "type": "string",
+      "description": "Optional: the paragraph style, as shown in the style box, for example Heading 1 or Text Body."
+     },
+     "page_break_before": {
+      "type": "boolean",
+      "description": "Optional: true starts each paragraph on a new page; false removes that break."
+     }
+    },
+    "required": [
+     "document",
+     "scope"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_insert_table",
+   "description": "Insert a new table into the text, empty or filled from tab-separated text. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The text around it does not change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "where": {
+      "type": "string",
+      "description": "Where it goes: after_paragraph or before_paragraph (in a new paragraph next to the anchor's paragraph), end_of_paragraph (at the end of the anchor's paragraph), after_text (right after the anchor's words, inside their line), at_cursor (where the text cursor is), start_of_document or end_of_document.",
+      "enum": [
+       "after_paragraph",
+       "before_paragraph",
+       "end_of_paragraph",
+       "after_text",
+       "at_cursor",
+       "start_of_document",
+       "end_of_document"
+      ]
+     },
+     "anchor": {
+      "type": "string",
+      "description": "For the positions next to a paragraph or text: words from it, as shown in the document, enough to find it, for example Total budget for 2026."
+     },
+     "occurrence": {
+      "type": "integer",
+      "description": "Optional: which one to use when the words appear in several paragraphs, counted from 1 from the top.",
+      "minimum": 1
+     },
+     "rows": {
+      "type": "integer",
+      "description": "Optional when tsv is given: the number of rows.",
+      "minimum": 1,
+      "maximum": 500
+     },
+     "columns": {
+      "type": "integer",
+      "description": "Optional when tsv is given: the number of columns.",
+      "minimum": 1,
+      "maximum": 60
+     },
+     "tsv": {
+      "type": "string",
+      "description": "Optional: the table's content: rows separated by a newline character, cells separated by a tab character, not by the two characters backslash and t."
+     }
+    },
+    "required": [
+     "document",
+     "where"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_insert_image",
+   "description": "Insert a picture from a file into the text. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Without a size it keeps its own size, at most the width of the text.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "file": {
+      "type": "string",
+      "description": "The image file's path, for example /home/user/Pictures/chart.png."
+     },
+     "where": {
+      "type": "string",
+      "description": "Where it goes: after_paragraph or before_paragraph (in a new paragraph next to the anchor's paragraph), end_of_paragraph (at the end of the anchor's paragraph), after_text (right after the anchor's words, inside their line), at_cursor (where the text cursor is), start_of_document or end_of_document.",
+      "enum": [
+       "after_paragraph",
+       "before_paragraph",
+       "end_of_paragraph",
+       "after_text",
+       "at_cursor",
+       "start_of_document",
+       "end_of_document"
+      ]
+     },
+     "anchor": {
+      "type": "string",
+      "description": "For the positions next to a paragraph or text: words from it, as shown in the document, enough to find it, for example Total budget for 2026."
+     },
+     "occurrence": {
+      "type": "integer",
+      "description": "Optional: which one to use when the words appear in several paragraphs, counted from 1 from the top.",
+      "minimum": 1
+     },
+     "width_cm": {
+      "type": "number",
+      "description": "Optional: the width in centimetres; with width alone the picture keeps its proportions."
+     },
+     "height_cm": {
+      "type": "number",
+      "description": "Optional: the height in centimetres; with height alone the picture keeps its proportions."
+     }
+    },
+    "required": [
+     "document",
+     "file",
+     "where"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_set_page",
+   "description": "Change the page setup of the whole document: page numbers, header and footer text, orientation and margins. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. What is left out stays as it is.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "page_numbers": {
+      "type": "string",
+      "description": "Optional: page numbers in the header or footer, at the left, center or right; none removes them.",
+      "enum": [
+       "none",
+       "header_left",
+       "header_center",
+       "header_right",
+       "footer_left",
+       "footer_center",
+       "footer_right"
+      ]
+     },
+     "header_text": {
+      "type": "string",
+      "description": "Optional: the text of the header on every page; an empty text clears it."
+     },
+     "footer_text": {
+      "type": "string",
+      "description": "Optional: the text of the footer on every page; an empty text clears it."
+     },
+     "orientation": {
+      "type": "string",
+      "description": "Optional: portrait (upright) or landscape (sideways).",
+      "enum": [
+       "portrait",
+       "landscape"
+      ]
+     },
+     "margins_cm": {
+      "type": "number",
+      "description": "Optional: all four page margins in centimetres, for example 2."
+     }
+    },
+    "required": [
+     "document"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_save",
+   "description": "Save the document, in place or under another name or file type, or export it as PDF. This runs in the background: the call only queues the save, and the file is saved only when a result for this call arrives with status completed. Saving in place keeps the file name and type. With another name or type the window then shows the new file, except PDF, text and HTML, which are written as copies.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The document's file name, as shown in its window title, for example report.docx."
+     },
+     "save_as": {
+      "type": "string",
+      "description": "Optional: a new file name or full path, for example /home/user/Documents/report_final.docx. A bare name goes in the same folder."
+     },
+     "format": {
+      "type": "string",
+      "description": "Optional: the file type. Defaults to the type of save_as, or the file's own type.",
+      "enum": [
+       "docx",
+       "odt",
+       "doc",
+       "rtf",
+       "txt",
+       "pdf",
+       "html"
+      ]
+     }
+    },
+    "required": [
+     "document"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "writer_properties",
+   "description": "Show each open document's properties, as in File, Properties: its file's full path and folder, type, size on disk, whether it has unsaved changes, and the page, word, character and paragraph counts. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "Optional: the document's file name, as shown in its window title, for example report.docx. Without it, every open document is listed."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

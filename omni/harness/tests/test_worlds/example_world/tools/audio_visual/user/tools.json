@@ -1,0 +1,6 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {"name": "point_at", "description": "Point at one item.", "parameters": {"type": "object", "properties": {}, "required": []}, "background": false, "returns_image": false}
+ ]
+}

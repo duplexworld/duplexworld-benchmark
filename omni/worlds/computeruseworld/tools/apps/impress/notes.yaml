@@ -1,0 +1,32 @@
+#impress tool notes for docs/TOOLS.md
+modelled_on: >-
+  OSWorld-MCP's ImpressTools (22 tools over UNO on the current component, boxes addressed by index: write_text,
+  set_style, set_text_color, set_text_strikethrough, set_textbox_alignment, set_background_color,
+  set_slide_background, set_slide_orientation, position_box, insert_image, insert_file, duplicate_slide, save_as,
+  export_to_image) and nelson-mcp's draw tools (draw_slide_add, draw_slide_delete, draw_placeholder_set,
+  draw_notes_set, draw_layout_set, draw_transition_set, shape_create, shape_edit, shape_delete, image_insert,
+  table_create). Objects are named the way a person sees them (title, body, notes, text 2, image 1, or words the
+  object shows), slides by the number in the slide pane; every tool names its presentation by the file name in the
+  window title.
+tools:
+  impress_write_text: OSWorld-MCP write_text; nelson-mcp draw_placeholder_set, draw_notes_set and table_write_cell (the title, the content box, a text box, the notes or a table's cells)
+  impress_format_text: OSWorld-MCP set_style, set_slide_font, set_text_color, set_text_strikethrough and set_textbox_alignment; nelson-mcp shape_edit (character and paragraph properties, bullets)
+  impress_edit_slides: OSWorld-MCP duplicate_slide and go_to_slide; nelson-mcp draw_slide_add and draw_slide_delete (Slide menu, slide sorter drag)
+  impress_format_slide: OSWorld-MCP set_background_color, set_slide_background and set_slide_orientation; nelson-mcp draw_layout_set and draw_transition_set
+  impress_insert_object: OSWorld-MCP insert_image and insert_file; nelson-mcp image_insert, shape_create and table_create (Insert, Image, Table, Text Box, Audio or Video)
+  impress_arrange_object: OSWorld-MCP position_box and delete_content; nelson-mcp shape_edit (position, size) and shape_delete; Format, Position and Size
+  impress_save: OSWorld-MCP save, save_as and export_to_image; nelson-mcp doc_save_as and doc_export_pdf
+  impress_properties: "LibreOffice Impress File, Properties (General and Statistics: location, type, size, modified state, slide count) and Slide, Slide Properties (size); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front (the "front" column, CONTRACT.md section 6). "never": every Impress
+    tool acts through UNO on the document it names, and the window in front stays in front (measured on the VM,
+    tests/test_office_vm.py).
+  impress_write_text: never
+  impress_format_text: never
+  impress_edit_slides: never
+  impress_format_slide: never
+  impress_insert_object: never
+  impress_arrange_object: never
+  impress_save: never
+  impress_properties: never

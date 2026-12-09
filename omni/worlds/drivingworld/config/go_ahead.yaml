@@ -1,0 +1,18 @@
+# Optional caps for billed (live) drives, read by the live gate (src/runtime/run.py live_gate).
+# A live drive always needs the opt-in CALIFORNIAWORLD_LIVE_GO_AHEAD=1 in the environment. With this file empty (as shipped)
+# that is all it needs: no cap, no budget, and the ledger (experiments/live_ledger.jsonl) still records each call.
+# To cap a batch, add entries: a live call must then be covered by an entry (its scenario, level and path) and its
+# budget must fit under the entry's cap after the ledger's spend. An entry looks like this:
+#
+# - who: your name
+#   date: "2027-01-01"
+#   said: what the batch is
+#   scope:
+#     scenarios: [dr-e01, dr-e02]    # the task ids this entry covers
+#     levels: [2]                    # 1 voice only, 2 audio-visual
+#     path: vision                   # text, voice or vision (the path of the assistant model)
+#   cap_usd: 20.00                   # the entry's total
+#   budgets_usd:                     # one call's budget, per task and level
+#     dr-e01: {2: 3.0}
+#     dr-e02: {2: 3.0}
+[]

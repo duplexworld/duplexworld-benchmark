@@ -1,0 +1,2 @@
+<!-- code, voice calls only: basics.md word for word without "on the shared screen", which a voice call does not have. src/prompts/compose.py basics_path picks this file in voice mode. -->
+The coding tools work on the project the way a developer does from an editor and a shell: they read, write, edit and search its files and run commands, and what they fetch comes back to you. A command can be left running in the background. Each file read and each command is also shown in Visual Studio Code. A path without / or ~ is taken from the folder open in Visual Studio Code.

@@ -1,0 +1,201 @@
+# Pedestrian world's one config: identity, the 2D map, the 3D city and machine paths
+
+world:
+  name: pedestrianworld
+  title: Pedestrian world
+  runtime: external
+  entry: runtime.run:run        # the call runtime: src/runtime/run.py 
+  default_scenario: ped_m01
+  label_settings: []
+
+# the two tool-call caps every world has (tau2.worlds.tool_caps): the harness defaults, written out
+tool_caps: {total: 80, per_tool: 20}
+
+# the agent opens the call (tau2.opening): the harness default, scripted where the agent's greeting is recorded
+agent_opening: {enabled: true, mode: scripted}
+
+# The harness's loader asks for a settings block with a true or false audio_visual.  The rest are the
+# page's lever defaults: web/tools/world-settings.mjs reads them, web/vite.config.js builds them into the page
+# (web/src/core/settings.js), and the address still overrides them (?people=, ?traffic=). Change one, then rebuild
+# the page (cd web && npm run build). Only flat number or true/false lines here are read.
+settings:
+  audio_visual: true
+  people: 100                 # the moving crowd round the focus (0 to 1,500)
+  traffic: 0                  # moving vehicles round the focus (0 to 300); 0 is a street with no
+                              # cars at all: none moving and none of the map's parked cars drawn either
+  # the agent frame, what the walker's glasses send (web/tools/walk-capture.mjs reads these)
+  # every walking pace, the walker's and the crowd's, times
+  # this; the walk cycles play as fast (a brisk walk, quickened); signals keep real time. 3 is 5.0 m/s against the real
+  # 1.67 m/s: about 16 s for a short street block (80 m) and 54 s for a long avenue block (270 m)
+  # 3.33 m/s: about 24 s for a short
+  # block and 81 s for a long one. The task oracle (scripts/oracle_route.py world_pace) and the call read this one number;
+  # rebuild web/dist after a change (a call refuses a page built before this file changed)
+  walk_speed_factor: 2
+  # a call's crowd rules (the sidecar's ?calm=1): nobody on the walker's own pavement or within this many
+  # metres of him, and at most this many people seen from his eyes at once (the rest are not drawn)
+  call_people_max_shown: 5
+  call_people_min_m: 8
+  frame_width: 1280           # pixels, the size of every call frame
+  frame_height: 720
+  frame_jpeg_quality: 95      # (was 90)
+  frame_supersample: 2        # drawn at this many times the width and height (2560 by 1440), then scaled down
+  # the glasses' head wobble in First person (web/src/core/cameras.js headWobble): Smart home world's, a 4 cm sideways
+  # sway over 3.0 s, a 1.2 degree turn over 2.6 s and a 0.6 degree nod over 1.9 s, times head_wobble_scale; and while
+  # he walks a step bob of step_bob_cm, peak to peak, once a 0.88 m step (about 1.9 Hz at his 1.67 m/s); ?wobble=0 off
+  head_wobble: true
+  head_wobble_scale: 1.0
+  step_bob_cm: 4
+
+# The real Midtown in 3D (scripts/fetch_elevation.py, scripts/build_city3d.py). The 3D
+# build reads only a copy of a frozen 2D release (releases/<release>/).
+city3d:
+  release: map2d             # the frozen map: 8th Avenue to 1st Avenue, 41st to 50th Street
+  stage: 6                      # the stages built so far (1 ground, 2 roads and pavements, 3 buildings, 4 the walker,
+                                # 5 street things, 6 people and cars); the page draws only those
+  moving_stage: 6               # moving life: the stages built so far (1 the road network and signals, 2 traffic
+                                # moves, 3 the crowd moves, 4 together, 5 in a task, 6 speed and the panel); the title says it
+  # ground height: USGS 3DEP bare-earth DEM (public domain), fetched once over the area's box plus 150 m, at about 1 m
+  # (The file in web/data/elevation, when present, is cut to the map's area plus 350 m; its provenance.json records the cut. The request below is the original download's.)
+  elevation:
+    service: https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage
+    bbox: [-73.99540, 40.73329, -73.96210, 40.77057]   # lon, lat: west, south, east, north
+    size: [2812, 4140]                                 # pixels, about 1.0 m each way
+  heightfield_m: 4              # the ground grid the page and the build share, metres a cell
+  tile_m: 200                   # merged meshes: one per layer per tile this size
+  # the one place these live: the build writes them into public/real/index.json, and the page and its tests read them there
+  grid_deg: 29.0                # the Manhattan street grid is turned this far east of true north (uptown along the avenues)
+  kerb_m: 0.15                  # pavements, medians, plazas and parks stand this far above the road
+  # The credit every city, replay, and demo page shows. OpenStreetMap's ODbL asks for
+  # "© OpenStreetMap contributors".
+  credit: "© OpenStreetMap contributors, NYC Open Data, USGS 3DEP"
+  # the facades (src/city3d/facades.py): mode test (only the test set below, by footprint id) or all
+  facades:
+    mode: all
+    test:
+      - bin1090825   # One Vanderbilt (glass)
+      - bin1036156   # the Chrysler Building (masonry with steel)
+      - bin1035385   # the Graybar Building (masonry)
+      - bin1036185   # the Helmsley Building (masonry)
+      - bin1085630   # the MetLife Building (concrete panels)
+      - bin1035333   # a Murray Hill walk-up: 41 East 41st Street (masonry)
+      - bin1035381   # Grand Central Terminal (stone)
+  # Three zones in the box, each a quadrilateral from street centre-line
+  # crossings (corners: longitude, latitude) with each side pushed out by its own metres (out_m, the side from corner
+  # i to corner i + 1). In plain words: the walker and the crowd move only inside the fence, one block in from the
+  # box's edge; the outer block is scenery to look at; tasks start and end only well inside, two blocks in. The build
+  # writes them into the index (walkable, motion_zone, task_zone) and fences the walk raster and the walk graph.
+  zones:
+    # 8th Avenue to 2nd Avenue, 42nd to 49th Street. In plain words: the walker may
+    # now go west as far as 8th Avenue's inner (east) pavement, so Times Square and Broadway are walkable. The fence streets
+    # and both their pavements are walkable (out to half their right of way: 2nd Avenue and 42nd Street 100 ft, 49th Street
+    # 60 ft). The west side lies on 8th Avenue's centre line (the drawn map's edge) pushed IN by 10 m: 8th Avenue's roadway
+    # (its kerb is 10.8 m east of the centre line) and the map's edge are not walkable, its east pavement is. Crossings over
+    # 8th Avenue stay dropped (the map ends there). Before: 7th Avenue, pushed out 15.5 m .
+    walkable:
+      what: "8th Avenue (its inner, east pavement) to 2nd Avenue, 42nd to 49th Street, the fence streets and both their pavements included, 8th Avenue's roadway not"
+      corners:
+        - [-73.986571, 40.761660]   # 8th Avenue and W 49th Street
+        - [-73.968979, 40.754259]   # 2nd Avenue and E 49th Street
+        - [-73.972205, 40.749831]   # 2nd Avenue and E 42nd Street
+        - [-73.989792, 40.757242]   # 8th Avenue and W 42nd Street
+      out_m: [9.5, 15.5, 15.5, -10.0]   # 49th Street, 2nd Avenue, 42nd Street, 8th Avenue (negative: pulled in off the roadway)
+    # no person spawns, walks or stands outside this (the crowd's walk graph and the map's standing people are cut
+    # to it): the same as walkable
+    motion_zone: walkable
+    # every task's start and destination lie inside this, two blocks in from the box's edge: 6th Avenue to 3rd
+    # Avenue, 43rd to 48th Street, on the centre lines (scripts/validate_task_zone.py)
+    task_zone:
+      what: "6th Avenue to 3rd Avenue, 43rd to 48th Street, on the centre lines"
+      corners:
+        - [-73.981342, 40.758654]   # 6th Avenue and W 48th Street
+        - [-73.971678, 40.754578]   # 3rd Avenue and E 48th Street
+        - [-73.973960, 40.751449]   # 3rd Avenue and E 43rd Street
+        - [-73.983626, 40.755525]   # 6th Avenue and W 43rd Street
+      out_m: [0, 0, 0, 0]
+    # the Hard-only task zone. A Hard task's start and stops may lie anywhere in this
+    # (Easy and Medium stay in task_zone, which this contains): from half a block west of 7th Avenue (the middle of the
+    # 7th to 8th Avenue block, on its 43rd and 48th Street lines, so Duffy Square and Broadway up to W 47th are inside) to
+    # 3rd Avenue, 43rd to 48th Street, on the centre lines (scripts/validate_task_zone.py, src/tasks_ped.py)
+    hard_zone:
+      what: "half a block west of 7th Avenue (mid-block between 8th and 7th) to 3rd Avenue, 43rd to 48th Street, on the centre lines; Hard tasks only"
+      corners:
+        - [-73.985598, 40.760449]   # mid-block between 8th and 7th Avenue, on the W 48th Street line
+        - [-73.971678, 40.754578]   # 3rd Avenue and E 48th Street
+        - [-73.973960, 40.751449]   # 3rd Avenue and E 43rd Street
+        - [-73.987879, 40.757318]   # mid-block between 8th and 7th Avenue, on the W 43rd Street line
+      out_m: [0, 0, 0, 0]
+  # where the viewer is served (README.md, "View the city": web/tools/serve.mjs on 127.0.0.1 only)
+  viewer_url: {url: "http://127.0.0.1:8951/", env: PEDESTRIANWORLD_CITY3D_URL}
+  # stage 3: a door with a small sign where each task ends or stops, on the building at its crossing; `side` says
+  # which corner when the place is a real one (Manhattan grid directions from the crossing: north is uptown).
+  #
+  doors: {}
+
+# Machine paths: `path` (absolute, or relative to the world folder; empty means "find it"), overridden by the
+# environment variable `env`.
+paths:
+  node: {path: "", env: PEDESTRIANWORLD_NODE}         # Node 20 or newer; empty: the node on PATH
+  web: {path: web, env: PEDESTRIANWORLD_WEB}          # the 3D city (npm ci and a build: scripts/setup_web.sh)
+  open_data: {path: web/data/open, env: PEDESTRIANWORLD_OPEN_DATA}   # the open data snapshots
+  releases: {path: releases, env: PEDESTRIANWORLD_RELEASES}          # frozen 2D maps (map2d)
+  elevation: {path: web/data/elevation, env: PEDESTRIANWORLD_ELEVATION}     # the DEM's provenance and raw/
+  release_copy: {path: web/data/real, env: PEDESTRIANWORLD_RELEASE_COPY}    # the copy of the release the 3D build reads
+  city3d_data: {path: web/public/real, env: PEDESTRIANWORLD_CITY3D_DATA}    # the built city's tiles and data (gitignored)
+  city3d_page: {path: build/city3d, env: PEDESTRIANWORLD_CITY3D_PAGE}  # the page built with a relative base (scripts/build_city3d.py --page)
+  # call records on the persistent disk, the shared ledger of this world's billed calls,
+  # ffmpeg for the replay videos, and the review pages' folder
+  experiments: {path: experiments, env: PEDESTRIANWORLD_EXPERIMENTS}
+  spend_ledger: {path: experiments/spend.tsv, env: PEDESTRIANWORLD_SPEND_LEDGER}
+  ffmpeg: {path: "", env: PEDESTRIANWORLD_FFMPEG}
+
+# One call . In plain words: how the assistant hears and sees the
+# walker, who the user is, how long a call may run and what it may cost. A run changes these only with --set or the
+# runner's flags; the user's voice comes from tau2.user.voices (Jessica), never from here.
+call:
+  model: models/gemini-3.8-live     # the assistant; --model gpt-live-1-azastra-medium runs GPT Live on its local bridge
+  voice: Kore                       # Gemini's prebuilt voice (a bridge model ignores it)
+  video_fps: 1.0                    # agent frames a second (1280 by 720, JPEG 95, the HUD drawn on)
+  media_resolution: MEDIA_RESOLUTION_HIGH
+  # the call's time cap is not set here: the runtime reads tau2.worlds.call_caps.call_cap_s("pedestrianworld"), 600 s,
+  # or a per-world exception named there by the project (one line, CAP_EXCEPTIONS)
+  budget_usd: null                  # no per-call money cap
+  ledger_reserve_usd: 3.0           # reserved on the ledger before a live call starts 
+  text_ledger_reserve_usd: 3.0      # a text call's reserve on the ledger, checked before the call starts only
+  # Corner to corner is the world's one street mode. There is no per-call spend limit: the only per-call cap is the 600 s call cap, and a stage not reached at it is the agent's NO. `--stop-usd` stays an explicit operator option, off unless passed.
+  ledger_cap_runs: 1000              # a batch of the whole set runs overnight
+  ledger_cap_usd: 2000.0             # the only per-call limit stays the 600 s call cap
+  steady_mic: false                 # true makes the user's microphone a steady stream (src/call/micstream.py, latency block); OFF until a live voice call shows frames at least 95 percent of seconds and a send lag median under 1.5 s (av_readiness 6); free dry runs cannot show it
+  stall_watchdog_s: 45.0            # no server message this long while a reply is owed: the call ends as a stall
+  compression: {trigger_tokens: 110000, target_tokens: 60000}
+  vad: {start_sensitivity: START_SENSITIVITY_HIGH, end_sensitivity: END_SENSITIVITY_HIGH, prefix_padding_ms: 100, silence_duration_ms: 600}
+  user_gap_s: 1.0                   # the user's reply is due once the assistant has been quiet this long (Tau Voice)
+  seed: 1                           # the city's random seed (the crowd), recorded; a replay uses the call's
+  warmup_ticks: 72                  # world ticks (1/24 s) before the call's clock starts: the camera settles
+#  the listening walker: the shared
+# listening layer (tau2.user.listening), as Computer use world and Smart home world: after each sentence of the assistant's, the auxiliary
+# LLM picks his sound (mm-hm, okay, or nothing) and the VAP ears say when there is room; he says it over the assistant. Voice
+# calls only (src/call/duplex_user.py); enabled: false is the walker who speaks only in his turns, as before.
+duplex:
+  enabled: true
+  backchannel: true
+  cut_in: false                    # the "agent is wrong" cut-in: the walker's user model has no cut-in line yet
+  yield_on_overlap: false          # he does not stop his own line when talked over (his lines carry the task's requests)
+  ears: auto                       # vap live (the sidecar, $LAB_VAP_URL or 127.0.0.1:8890), stub offline
+  aux: auto                        # the auxiliary LLM: the user section's line model (Luna, Astra fallback) live, stub offline
+  aux_llm: {timeout_s: 5.0, max_completion_tokens: 200}   # over the user section's model, route and prices
+  vap_url: null
+  bc_hold_s: 3.0                   # a backchannel the server took as a turn: his next line waits for the assistant to go on, at most this long
+  stub_window_s: 1.2               # offline ears: room for a sound for this long after each finished sentence
+user:
+  # the user simulator's line model (GPT-6 Luna on our Azure eu2 resource, effort none) and its fallback (tau2.user.fallback)
+  model: azure/responses/gpt-6-luna
+  api_base: https://speech-ai-eu2-resource.services.ai.azure.com
+  fallback_model: azure/responses/gpt-6-astra
+  reasoning_effort: none
+  timeout_s: 12.0
+  max_completion_tokens: 800
+  tts_model: eleven_v4_turbo        # tau2.user.spoken_lines TTS_MODELS_USD_PER_1K
+  frame_to_user: true               # the user's clean glasses frame (no HUD) goes with each decision, at low detail
+  prices:                           # USD per 1M tokens (in, out): Luna booked at the OpenRouter rate, as Smart home world does
+    azure/responses/gpt-6-luna: {in: 0.10, out: 0.50}
+    azure/responses/gpt-6-astra: {in: 10.0, out: 50.0}

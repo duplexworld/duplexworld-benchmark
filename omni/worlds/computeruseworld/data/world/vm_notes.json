@@ -1,0 +1,1025 @@
+{
+ "schema": {
+  "version": "calcworld-vm-notes-1",
+  "fields": {
+   "image_digest": "docker image digest or qcow2 sha256 of the OSWorld VM image (host side)",
+   "osworld_commit": "OSWorld git commit the server runs (host side)",
+   "lo_version": "calc_ops ping lo_version",
+   "window_title": "wmctrl -l line of the Calc window (7.3: ' - ', 24.2: em dash)",
+   "python3": "/usr/bin/python3 version",
+   "python3_uno": "{importable, uno_file}",
+   "calc_ops_ping": "calc_ops ping ok + version",
+   "lo_behaviour": "summary of probe_lo_behaviour.py (formula grammar, fill, sort references)",
+   "screenshot_local_grab": "{source, p50_ms, p95_ms, n, size}: PIL ImageGrab inside the VM/host display",
+   "ui_rects": "calc_ops ui_rect for sheet_tabs, grid, formula_bar, name_box, document (screen px)",
+   "e1": "calc_ops cell_to_screen(Orders!E1): rect, center, aim (50% x / 25% y)",
+   "notify_check": "notify.py check: server information, capabilities (persistence)",
+   "gnome_show_banners": "gsettings get org.gnome.desktop.notifications show-banners",
+   "dbus_session_bus_address": "bus used by notify.py",
+   "display": "X display",
+   "cursor_sprite": "{size, hotspot} from XFixesGetCursorImage via OSWorld pyxcursor",
+   "notify": "probe_notify.py per backend: banner_rect, mask_rect (padded 24 px), residual_rect, first_visible_ms, persisted_all_frames",
+   "qcow2": "{path, sha256, size_bytes, mtime}: the private disk copy the container mounts read only (host side)",
+   "measured_at": "when this block was assembled from experiments/world/vm_evidence (ISO 8601 with offset)",
+   "ui_rects_first_launch": "ui_rects in the first soffice launch after a fresh boot (two LibreOffice infobars push the grid down 80 px); every episode starts from a fresh container",
+   "e1_first_launch": "cell_to_screen(Orders!E1) in the first launch after a fresh boot",
+   "screen": "/screen_size of the VM server",
+   "tools": "presence of xdotool, wmctrl, gdbus, gsettings, notify-send, xwininfo, ImageMagick import, scrot",
+   "server": "OSWorld server in the image: routes, source sha256, differences from the pinned clone",
+   "hazards": "apparatus hazards found with the evidence file and the candidate mitigation"
+  },
+  "host_side": {
+   "screenshot_endpoint_latency_ms": "GET /screenshot p50/p95 over 20 serial calls (one in flight)",
+   "cursor_drawn_in_screenshot": "template match of cursor_sprite at the E1 aim point in /screenshot",
+   "run_python_latency_ms": "per calc_ops op through POST /run_python (read return_code and the JSON ok)",
+   "mask_rect_source": "path of the vm_notes.json used by InfraGate for the user-frame mask"
+  }
+ },
+ "measured_vm": {
+  "measured_at": "2026-10-13T02:25:47+0000",
+  "image_digest": "happysixd/osworld-docker@sha256:0e6497a9295647cf05bf2b2af522fdd79bdeba2737595259cab310a3bcf6baa9 sha256:fe8d9a5e5ad6c593d059887ea2c790481b3f32dd42fa961f2441cdbbe2c70cf4",
+  "osworld_commit": "b138d348256078fa634fc3b73567a7337c793e6b (host clone third_party/OSWorld; the image runs its own older server copy, see server)",
+  "qcow2": {
+   "path": "var/tau2av_vm/Ubuntu.qcow2",
+   "size_bytes": 24460197888,
+   "mtime": "2026-10-13T01:18:29+0000",
+   "sha256": "6bf667a852b3c307f61d9f09c42559351f45e0607e428b4997becf534cf4d313",
+   "sha256_source": "var/tau2av_vm/Ubuntu.qcow2.sha256"
+  },
+  "lo_version": "LibreOffice 7.3.7.2",
+  "window_title": "Orders.xlsx - LibreOffice Calc",
+  "python3": "3.10.12",
+  "python3_uno": {
+   "importable": true,
+   "uno_file": "/usr/lib/python3/dist-packages/uno.py",
+   "error": null
+  },
+  "calc_ops_ping": {
+   "ok": true,
+   "calc_ops": "calc_ops-2.0",
+   "error": null
+  },
+  "lo_behaviour": {
+   "file": "lo_behaviour_vm.json",
+   "setFormula_rejects_excel_syntax": true,
+   "xl_english_parses_excel_syntax": true,
+   "fillSeries_simple_copies": true,
+   "update_reference_on_sort_default": false,
+   "same_row_formulas_correct_after_sort": true
+  },
+  "screenshot_local_grab": {
+   "source": "PIL.ImageGrab",
+   "n": 20,
+   "p50_ms": 10.7,
+   "p95_ms": 11.6,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "ui_rects": {
+   "sheet_tabs": [
+    213,
+    1034,
+    104,
+    25
+   ],
+   "grid": [
+    111,
+    226,
+    1738,
+    796
+   ],
+   "formula_bar": [
+    70,
+    167,
+    1791,
+    39
+   ],
+   "name_box": {
+    "error": "not_found: name box not in the accessibility tree"
+   },
+   "document": [
+    70,
+    167,
+    1850,
+    892
+   ]
+  },
+  "ui_rects_first_launch": {
+   "sheet_tabs": [
+    213,
+    1034,
+    104,
+    25
+   ],
+   "grid": [
+    111,
+    306,
+    1738,
+    716
+   ],
+   "formula_bar": [
+    70,
+    167,
+    1791,
+    39
+   ],
+   "name_box": {
+    "error": "not_found: name box not in the accessibility tree"
+   },
+   "document": [
+    70,
+    167,
+    1850,
+    892
+   ]
+  },
+  "e1": {
+   "rect": [
+    517,
+    226,
+    99,
+    20
+   ],
+   "center": [
+    567,
+    236
+   ],
+   "aim": [
+    567,
+    231
+   ],
+   "aim_frac": [
+    0.5,
+    0.25
+   ],
+   "zoom": 100
+  },
+  "e1_first_launch": {
+   "rect": [
+    517,
+    306,
+    99,
+    20
+   ],
+   "center": [
+    567,
+    316
+   ],
+   "aim": [
+    567,
+    311
+   ],
+   "aim_frac": [
+    0.5,
+    0.25
+   ]
+  },
+  "notify_check": {
+   "ok": true,
+   "server": "('gnome-shell', 'GNOME', '42.9', '1.2')",
+   "capabilities": "(['actions', 'body', 'body-markup', 'icon-static', 'persistence', 'sound'],)",
+   "persistence": true,
+   "bus": "unix:path=/run/user/1000/bus",
+   "display": ":0",
+   "backend": "gdbus",
+   "cmd": "check",
+   "ms": 15.7
+  },
+  "gnome_show_banners": "true",
+  "dbus_session_bus_address": "unix:path=/run/user/1000/bus",
+  "display": ":0",
+  "cursor_sprite": {
+   "size": [
+    24,
+    24
+   ],
+   "hotspot": [
+    4,
+    4
+   ],
+   "note": "OSWorld pastes the sprite top-left at the pointer (hotspot ignored)"
+  },
+  "notify": {
+   "gdbus": {
+    "backend": "gdbus",
+    "title": "Priya Shah",
+    "body": "Quick fix: my North order should be 40 units, not 4. Typo on my side!",
+    "threshold": 24,
+    "pad_px": 24,
+    "measured_at": "2026-10-13T09:30:49",
+    "noise_rect": null,
+    "show": {
+     "ok": true,
+     "id": 3,
+     "ms": 18.3,
+     "error": null,
+     "bus": "unix:path=/run/user/1000/bus",
+     "display": ":0"
+    },
+    "close": {
+     "ok": true,
+     "ms": 11.3,
+     "error": null
+    },
+    "frames": [
+     {
+      "t_ms": 588,
+      "rect": [
+       744,
+       31,
+       501,
+       94
+      ]
+     },
+     {
+      "t_ms": 1124,
+      "rect": [
+       744,
+       31,
+       501,
+       94
+      ]
+     },
+     {
+      "t_ms": 1659,
+      "rect": [
+       744,
+       31,
+       501,
+       94
+      ]
+     },
+     {
+      "t_ms": 2237,
+      "rect": [
+       744,
+       31,
+       501,
+       94
+      ]
+     },
+     {
+      "t_ms": 2767,
+      "rect": [
+       744,
+       31,
+       501,
+       94
+      ]
+     },
+     {
+      "t_ms": 3309,
+      "rect": [
+       744,
+       31,
+       501,
+       94
+      ]
+     }
+    ],
+    "first_visible_ms": 588,
+    "persisted_all_frames": true,
+    "banner_rect": [
+     744,
+     31,
+     501,
+     94
+    ],
+    "residual_rect": null,
+    "mask_rect": [
+     720,
+     7,
+     549,
+     142
+    ],
+    "screen": [
+     1920,
+     1080
+    ],
+    "ok": true,
+    "trials": {
+     "n": 5,
+     "n_pass": 5,
+     "first_visible_ms": [
+      1295,
+      648,
+      648,
+      1299,
+      649
+     ],
+     "persisted_s": [
+      20.58,
+      21.2,
+      21.19,
+      20.55,
+      21.2
+     ],
+     "residual_after_close": [
+      null,
+      null,
+      [
+       1030,
+       8,
+       8,
+       10
+      ],
+      null,
+      [
+       1030,
+       8,
+       8,
+       10
+      ]
+     ],
+     "union_banner_and_residual_rect": [
+      744,
+      8,
+      501,
+      117
+     ],
+     "mask_rect_padded_24": [
+      720,
+      0,
+      549,
+      149
+     ],
+     "source": "experiments/world/vm_evidence/notify_trials.json"
+    },
+    "notif_banner_rect": [
+     744,
+     31,
+     501,
+     94
+    ],
+    "mask_rect_used": [
+     720,
+     0,
+     549,
+     149
+    ],
+    "blocked_while_update_banner_stands": {
+     "first_visible_ms": null,
+     "banner_rect": null,
+     "source": "experiments/world/vm_evidence/notify_probe_gdbus_blocked_by_update_banner.json"
+    }
+   },
+   "infobar": {
+    "backend": "infobar",
+    "title": "Priya Shah",
+    "body": "Quick fix: my North order should be 40 units, not 4. Typo on my side!",
+    "threshold": 24,
+    "pad_px": 24,
+    "measured_at": "2026-10-13T10:25:30",
+    "prime": {
+     "ok": true,
+     "id": "calcworld_notify",
+     "appended": true,
+     "backend": "infobar",
+     "cmd": "prime",
+     "ms": 69.7
+    },
+    "grid_shift_px": 38,
+    "infobar_band_rect": [
+     70,
+     206,
+     1850,
+     38
+    ],
+    "noise_rect": null,
+    "show": {
+     "ok": true,
+     "id": "calcworld_notify",
+     "ms": 60.1,
+     "error": null,
+     "bus": null,
+     "display": null
+    },
+    "close": {
+     "ok": true,
+     "ms": 82.9,
+     "error": null
+    },
+    "frames": [
+     {
+      "t_ms": 631,
+      "rect": [
+       111,
+       218,
+       528,
+       16
+      ]
+     },
+     {
+      "t_ms": 1166,
+      "rect": [
+       111,
+       218,
+       528,
+       16
+      ]
+     },
+     {
+      "t_ms": 1699,
+      "rect": [
+       111,
+       218,
+       528,
+       16
+      ]
+     },
+     {
+      "t_ms": 2234,
+      "rect": [
+       111,
+       218,
+       528,
+       16
+      ]
+     },
+     {
+      "t_ms": 2763,
+      "rect": [
+       111,
+       218,
+       528,
+       16
+      ]
+     },
+     {
+      "t_ms": 3305,
+      "rect": [
+       111,
+       218,
+       528,
+       16
+      ]
+     }
+    ],
+    "first_visible_ms": 631,
+    "persisted_all_frames": true,
+    "banner_rect": [
+     111,
+     218,
+     528,
+     16
+    ],
+    "residual_rect": null,
+    "mask_rect": [
+     66,
+     202,
+     1854,
+     46
+    ],
+    "screen": [
+     1920,
+     1080
+    ],
+    "ok": true,
+    "unprime": {
+     "ok": true,
+     "id": "calcworld_notify",
+     "removed": true,
+     "backend": "infobar",
+     "cmd": "close",
+     "ms": 58.4
+    }
+   }
+  },
+  "screen": {
+   "height": 1080,
+   "width": 1920
+  },
+  "tools": [
+   "xdotool MISSING",
+   "wmctrl /usr/bin/wmctrl",
+   "gdbus /usr/bin/gdbus",
+   "gsettings /usr/bin/gsettings",
+   "notify-send /usr/bin/notify-send",
+   "xwininfo /usr/bin/xwininfo",
+   "xrandr /usr/bin/xrandr",
+   "import MISSING",
+   "scrot MISSING"
+  ],
+  "server": {
+   "routes": [
+    "/setup/execute",
+    "/execute",
+    "/setup/execute_with_verification",
+    "/execute_with_verification",
+    "/setup/launch",
+    "/screenshot",
+    "/terminal",
+    "/accessibility",
+    "/screen_size",
+    "/window_size",
+    "/desktop_path",
+    "/wallpaper",
+    "/list_directory",
+    "/file",
+    "/setup/upload",
+    "/platform",
+    "/cursor_position",
+    "/setup/change_wallpaper",
+    "/setup/download_file",
+    "/setup/open_file",
+    "/setup/activate_window",
+    "/setup/close_window",
+    "/start_recording",
+    "/end_recording",
+    "/run_python",
+    "/run_bash_script"
+   ],
+   "source_sha256": "41376a5c4f0b68ed7bbbbcc73ece60427f4a58dd8bd4710176f9911de726339e",
+   "differs_from_clone": [
+    "Xcursor not used as a context manager and pyxcursor.py has no close(): one X client leaks per /screenshot",
+    "screen_size and window_size do not close their Xlib display",
+    "open_file timeout message"
+   ],
+   "run_python": "key return_code, 30 s timeout, /usr/bin/python3 on a temp file",
+   "execute": "key returncode, 120 s timeout",
+   "flask_debug_mode": true
+  },
+  "host_side": {
+   "screenshot_endpoint_latency_ms": {
+    "serial_100": {
+     "n": 100,
+     "p50_ms": 609.1,
+     "p90_ms": 612.3,
+     "p95_ms": 616.7,
+     "max_ms": 621.0,
+     "mean_ms": 609.8,
+     "failures": 0
+    },
+    "fps2_60s": {
+     "n": 99,
+     "p50_ms": 609.3,
+     "p90_ms": 612.5,
+     "p95_ms": 614.6,
+     "max_ms": 815.8,
+     "mean_ms": 612.0,
+     "failures": 0,
+     "frames": 99,
+     "max_gap_s": 0.816
+    },
+    "unpatched_server_serial_100": {
+     "n": 100,
+     "p50_ms": 609.1,
+     "p90_ms": 612.1,
+     "p95_ms": 613.3,
+     "max_ms": 637.7,
+     "mean_ms": 609.9,
+     "failures": 0
+    },
+    "cause": "PNG encode at default compression in the server, about 586 ms of the 610 ms (evidence/capture_latency.json)"
+   },
+   "cursor_drawn_in_screenshot": {
+    "n_pass": 10,
+    "n": 10,
+    "max_err_px": 0,
+    "hotspot": [
+     4,
+     4
+    ],
+    "note": "match position is the sprite top-left; the server pastes it at the pointer (hotspot ignored), so the drawn tip sits at pointer + hotspot"
+   },
+   "run_python_latency_ms": {
+    "ping": {
+     "p50_ms": 100.4,
+     "p95_ms": 102.5,
+     "n": 20
+    },
+    "write_range": {
+     "p50_ms": 156.7,
+     "p95_ms": 160.5,
+     "n": 20
+    },
+    "fill_down": {
+     "p50_ms": 224.2,
+     "p95_ms": 235.0,
+     "n": 20
+    },
+    "sort_range": {
+     "p50_ms": 206.8,
+     "p95_ms": 217.1,
+     "n": 20
+    },
+    "add_sheet": {
+     "p50_ms": 214.9,
+     "p95_ms": 227.2,
+     "n": 20
+    },
+    "show_sheet": {
+     "p50_ms": 137.8,
+     "p95_ms": 143.4,
+     "n": 20
+    },
+    "rename_sheet": {
+     "p50_ms": 191.6,
+     "p95_ms": 199.0,
+     "n": 20
+    },
+    "save_workbook": {
+     "p50_ms": 794.5,
+     "p95_ms": 808.1,
+     "n": 20
+    },
+    "read_cells": {
+     "p50_ms": 319.6,
+     "p95_ms": 332.3,
+     "n": 20
+    },
+    "get_view": {
+     "p50_ms": 191.3,
+     "p95_ms": 202.9,
+     "n": 20
+    },
+    "cell_to_screen": {
+     "p50_ms": 109.9,
+     "p95_ms": 113.7,
+     "n": 20
+    },
+    "state_snapshot": {
+     "p50_ms": 462.7,
+     "p95_ms": 479.1,
+     "n": 20
+    },
+    "ui_rect": {
+     "p50_ms": 276.6,
+     "p95_ms": 286.8,
+     "n": 20
+    },
+    "heal": {
+     "p50_ms": 92.7,
+     "p95_ms": 95.3,
+     "n": 20
+    }
+   },
+   "mask_rect_source": "data/world/vm_notes.json measured_vm.notify.gdbus.mask_rect_used"
+  },
+  "hazards": [
+   {
+    "id": "x_client_leak",
+    "fact": "the image's /screenshot leaks one X client per call; after 232 calls from a fresh server Xorg refuses clients, the server exits and systemd restarts it, killing soffice (KillMode=control-group)",
+    "evidence": "evidence/x_client_leak.json",
+    "mitigation": "upload the pinned clone's server/pyxcursor.py and restart the server before soffice starts (evidence/x_client_leak_fix.json)"
+   },
+   {
+    "id": "update_banner",
+    "fact": "snap-store posts a critical 'Software Updates Available to Download' banner within about 30 s of boot; while it stands, the B3 banner never shows",
+    "evidence": "evidence/notify_probe_gdbus_blocked_by_update_banner.json",
+    "mitigation": "stop snap-store and dismiss banners through the message tray before the episode (prep)"
+   },
+   {
+    "id": "stale_window_origin",
+    "fact": "right after launch and maximize, LibreOffice 7.3 reports screen coordinates 25 px too high (cell_to_screen and ui_rect) until the pointer moves inside its window",
+    "evidence": "evidence/lo_window_offset_trigger.json",
+    "mitigation": "park the pointer inside the window after setup and verify (settle)"
+   },
+   {
+    "id": "first_launch_infobars",
+    "fact": "the first soffice launch after a fresh boot shows two LibreOffice infobars (Get involved, Donate) that push the grid down 80 px",
+    "evidence": "evidence/geometry_first_launch.json",
+    "mitigation": "none needed for geometry (read live); record which layout the episode had"
+   }
+  ],
+  "status": "measured on the real image"
+ },
+ "measured_local": {
+  "collected_at": "2026-10-12T18:25:02",
+  "lo_version": "LibreOffice 24.2.7.2",
+  "calc_ops_ping": {
+   "ok": true,
+   "calc_ops": "calc_ops-2.0",
+   "error": null
+  },
+  "window_title": "Orders.xlsx \u2014 LibreOffice Calc",
+  "python3": "3.13.16",
+  "python3_uno": {
+   "importable": true,
+   "uno_file": "/usr/lib/python3/dist-packages/uno.py",
+   "error": null
+  },
+  "lo_behaviour": {
+   "file": "lo_behaviour_local.json",
+   "setFormula_rejects_excel_syntax": true,
+   "xl_english_parses_excel_syntax": true,
+   "fillSeries_simple_copies": true,
+   "update_reference_on_sort_default": false,
+   "same_row_formulas_correct_after_sort": true
+  },
+  "screenshot_local_grab": {
+   "source": "PIL.ImageGrab",
+   "n": 20,
+   "p50_ms": 14.8,
+   "p95_ms": 21.2,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "ui_rects": {
+   "sheet_tabs": [
+    123,
+    1035,
+    99,
+    21
+   ],
+   "grid": [
+    33,
+    147,
+    1825,
+    872
+   ],
+   "formula_bar": [
+    0,
+    96,
+    1874,
+    34
+   ],
+   "name_box": [
+    4,
+    98,
+    137,
+    26
+   ],
+   "document": [
+    0,
+    96,
+    1920,
+    960
+   ]
+  },
+  "e1": {
+   "rect": [
+    383,
+    147,
+    85,
+    20
+   ],
+   "center": [
+    425,
+    157
+   ],
+   "aim": [
+    425,
+    152
+   ],
+   "aim_frac": [
+    0.5,
+    0.25
+   ],
+   "zoom": 100
+  },
+  "notify_check": {
+   "ok": true,
+   "server": "('calcworld-mock', 'calcworld', '1', '1.2')",
+   "capabilities": "(['body', 'persistence'],)",
+   "persistence": true,
+   "bus": "unix:path=/tmp/dbus-uUF8oamfxk,guid=f72bdcf97a1af6ebe82761f36acd5e0d",
+   "display": ":99",
+   "backend": "gdbus",
+   "cmd": "check",
+   "ms": 12.9
+  },
+  "gnome_show_banners": "true",
+  "dbus_session_bus_address": "unix:path=/tmp/dbus-uUF8oamfxk,guid=f72bdcf97a1af6ebe82761f36acd5e0d",
+  "display": ":99",
+  "cursor_sprite": {
+   "size": [
+    24,
+    24
+   ],
+   "hotspot": [
+    3,
+    1
+   ],
+   "note": "OSWorld pastes the sprite top-left at the pointer (hotspot ignored)"
+  },
+  "notify": {
+   "gdbus": {
+    "backend": "gdbus",
+    "title": "Priya Shah",
+    "body": "Quick fix: my North order should be 40 units, not 4. Typo on my side!",
+    "threshold": 24,
+    "pad_px": 24,
+    "measured_at": "2026-10-12T18:25:05",
+    "noise_rect": null,
+    "show": {
+     "ok": true,
+     "id": 4,
+     "ms": 9.6,
+     "error": null,
+     "bus": "unix:path=/tmp/dbus-uUF8oamfxk,guid=f72bdcf97a1af6ebe82761f36acd5e0d",
+     "display": ":99"
+    },
+    "close": {
+     "ok": true,
+     "ms": 65.6,
+     "error": null
+    },
+    "frames": [
+     {
+      "t_ms": 603,
+      "rect": [
+       660,
+       40,
+       600,
+       100
+      ]
+     },
+     {
+      "t_ms": 1141,
+      "rect": [
+       660,
+       40,
+       600,
+       100
+      ]
+     },
+     {
+      "t_ms": 1679,
+      "rect": [
+       660,
+       40,
+       600,
+       100
+      ]
+     },
+     {
+      "t_ms": 2217,
+      "rect": [
+       660,
+       40,
+       600,
+       100
+      ]
+     },
+     {
+      "t_ms": 2758,
+      "rect": [
+       660,
+       40,
+       600,
+       100
+      ]
+     },
+     {
+      "t_ms": 3304,
+      "rect": [
+       660,
+       40,
+       600,
+       100
+      ]
+     }
+    ],
+    "first_visible_ms": 603,
+    "persisted_all_frames": true,
+    "banner_rect": [
+     660,
+     40,
+     600,
+     100
+    ],
+    "residual_rect": null,
+    "mask_rect": [
+     636,
+     16,
+     648,
+     148
+    ],
+    "screen": [
+     1920,
+     1080
+    ],
+    "ok": true
+   },
+   "infobar": {
+    "backend": "infobar",
+    "title": "Priya Shah",
+    "body": "Quick fix: my North order should be 40 units, not 4. Typo on my side!",
+    "threshold": 24,
+    "pad_px": 24,
+    "measured_at": "2026-10-12T18:26:03",
+    "prime": {
+     "ok": true,
+     "id": "calcworld_notify",
+     "appended": true,
+     "backend": "infobar",
+     "cmd": "prime",
+     "ms": 45.9
+    },
+    "grid_shift_px": 38,
+    "infobar_band_rect": [
+     0,
+     130,
+     1920,
+     38
+    ],
+    "noise_rect": null,
+    "show": {
+     "ok": true,
+     "id": "calcworld_notify",
+     "ms": 48.3,
+     "error": null,
+     "bus": null,
+     "display": null
+    },
+    "close": {
+     "ok": true,
+     "ms": 43.6,
+     "error": null
+    },
+    "frames": [
+     {
+      "t_ms": 655,
+      "rect": [
+       41,
+       143,
+       424,
+       13
+      ]
+     },
+     {
+      "t_ms": 1194,
+      "rect": [
+       41,
+       143,
+       424,
+       13
+      ]
+     },
+     {
+      "t_ms": 1732,
+      "rect": [
+       41,
+       143,
+       424,
+       13
+      ]
+     },
+     {
+      "t_ms": 2279,
+      "rect": [
+       41,
+       143,
+       424,
+       13
+      ]
+     },
+     {
+      "t_ms": 2819,
+      "rect": [
+       41,
+       143,
+       424,
+       13
+      ]
+     },
+     {
+      "t_ms": 3360,
+      "rect": [
+       41,
+       143,
+       424,
+       13
+      ]
+     }
+    ],
+    "first_visible_ms": 655,
+    "persisted_all_frames": true,
+    "banner_rect": [
+     41,
+     143,
+     424,
+     13
+    ],
+    "residual_rect": null,
+    "mask_rect": [
+     0,
+     126,
+     1920,
+     46
+    ],
+    "screen": [
+     1920,
+     1080
+    ],
+    "ok": true,
+    "unprime": {
+     "ok": true,
+     "id": "calcworld_notify",
+     "removed": true,
+     "backend": "infobar",
+     "cmd": "close",
+     "ms": 42.0
+    }
+   }
+  },
+  "environment": "local container: Ubuntu 24.04, Xvfb :99 1920x1080 + openbox, LibreOffice 24.2.7.2 (gen VCL), mock notification daemon (vm/testing/mock_notifyd.py) instead of gnome-shell",
+  "calc_ops_latency_ms": "see latency_local.json",
+  "safety_tests": "see test_safety_result.json"
+ }
+}

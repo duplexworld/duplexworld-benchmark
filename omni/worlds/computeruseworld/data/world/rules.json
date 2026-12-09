@@ -1,0 +1,59 @@
+{
+ "rules": [
+  {
+   "type": "sheet_name"
+  },
+  {
+   "type": "sheet_data",
+   "sheet_idx0": "RNOrders",
+   "sheet_idx1": "ENOrders"
+  },
+  {
+   "type": "check_cell",
+   "sheet_idx": "RNOrders",
+   "coordinate": "G1",
+   "props": {
+    "value": {
+     "method": "eq",
+     "ref": "Revenue"
+    }
+   }
+  },
+  {
+   "type": "check_cell",
+   "sheet_idx": "RNOrders",
+   "coordinate": "H1",
+   "props": {
+    "value": {
+     "method": "eq",
+     "ref": "Discount"
+    }
+   }
+  },
+  {
+   "type": "check_cell",
+   "sheet_idx": "RNOrders",
+   "coordinate": "I1",
+   "props": {
+    "value": {
+     "method": "eq",
+     "ref": "Big Order"
+    }
+   }
+  }
+ ],
+ "rule_ids": [
+  "R0",
+  "R1",
+  "R2",
+  "R3",
+  "R4"
+ ],
+ "rule_labels": [
+  "sheet_name == [Orders]",
+  "sheet_data Orders A1:I37 (values, row order, headers, no stray cells)",
+  "check_cell Orders!G1 value eq 'Revenue'",
+  "check_cell Orders!H1 value eq 'Discount'",
+  "check_cell Orders!I1 value eq 'Big Order'"
+ ]
+}

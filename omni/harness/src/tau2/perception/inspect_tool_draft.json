@@ -1,0 +1,59 @@
+{
+  "_status": "DRAFT for the project's approval (X9, docs/INSPECT_TOOL.md). Not referenced by any world, setup or tools file; nothing here reaches the agent until a world wires it behind inspect.enabled.",
+  "_shape": "the Gemini Live tools list shape of calcworld/sheets/agent/tools_arm_*.json: one entry with functionDeclarations",
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "inspect",
+          "description": "Look again, closely, at the video you have already received. Every video frame you were sent is kept, so you can look back at an earlier moment as well as the latest one. Returns exact close-ups cut from those frames and enlarged so small text, numbers and details can be read; nothing is added to them. It only looks: it never changes anything and it does not take a new picture. Say what you want to find out in question and give each view a short label. Each view picks a frame with seconds_ago (how many seconds before now) or frame (a frame number from an earlier inspect reply); leave both out for the latest frame. Give region as x, y, width and height in 0 to 1000 coordinates across the whole frame, with 0,0 at the top left; leave it out for the whole frame. Up to 16 views in one call; the close-ups come back in the same order, each with its frame number and time.",
+          "behavior": "BLOCKING",
+          "parametersJsonSchema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "What these views should answer, in a few words."
+              },
+              "views": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "description": "A short name for this view."
+                    },
+                    "seconds_ago": {
+                      "type": "number",
+                      "description": "Look at the frame you had this many seconds before now. Leave out for the latest frame."
+                    },
+                    "frame": {
+                      "type": "integer",
+                      "description": "An exact frame number from an earlier inspect reply. Use instead of seconds_ago."
+                    },
+                    "region": {
+                      "type": "object",
+                      "description": "Part of the frame in 0 to 1000 coordinates, 0,0 at the top left. Leave out for the whole frame.",
+                      "properties": {
+                        "x": {"type": "number"},
+                        "y": {"type": "number"},
+                        "width": {"type": "number"},
+                        "height": {"type": "number"}
+                      },
+                      "required": ["x", "y", "width", "height"]
+                    }
+                  },
+                  "required": ["label"]
+                }
+              }
+            },
+            "required": ["question", "views"]
+          }
+        }
+      ]
+    }
+  ]
+}

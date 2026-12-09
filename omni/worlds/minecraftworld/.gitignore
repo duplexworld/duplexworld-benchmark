@@ -1,0 +1,5 @@
+# MinecraftWorld local outputs: MineStudio logs (written to the working folder) and the engine's own run folders
+/logs/
+/engine/logs/
+/engine/results/
+/engine/data/

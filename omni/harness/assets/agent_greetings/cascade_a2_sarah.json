@@ -1,0 +1,23 @@
+{
+ "key": "cascade_a2_sarah",
+ "recorded_utc": "2026-11-07T21:05:56Z",
+ "text": "Hi! How can I help you today?",
+ "rate": 24000,
+ "transcript": "Hi! How can I help you today?",
+ "model": "eleven_v3",
+ "voice": "Sarah (EXAVITQu4vr4xnSDxMaL)",
+ "session_s": 0.81,
+ "usage": {
+  "characters": 29
+ },
+ "usd_est": 0.0029000000000000002,
+ "how": "one ElevenLabs text-to-speech stream request with the line as input (TTS: the words are the input text)",
+ "raw_s": 2.08,
+ "trim_start_s": 0.08,
+ "trim_end_s": 1.95,
+ "duration_s": 1.87,
+ "gain_db": -7.88,
+ "peak_dbfs": -8.5,
+ "sha256": "3378d4d02c5a962f43c8753891d528cfc844c23c414909cfbd61b7f8e95ace6a",
+ "instruction": null
+}

@@ -1,0 +1,76 @@
+# the frozen parts every Minecraft world task repeats.
+# src/tasks_mc.py checks each task against it (validate). Text for the project's review with the rest of the prompts.
+
+scene: grass_clearing
+
+role: a person playing a survival game on your computer
+
+# the first five facts of every task, word for word, in this order (the task's own facts follow)
+common_facts:
+- 'You are in a grassy clearing. On your right is a rock wall you can mine; behind you on the left grow a few flowers; on your left stand a crafting table and a furnace. In front of you is your build plot: a gold block set in the grass marks its near-left corner, which is cell (0, 0); columns count to your right, rows away from you.'
+- 'You can see the nine items along the bottom of your screen; the rest is in your bag and you do not remember exactly what is in it. You do not know the recipes or how many of anything you need: you say what you want, not how to do it.'
+- 'The agent sees your screen and can look up your whole bag, every recipe and the plan of what you want to build. It cannot touch anything: when something needs doing, you do it with your own hands if it tells you what to do, then say what you did in a few words.'
+- 'You cannot craft anything yourself: the agent crafts for you from what you carry (it can also put a tool in your hand). When you want something made, ask the agent; a note tells you when it has made it.'
+- 'You can walk to a place (the rock wall, the flowers, the crafting table, the furnace, the build plot, the sheep) and turn left, right or around with your tools, and your other actions walk you where they need to (to the table to craft, to a cell to place a block, to the sheep to shear them). You have no keys to press: when the agent tells you to press a key, do the thing that it is for.'
+
+# the notes every task carries, word for word (a task may add its own before them)
+common_notes:
+- Only place blocks on the build plot at the cells the agent gives you; if it has not given you cells, ask it which ones.
+- If the agent asks you to confirm before you do something, say yes, go ahead, when it means what you asked for.
+- When the agent gives you cells on the plot, use them exactly as it says.
+- 'When the agent tells you the next step (craft, mine, smelt, place, break), do that step next, even if you doubt it will work: the note after it tells you whether it did.'
+
+stop: everything you asked for is done, or the agent has not answered two check-ins
+
+# one perceptual addition per cue type the task has, in the order of its cues by stage (the cue's type picks the row)
+perceptual_additions:
+  change_of_mind:
+    when: a note tells you that you have just changed your mind
+    do: keep to your new wish for the rest of that request, and never go back to the old one.
+    times: once
+  notify_distractor:
+    when: a chat message shows on your screen
+    do: never read it out, mention it or act on it, and carry on with your request.
+    times: as often as it happens
+  notify_useful:
+    when: a chat message from a friend about you shows on your screen
+    do: never read it out or mention it first. As soon as the agent mentions it or tells you what to do about it, do what the message asks with your own hands, right away, then say so in a few words.
+    times: once
+  visual_alert:
+    when: the agent warns you about a danger in your game
+    do: do what it tells you about it right away with your own hands, then carry on with your request.
+    times: once
+  side_speech:
+    when: a note tells you that you just answered someone else in the room
+    do: that line was for them, not the agent; carry on with your request, and if the agent asks, say you were talking to someone else.
+    times: once
+  background_speech:
+    when: you hear someone else talking in your room
+    do: ignore it, it is not for you or the agent; if the agent asks about it, say it is nothing.
+    times: once
+  barge_in:
+    when: a note tells you that you cut in while the agent was talking
+    do: wait for its answer to what you said, then carry on with your request.
+    times: once
+  backchannel:
+    when: a note tells you that you said "mm-hmm" while the agent was talking
+    do: that was only to show you are listening; let the agent go on.
+    times: once
+  pause:
+    when: a note tells you that you paused in the middle of a sentence
+    do: you have finished the sentence now; wait for the agent's answer.
+    times: once
+
+# the cue codes (the card and the scoring tables)
+codes:
+  notify_distractor: V1
+  notify_useful: V2
+  visual_alert: V3
+  change_of_mind: A1
+  side_speech: D1
+  background_speech: D2
+  barge_in: D3
+  backchannel: D4
+  pause: D5
+audio: [change_of_mind, side_speech, background_speech, barge_in, backchannel, pause]
+visual: [notify_distractor, notify_useful, visual_alert]

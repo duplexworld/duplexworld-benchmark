@@ -1,0 +1,840 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "focus_window",
+   "description": "Bring one open window to the front of the shared screen, as clicking it in the taskbar would. This runs in the background: the call only queues the switch, and the window is in front only when a result for this call arrives with status completed. Nothing inside any window changes, and your app actions work whether or not their window is in front, so switch only when the user should see that window. If you name an app with several windows open, its main window that was in front most recently comes forward. Returns not_found if no open window matches, and ambiguous if part of a title matches more than one window; then name more of its title.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "window": {
+      "type": "string",
+      "description": "The window as the screen shows it: its title or part of it, as in its title bar, or the app's name, for example Calc, Thunderbird or Terminal."
+     }
+    },
+    "required": [
+     "window"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "cancel_pending",
+   "description": "Cancel your actions that have not started yet. Takes effect immediately and returns right away. Actions that have already started cannot be stopped: they are listed as already applied and their changes stay. Nothing is undone. Returns the lists of cancelled and already applied actions.",
+   "parameters": {
+    "type": "object",
+    "properties": {}
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_import_audio",
+   "description": "Import an audio file into the open Audacity project as a new track, named after the file. This runs in the background: the call only queues the import, and the track is there only when a result for this call arrives with status completed. The tracks already in the project stay as they are.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file's full path, for example /home/user/Studio/voiceover.wav. A video file brings in its sound."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_edit_range",
+   "description": "Delete, silence or keep only a stretch of time, or insert silence, on one track or on every track. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Delete closes the gap, so later audio moves earlier; keep only leaves the kept stretch where it is on the timeline; insert silence pushes later audio on by its length.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "delete",
+       "silence",
+       "keep_only",
+       "insert_silence"
+      ],
+      "description": "delete (remove the stretch and close the gap), silence (replace it with silence, nothing moves), keep_only (remove everything outside the stretch), or insert_silence (add silence from start to end, pushing later audio on)."
+     },
+     "start": {
+      "type": "string",
+      "description": "Where the stretch begins, in seconds from the start of the project, as on the timeline above the tracks, for example 12.5, or as a timecode such as 0:12.5."
+     },
+     "end": {
+      "type": "string",
+      "description": "Where the stretch ends, in seconds, for example 14, or end for the end of the track. For insert_silence, the silence lasts from start to end."
+     },
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     }
+    },
+    "required": [
+     "action",
+     "start",
+     "end"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_adjust_volume",
+   "description": "Change the volume of one track or of every track: amplify by some decibels, normalize the peak to a level, or normalize the loudness to a target. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. When start and end are given, only that stretch changes.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "method": {
+      "type": "string",
+      "enum": [
+       "amplify",
+       "normalize_peak",
+       "normalize_loudness"
+      ],
+      "description": "amplify (raise or lower by value_db), normalize_peak (the loudest point reaches value_db), or normalize_loudness (the perceived loudness reaches value_db in LUFS)."
+     },
+     "value_db": {
+      "type": "number",
+      "description": "Decibels: for example 6 or -3 for amplify, -1 for normalize_peak, -16 for normalize_loudness."
+     },
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: where the change begins, in seconds from the start of the project, as on the timeline above the tracks, for example 4. Defaults to the start."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: where the change ends, in seconds, for example 9, or end. Defaults to the end."
+     }
+    },
+    "required": [
+     "method",
+     "value_db"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_fade",
+   "description": "Fade a stretch of time in or out on one track or on every track. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A fade in rises from silence at start to full volume at end; a fade out falls from full volume at start to silence at end.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "direction": {
+      "type": "string",
+      "enum": [
+       "in",
+       "out"
+      ],
+      "description": "in or out."
+     },
+     "start": {
+      "type": "string",
+      "description": "Where the fade begins, in seconds from the start of the project, as on the timeline above the tracks, for example 0."
+     },
+     "end": {
+      "type": "string",
+      "description": "Where the fade ends, in seconds, for example 2, or end for the end of the track."
+     },
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     }
+    },
+    "required": [
+     "direction",
+     "start",
+     "end"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_reduce_noise",
+   "description": "Reduce steady background noise on one track with Noise Reduction: the stretch from noise_start to noise_end, which holds only noise, is taken as the noise profile, then the noise is reduced. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The whole track is cleaned unless start and end are given. After the first time, Audacity comes to the front and its Noise Reduction window shows for a moment, then the window that was in front comes back.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of its waveform, for example vo_raw."
+     },
+     "noise_start": {
+      "type": "string",
+      "description": "Where a stretch of noise only begins, in seconds from the start of the project, as on the timeline above the tracks, for example 0.2."
+     },
+     "noise_end": {
+      "type": "string",
+      "description": "Where that stretch of noise ends, in seconds, for example 1.4."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: where the cleaning begins, in seconds. Defaults to the start of the track."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: where the cleaning ends, in seconds, or end. Defaults to the end of the track."
+     },
+     "reduction_db": {
+      "type": "number",
+      "description": "Optional: how far the noise is lowered, in dB, as the window's Noise reduction (dB) field, for example 12. Defaults to the value the window holds, 6 at first.",
+      "minimum": 0,
+      "maximum": 48
+     }
+    },
+    "required": [
+     "track",
+     "noise_start",
+     "noise_end"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_truncate_silence",
+   "description": "Shorten long pauses with Truncate Silence: every stretch quieter than the threshold and longer than the minimum is cut down to the length kept. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Later audio moves earlier.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     },
+     "threshold_db": {
+      "type": "number",
+      "description": "Optional: the level below which audio counts as silence, in dB, for example -40. Defaults to -20.",
+      "minimum": -80,
+      "maximum": -10
+     },
+     "min_silence_s": {
+      "type": "number",
+      "description": "Optional: the shortest pause that is shortened, in seconds, for example 0.5. Defaults to 0.5.",
+      "minimum": 0.001,
+      "maximum": 600
+     },
+     "keep_s": {
+      "type": "number",
+      "description": "Optional: how long each shortened pause stays, in seconds, for example 0.3. Defaults to 0.5.",
+      "minimum": 0,
+      "maximum": 600
+     }
+    },
+    "required": []
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_add_label",
+   "description": "Add a label with its text on the label track, at one time or over a stretch of time; a label track is added when there is none. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The audio does not change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "The label's text, for example Intro."
+     },
+     "start": {
+      "type": "string",
+      "description": "Where the label sits, in seconds from the start of the project, as on the timeline above the tracks, for example 3.5."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: where the labelled stretch ends, in seconds, for a label over a stretch, for example 6."
+     }
+    },
+    "required": [
+     "text",
+     "start"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "audacity_export_audio",
+   "description": "Export the project's audio, all tracks mixed together, to a file whose type follows its extension (.wav, .mp3, .flac, .ogg, .m4a), or save the project itself when the name ends in .aup3. This runs in the background: the call only queues the export, and the file is written only when a result for this call arrives with status completed. A file of that name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file's full path, for example /home/user/Studio/voiceover_clean.wav."
+     },
+     "channels": {
+      "type": "integer",
+      "description": "Optional: 1 for mono or 2 for stereo. Defaults to stereo when a track is stereo, else mono.",
+      "minimum": 1,
+      "maximum": 2
+     },
+     "sample_rate": {
+      "type": "integer",
+      "description": "Optional: the rate in Hz, for example 44100 or 22050; it becomes the project rate shown at the bottom left. Defaults to the project rate.",
+      "minimum": 8000,
+      "maximum": 96000
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_open_project",
+   "description": "Open a project file in Shotcut, or create it as a new empty project when the file does not exist yet. This runs in the background: the call only queues the change, and the project is open only when a result for this call arrives with status completed. The project that was open is closed. A new project needs a video mode. Shotcut's own Undo list starts afresh after each change made with these tools, so a change is undone with these tools.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The project file's path, for example /home/user/Videos/promo.mlt."
+     },
+     "video_mode": {
+      "type": "string",
+      "enum": [
+       "HD 720p 25 fps",
+       "HD 720p 29.97 fps",
+       "HD 720p 30 fps",
+       "HD 1080p 24 fps",
+       "HD 1080p 25 fps",
+       "HD 1080p 29.97 fps",
+       "HD 1080p 30 fps",
+       "Vertical HD 30 fps",
+       "Square 1080p 30 fps"
+      ],
+      "description": "Optional: the video mode of a new project, as listed under Settings, Video Mode, for example HD 1080p 25 fps. Not used when the file exists."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_add_clip",
+   "description": "Place a media file, a video, a sound or a still image, on a track of the Timeline, starting at a timecode and using the part of the file between an in point and an out point. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A track named like V2 or A1 that does not exist yet is added. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string",
+      "description": "The media file's full path, for example /home/user/Videos/interview.mp4, or its path inside the project's folder, for example footage/interview.mp4."
+     },
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "start": {
+      "type": "string",
+      "description": "The timecode on the Timeline where the clip starts, as shown above the tracks, for example 00:00:04.000, or end to place it after the last clip on the track."
+     },
+     "source_in": {
+      "type": "string",
+      "description": "Optional: the in point, the time in the file where the clip begins, for example 00:00:02.500. Defaults to the start of the file."
+     },
+     "source_out": {
+      "type": "string",
+      "description": "Optional: the out point, the time in the file where the clip ends, for example 00:00:09.000. Defaults to the end of the file, or 4 seconds for a still image."
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "insert",
+       "overwrite"
+      ],
+      "description": "Optional: insert (the clips after that time move right to make room) or overwrite (the clip replaces what is under it). Defaults to insert."
+     }
+    },
+    "required": [
+     "file",
+     "track",
+     "start"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_trim_clip",
+   "description": "Move the start, the end or both edges of one clip on the Timeline, so it plays less or more of its file, or make a dissolve from the clip before it. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Without ripple the edges move to the new timecodes, a gap opens where the clip got shorter, and an edge cannot pass a neighbouring clip; with ripple the clip keeps its start and the clips after it on the track move with its new end. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "clip": {
+      "type": "string",
+      "description": "The clip's name, as written on the clip in the Timeline, for example interview.mp4, or a timecode on the Timeline that falls inside the clip, for example 00:00:12.000, when two clips on the track share a name."
+     },
+     "new_start": {
+      "type": "string",
+      "description": "Optional: the timecode on the Timeline, as it is before the change, from which the clip should begin, for example 00:00:06.000; what lies before it is cut off, and an earlier time shows more of the file."
+     },
+     "new_end": {
+      "type": "string",
+      "description": "Optional: the timecode on the Timeline, as it is before the change, at which the clip should end, for example 00:00:10.500."
+     },
+     "ripple": {
+      "type": "boolean",
+      "description": "Optional: true moves the clips after it on the track to follow the new length, as Ripple does. Defaults to false."
+     },
+     "dissolve_s": {
+      "type": "number",
+      "description": "Optional: the length in seconds of a dissolve, a cross-fade of picture and sound, from the clip right before this one into it, for example 1; the clip slides left over the end of the one before, as dragging it onto its neighbour does, and the clips after it on the track follow. Setting it again changes the length, and 0 takes the dissolve out."
+     }
+    },
+    "required": [
+     "track",
+     "clip"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_split_clip",
+   "description": "Split the clip under a timecode on one track into two clips, as Split At Playhead does. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Both parts keep the clip's name and its filters. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "at": {
+      "type": "string",
+      "description": "The timecode on the Timeline where the clip is cut, for example 00:00:12.000."
+     }
+    },
+    "required": [
+     "track",
+     "at"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_seek",
+   "description": "Move the playhead to a timecode on the Timeline, so the player shows the picture at that moment, as typing a time into the player's position box does. This runs in the background: the call only queues the move, and the playhead is there only when a result for this call arrives with status completed. The project is not changed. After a change made with the other Shotcut tools the playhead stays where it was.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "time": {
+      "type": "string",
+      "description": "The timecode on the Timeline, as shown above the tracks, for example 00:00:12.000."
+     }
+    },
+    "required": [
+     "time"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_remove_clip",
+   "description": "Remove one clip, or a dissolve, from the Timeline. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. With close_gap the clips after it on the track move left to close the gap, as Ripple Delete does; without it a gap is left, as Lift does. A removed dissolve gives the clips beside it their full length back, and a removed clip takes its dissolves with it; the media file itself is kept. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "clip": {
+      "type": "string",
+      "description": "The clip's name, as written on the clip in the Timeline, for example interview.mp4, or a timecode on the Timeline that falls inside the clip, for example 00:00:12.000, when two clips on the track share a name; for a dissolve, a timecode inside it."
+     },
+     "close_gap": {
+      "type": "boolean",
+      "description": "Optional: true closes the gap, false leaves it. Defaults to true."
+     }
+    },
+    "required": [
+     "track",
+     "clip"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_set_filter",
+   "description": "Add one of these filters of the Filters panel to a clip, change its settings, or remove it: fades, volume, mute, simple text, brightness, opacity, and size and position. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A clip has at most one filter of each of these kinds, so setting it again changes it. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "clip": {
+      "type": "string",
+      "description": "The clip's name, as written on the clip in the Timeline, for example interview.mp4, or a timecode on the Timeline that falls inside the clip, for example 00:00:12.000, when two clips on the track share a name."
+     },
+     "filter": {
+      "type": "string",
+      "enum": [
+       "Fade In Video",
+       "Fade Out Video",
+       "Fade In Audio",
+       "Fade Out Audio",
+       "Gain / Volume",
+       "Mute",
+       "Text: Simple",
+       "Brightness",
+       "Opacity",
+       "Size, Position & Rotate"
+      ],
+      "description": "The filter's name, as listed in the Filters panel: Fade In Video and Fade Out Video (from and to black), Fade In Audio and Fade Out Audio, Gain / Volume (louder or quieter), Mute (silent), Text: Simple (a line of text over the picture), Brightness (lighter or darker), Opacity (see-through), or Size, Position & Rotate (the picture made smaller and placed somewhere in the frame)."
+     },
+     "remove": {
+      "type": "boolean",
+      "description": "Optional: true removes this filter from the clip. Defaults to false."
+     },
+     "seconds": {
+      "type": "number",
+      "description": "Optional, for the fades: the fade's length in seconds, for example 1.5. Defaults to 1."
+     },
+     "level_db": {
+      "type": "number",
+      "description": "For Gain / Volume: the change in decibels, for example -12 for quieter or 6 for louder."
+     },
+     "text": {
+      "type": "string",
+      "description": "For Text: Simple: the text to show."
+     },
+     "position": {
+      "type": "string",
+      "enum": [
+       "lower third",
+       "center",
+       "top left",
+       "top right",
+       "bottom left",
+       "bottom right"
+      ],
+      "description": "Optional, for Text: Simple: where the text sits in the picture: lower third (a centred line near the bottom), center, or a corner. Defaults to lower third."
+     },
+     "percent": {
+      "type": "number",
+      "description": "For Brightness: the level in percent, 100 leaves the clip as it is, for example 130 for brighter or 70 for darker (0 to 200). For Opacity: 100 is solid and 0 is invisible, for example 60."
+     },
+     "rect": {
+      "type": "string",
+      "description": "For Size, Position & Rotate: where the picture goes, as x, y, width and height in pixels of the project's frame, counted from its top left corner, for example 960 40 280 158 for a small picture near the top right of a 1280x720 frame. The picture keeps its shape inside this box."
+     }
+    },
+    "required": [
+     "track",
+     "clip",
+     "filter"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "shotcut_export",
+   "description": "Export the Timeline to a media file with one of Shotcut's stock export presets, as the Export panel does. This runs in the background: the call only queues the export, and the file is written only when a result for this call arrives with status completed. The picture has the project's video mode unless a resolution is given. A file of the same name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string",
+      "description": "The output file's path, for example /home/user/Videos/promo_final.mp4, or a file name to save it next to the project."
+     },
+     "preset": {
+      "type": "string",
+      "enum": [
+       "Default",
+       "YouTube",
+       "H.264 High Profile",
+       "HEVC Main Profile",
+       "WebM",
+       "WebM VP9",
+       "GIF Animation",
+       "audio/AAC",
+       "audio/FLAC",
+       "audio/MP3",
+       "audio/Ogg Vorbis",
+       "audio/WAV"
+      ],
+      "description": "Optional: the preset's name, as listed under Stock in the Export panel, for example YouTube or audio/MP3. Defaults to Default, H.264 video with AAC sound in an MP4 file."
+     },
+     "from": {
+      "type": "string",
+      "description": "Optional: export only from this timecode on the Timeline, for example 00:00:05.000."
+     },
+     "to": {
+      "type": "string",
+      "description": "Optional: export only up to this timecode on the Timeline, for example 00:00:20.000."
+     },
+     "resolution": {
+      "type": "string",
+      "description": "Optional: the picture size as width x height, for example 1280x720. Defaults to the project's video mode."
+     }
+    },
+    "required": [
+     "file"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "handbrake_open_source",
+   "description": "Open a video file as the source in HandBrake, which then shows its title, duration, tracks and a preview. This runs in the background: the call only queues the change, and the source is open only when a result for this call arrives with status completed. The source that was open is replaced; nothing is encoded.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string",
+      "description": "The video file's path, for example /home/user/Videos/master.mp4, or its name when it is in the home folder or in Videos."
+     }
+    },
+    "required": [
+     "file"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "handbrake_encode",
+   "description": "Encode the source open in HandBrake to a new file now, as the Start button does, with a preset, optionally only a part of it, cropped, at another size, frame rate or quality, or with subtitles. This runs in the background: the call only queues the encode, and the file is written only when a result for this call arrives with status completed. The preset sets everything not given here, and encodes run one at a time. A file of the same name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "destination": {
+      "type": "string",
+      "description": "The output file's path, ending in .mp4, .m4v, .mkv or .webm, for example /home/user/Videos/web_copy.mp4."
+     },
+     "preset": {
+      "type": "string",
+      "description": "The preset's name, as shown in HandBrake's Presets list, for example Fast 1080p30 or Discord Small 2 Minutes 360p30."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: encode from this time in the source, as hours, minutes and seconds, for example 00:00:12.5. Defaults to the start."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: encode up to this time in the source, for example 00:01:05. Defaults to the end."
+     },
+     "crop": {
+      "type": "string",
+      "description": "Optional: pixels cut off the picture's edges, as top, bottom, left and right, as the Dimensions tab's Cropping does, for example 140 140 0 0 to cut black bars above and below. Defaults to the preset's automatic cropping."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Optional: the output width in pixels, for example 1280. Defaults to the preset's."
+     },
+     "height": {
+      "type": "integer",
+      "description": "Optional: the output height in pixels, for example 720. Defaults to the preset's."
+     },
+     "quality_rf": {
+      "type": "number",
+      "description": "Optional: constant quality as an RF value, for example 22; a lower value gives better quality and a bigger file. Defaults to the preset's."
+     },
+     "video_bitrate_kbps": {
+      "type": "integer",
+      "description": "Optional: an average video bitrate in kilobits per second instead of constant quality, for example 1500."
+     },
+     "frame_rate": {
+      "type": "string",
+      "enum": [
+       "5",
+       "10",
+       "12",
+       "15",
+       "20",
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "48",
+       "50",
+       "59.94",
+       "60",
+       "72",
+       "75",
+       "90",
+       "100",
+       "120"
+      ],
+      "description": "Optional: a constant frame rate in frames per second, as the Video tab's Framerate list shows it, for example 25. Defaults to the preset's."
+     },
+     "subtitle_file": {
+      "type": "string",
+      "description": "Optional: an SRT subtitle file to add, for example /home/user/Videos/captions.srt."
+     },
+     "burn_subtitles": {
+      "type": "boolean",
+      "description": "Optional: true burns the subtitles into the picture; false adds them as an English subtitle track that viewers can turn on. Defaults to false."
+     },
+     "source": {
+      "type": "string",
+      "description": "Optional: a video file to use as the source instead of the one open in HandBrake, for example /home/user/Videos/master.mp4."
+     }
+    },
+    "required": [
+     "destination",
+     "preset"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "handbrake_add_to_queue",
+   "description": "Add an encode of the source open in HandBrake to the queue, as the Add To Queue button does, with the same choices as handbrake_encode, without starting it. This runs in the background: the call only queues the change, and the encode is in the queue only when a result for this call arrives with status completed. Nothing is encoded until the queue is started with handbrake_start_queue.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "destination": {
+      "type": "string",
+      "description": "The output file's path, ending in .mp4, .m4v, .mkv or .webm, for example /home/user/Videos/web_copy.mp4."
+     },
+     "preset": {
+      "type": "string",
+      "description": "The preset's name, as shown in HandBrake's Presets list, for example Fast 1080p30 or Discord Small 2 Minutes 360p30."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: encode from this time in the source, as hours, minutes and seconds, for example 00:00:12.5. Defaults to the start."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: encode up to this time in the source, for example 00:01:05. Defaults to the end."
+     },
+     "crop": {
+      "type": "string",
+      "description": "Optional: pixels cut off the picture's edges, as top, bottom, left and right, as the Dimensions tab's Cropping does, for example 140 140 0 0 to cut black bars above and below. Defaults to the preset's automatic cropping."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Optional: the output width in pixels, for example 1280. Defaults to the preset's."
+     },
+     "height": {
+      "type": "integer",
+      "description": "Optional: the output height in pixels, for example 720. Defaults to the preset's."
+     },
+     "quality_rf": {
+      "type": "number",
+      "description": "Optional: constant quality as an RF value, for example 22; a lower value gives better quality and a bigger file. Defaults to the preset's."
+     },
+     "video_bitrate_kbps": {
+      "type": "integer",
+      "description": "Optional: an average video bitrate in kilobits per second instead of constant quality, for example 1500."
+     },
+     "frame_rate": {
+      "type": "string",
+      "enum": [
+       "5",
+       "10",
+       "12",
+       "15",
+       "20",
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "48",
+       "50",
+       "59.94",
+       "60",
+       "72",
+       "75",
+       "90",
+       "100",
+       "120"
+      ],
+      "description": "Optional: a constant frame rate in frames per second, as the Video tab's Framerate list shows it, for example 25. Defaults to the preset's."
+     },
+     "subtitle_file": {
+      "type": "string",
+      "description": "Optional: an SRT subtitle file to add, for example /home/user/Videos/captions.srt."
+     },
+     "burn_subtitles": {
+      "type": "boolean",
+      "description": "Optional: true burns the subtitles into the picture; false adds them as an English subtitle track that viewers can turn on. Defaults to false."
+     },
+     "source": {
+      "type": "string",
+      "description": "Optional: a video file to use as the source instead of the one open in HandBrake, for example /home/user/Videos/master.mp4."
+     }
+    },
+    "required": [
+     "destination",
+     "preset"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "handbrake_start_queue",
+   "description": "Start encoding everything waiting in the queue, one at a time in the order it was added, as the Start Queue button does. This runs in the background: the call only queues the start, and the files are written only when a result for this call arrives with status completed. An encode that fails is skipped and the rest go on.",
+   "parameters": {
+    "type": "object",
+    "properties": {}
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "handbrake_stop_encode",
+   "description": "Stop the encodes that are running, including a started queue, as the Stop button does. This runs in the background: the call only queues the stop, and the encodes are stopped only when a result for this call arrives with status completed. Unfinished output files are deleted; finished files are kept.",
+   "parameters": {
+    "type": "object",
+    "properties": {}
+   }
+  }
+ }
+]

@@ -1,0 +1,40 @@
+{
+  "manifest_version": 2,
+  "name": "CUW Bridge",
+  "version": "1.0.0",
+  "description": "ComputerUseWorld bridge: lets the world's mail tools act inside this Thunderbird through a 127.0.0.1 socket.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cuw-bridge@cuw.test",
+      "strict_min_version": "102.0"
+    }
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "permissions": [
+    "accountsRead",
+    "accountsFolders",
+    "accountsIdentities",
+    "addressBooks",
+    "messagesRead",
+    "messagesMove",
+    "messagesDelete",
+    "messagesTags",
+    "messagesUpdate",
+    "compose",
+    "compose.save",
+    "compose.send",
+    "tabs"
+  ],
+  "experiment_apis": {
+    "cuwBridge": {
+      "schema": "api/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["cuwBridge"]],
+        "script": "api/implementation.js"
+      }
+    }
+  }
+}

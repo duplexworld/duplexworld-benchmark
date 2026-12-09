@@ -1,0 +1,2 @@
+<!-- calc: the Basics paragraph for LibreOffice Calc, composed into the agent's world policy as one bullet when a scenario uses this app. One paragraph, nothing from a task, no tool names, no hint at any perceptual addition (the prompt style rules). -->
+LibreOffice Calc is the spreadsheet app: a file can hold several sheets, each shown as a tab at the bottom of the window. Cells are named in A1 notation, such as B2, and ranges such as C2:C20. A formula starts with an equals sign and updates when the cells it uses change, and charts are drawn from a range of cells.

@@ -1,0 +1,88 @@
+# MinecraftWorld's one config: identity, settings, the call's runtime rules, the user simulator
+# and machine paths, in HomeWorld's layout (worlds/homeworld/config/world.yaml). A task's config/scenarios/<id>.yaml
+# holds only what is its own (its stages, cues and user_prompt values).
+
+world:
+  name: minecraftworld
+  title: MinecraftWorld
+  runtime: external
+  entry: runtime.run:run
+  default_scenario: mc_e05_fence_a     # an easy task (duplexworld run --world minecraftworld with no --scenario)
+  label_settings: [video, zoom, screen_text]   # the settings that name a call's experiments folder (blind: none)
+
+# One setting per line; a run may override any of them (run_call.py --set key=value). A tool is offered only when its
+# setting is true AND the task lists it in its `tools` (every task lists all ten).
+settings:
+  audio_visual: true          # false: a voice-only call (no voice prompts are written yet, so only true runs)
+  video: true                 # the player's game screen as video, 1 frame a second, for the whole call
+  zoom: true                  # the zoom tool: a close-up read of part of the latest frame
+  # (ablation) each screen cue (a chat message, a danger) also sent to the agent as one line of text, in
+  # its context without starting a turn (the harness's screen read-out channel); the blind ablation is video=false
+  # zoom=false
+  screen_text: false
+  # the agent's look-up tools (read only)
+  map_coordinates: true
+  time_of_day: true
+  inventory: true
+  read_screen: true
+  recipe_for: true
+  block_info: true
+  blueprint: true
+  # the agent's two tools that change the game for the player (the player cannot craft herself)
+  craft: true
+  equip: true
+
+# The call's runtime rules, the same for every task (as HomeWorld's `call`).
+call:
+  model: models/gemini-3.8-live
+  voice: Kore
+  video_fps: 1.0
+  width: 1280
+  height: 720
+  media_resolution: MEDIA_RESOLUTION_HIGH
+  max_call_s: 600.0                # one 10 minute call cap in every world
+  tool_caps: {total: 80, per_tool: 20}
+  compression: {trigger_tokens: 110000, target_tokens: 60000}
+  vad:
+    start_sensitivity: START_SENSITIVITY_HIGH
+    end_sensitivity: END_SENSITIVITY_HIGH
+    prefix_padding_ms: 100
+    silence_duration_ms: 600
+
+# The game and the user simulator.
+run:
+  #the ElevenLabs key every call uses, by name, read from env_file (never copied or printed); a plan that allows few
+  # concurrent requests voids calls when many run together
+  elevenlabs_key: {name: ELEVENLABS_API_KEY, env_file: ../../harness/.env.calcworld}   # env_file relative to this world, or $MCW_ELEVENLABS_ENV_FILE
+  game: Minecraft Java 1.16.5 through MineStudio (the real engine, software GL under Xvfb)
+  scene: grass_clearing            # every task: the clearing with the rock wall, the flowers, the table and furnace, the plot and the sheep pen
+  ticks_per_second: 20             # the game clock is the call clock: 20 ticks per wall second from call clock 0
+  dark_tick: 13000
+  # voice policy (harness tau2.user.voices): no voice is named here; the user is the default persona (jessica)
+  # unless a run passes --persona or $DWO_USER_PERSONA; background voices are the opposite gender
+  user_persona: null
+  tts_model: eleven_v4_turbo
+  user_line_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, reasoning_effort: none}
+
+# Machine paths: `path` (absolute, or relative to the world folder), overridden by the environment variable `env`.
+# The game runs in its own interpreter (MineStudio needs Python 3.10 and Java 8), as HomeWorld runs AI2-THOR in its own.
+paths:
+  engine_root: {path: engine, env: MCW_ENGINE_ROOT}        # the MinecraftWorld engine code in this folder (harness/: stages.py, build.py, live/)
+  engine_python: {path: ../../var/envs/minestudio/bin/python, env: MCW_ENGINE_PY}   # MineStudio's venv (SETUP.md section 14)
+  side_packages: {path: ../../var/pylib_mc, env: MCW_SIDE_PACKAGES}               # deepdiff and python-dotenv for tau2.worlds inside the engine's venv
+  # keys: read by the engine's harness/env.py from the harness's key file (never printed, never copied here)
+  runs: {path: experiments, env: MCW_RUNS}
+
+# The agent opens the call (as every world): one kickoff after the first frame, then the agent greets on its own.
+agent_opening:
+  enabled: true
+  text: "Hi! How can I help you today?"
+  mode: prompted
+
+# Full duplex: while the agent speaks the player listens (the harness's tau2.user.listening Listener, VAP ears and the
+# auxiliary LLM live), backchannels and cuts in.
+duplex:
+  enabled: true
+  ears: auto
+  aux_llm: {model: azure/responses/gpt-6-luna, fallback_model: azure/gpt-5.6-luna, reasoning_effort: none}
+  vap_url: null                    # null: $LAB_VAP_URL, else http://127.0.0.1:8890

@@ -1,0 +1,38 @@
+#writer tool notes for docs/TOOLS.md
+modelled_on: >-
+  OSWorld-MCP's WriterTools (15 tools over UNO on the current component: write_text, find_and_replace, set_font,
+  set_font_size, set_color, set_line_spacing, set_paragraph_alignment, insert_image_at_cursor, add_page_numbers,
+  insert_page_break, export_to_pdf), nelson-mcp's Writer tools (text_replace, text_insert, text_set_style,
+  style_set, table_create, image_insert, header_footer_set, doc_save_as, doc_export_pdf) and the python-docx based
+  Office-Word-MCP-Server (search_and_replace, insert_line_or_paragraph_near_text, format_text, add_table,
+  add_picture, add_page_break). Places in the text are named the way a person sees them: a paragraph by a piece of
+  its text, words by the words themselves, the caret by at_cursor; never a paragraph index the agent could only get
+  from a read tool. Every tool names its document by the file name in the window title.
+tools:
+  writer_replace_text: OSWorld-MCP find_and_replace; nelson-mcp text_replace; Office-Word-MCP-Server search_and_replace (Find and Replace, Replace All)
+  writer_write_text: >-
+    OSWorld-MCP write_text and insert_page_break; nelson-mcp text_insert, text_set and text_delete;
+    Office-Word-MCP-Server insert_line_or_paragraph_near_text and delete_paragraph (text anchored by nearby words)
+  writer_format_text: >-
+    OSWorld-MCP set_font, set_font_size and set_color; nelson-mcp text_apply_range and text_set_style;
+    Office-Word-MCP-Server format_text; Format, Text (case) and Find and Replace with a format filter
+  writer_format_paragraph: OSWorld-MCP set_line_spacing and set_paragraph_alignment; nelson-mcp style_set (paragraph styles); Format, Paragraph in the GUI
+  writer_insert_table: nelson-mcp table_create and table_write_row; Office-Word-MCP-Server add_table (Table, Insert Table with its content)
+  writer_insert_image: OSWorld-MCP insert_image_at_cursor; nelson-mcp image_insert; Office-Word-MCP-Server add_picture
+  writer_set_page: OSWorld-MCP add_page_numbers; nelson-mcp header_footer_set; Format, Page Style (orientation, margins, header, footer)
+  writer_save: OSWorld-MCP save and export_to_pdf; nelson-mcp doc_save, doc_save_as and doc_export_pdf; Office-Word-MCP-Server convert_to_pdf
+  writer_properties: "LibreOffice Writer File, Properties (General and Statistics: location, type, size, modified state, pages, words, characters, paragraphs); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front (the "front" column, CONTRACT.md section 6). "never": every Writer
+    tool acts through UNO on the document it names, and the window in front stays in front (measured on the VM,
+    tests/test_office_vm.py).
+  writer_replace_text: never
+  writer_write_text: never
+  writer_format_text: never
+  writer_format_paragraph: never
+  writer_insert_table: never
+  writer_insert_image: never
+  writer_set_page: never
+  writer_save: never
+  writer_properties: never

@@ -1,0 +1,16 @@
+# citymap's tools environment, pinned (made with uv, Python 3.12, 2026-10-16):
+#   uv venv .venv-map --python 3.12 && uv pip install --python .venv-map/bin/python -r requirements.txt -e .
+affine==3.0.1
+attrs==26.1.0
+certifi==2026.7.22
+charset-normalizer==3.5.2
+click==8.5.0
+idna==3.20
+numpy==2.5.4
+osmium==4.3.1
+pyparsing==3.3.3
+pyproj==3.8.0
+rasterio==1.5.2
+requests==2.34.2
+shapely==2.2.0
+urllib3==2.8.0

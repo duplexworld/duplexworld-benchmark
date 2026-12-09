@@ -1,0 +1,205 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "vlc_open_media",
+   "description": "Open a media file in VLC (Media, Open File) and play it, or hold it paused. This runs in the background: the call only queues the opening, and the media is open only when a result for this call arrives with status completed. It replaces what VLC was playing.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The media file's full path, for example /home/user/Videos/interview.mp4."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: where to begin, as VLC's elapsed time shows it, for example 1:12 or 0:01:12.5, or in seconds, for example 72.5. Defaults to the beginning."
+     },
+     "paused": {
+      "type": "boolean",
+      "description": "Optional: true to open it paused on its first frame, or at start. Defaults to false."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_set_playback",
+   "description": "Play, pause or stop the media open in VLC (the Play, Pause and Stop buttons). This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "state": {
+      "type": "string",
+      "enum": [
+       "play",
+       "pause",
+       "stop"
+      ],
+      "description": "play, pause, or stop (back to the beginning, with no picture)."
+     }
+    },
+    "required": [
+     "state"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_seek",
+   "description": "Jump to a time in the media open in VLC (Playback, Jump to Specific Time). This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. It keeps playing, or stays paused.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "time": {
+      "type": "string",
+      "description": "The time to jump to, as VLC's elapsed time shows it, for example 1:12 or 0:01:12.5, or in seconds, for example 72.5."
+     }
+    },
+    "required": [
+     "time"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_set_rate",
+   "description": "Set the playback speed of VLC (Playback, Speed). This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "rate": {
+      "type": "number",
+      "description": "The speed: 1 is normal, for example 0.5 for half speed or 2 for double.",
+      "minimum": 0.25,
+      "maximum": 4
+     }
+    },
+    "required": [
+     "rate"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_snapshot_frame",
+   "description": "Save the frame VLC shows now to an image file (Video, Take Snapshot), at the video's own size. This runs in the background: the call only queues the snapshot, and the file is written only when a result for this call arrives with status completed. A file of that name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The image file's full path, ending in .png or .jpg, for example /home/user/Studio/frame.png."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_convert",
+   "description": "Convert a media file, or only a part of it, to another format with Media, Convert / Save; the output's extension picks VLC's profile: .mp4 (H.264 video with MP3 sound), .mp3, .ogg or .wav (sound only), and a video can be turned or flipped on the way. This runs in the background: the call only queues the conversion, and the file is written only when a result for this call arrives with status completed. The source file stays as it is; a file named like the output is replaced. A part (start and stop, as the dialog's Start Time and Stop Time) can be cut only from a video without sound.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The source file's full path, for example /home/user/Videos/raw.mp4."
+     },
+     "output": {
+      "type": "string",
+      "description": "The new file's full path, for example /home/user/Videos/raw.mp3."
+     },
+     "transform": {
+      "type": "string",
+      "enum": [
+       "none",
+       "rotate_90",
+       "rotate_180",
+       "rotate_270",
+       "flip_horizontal",
+       "flip_vertical"
+      ],
+      "description": "Optional: none, rotate_90, rotate_180 or rotate_270 (clockwise), flip_horizontal (mirror left to right) or flip_vertical (upside down). Defaults to none."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: convert from this time in the source, as VLC's elapsed time shows it, for example 0:04.5, or in seconds, for example 4.5. Defaults to the beginning."
+     },
+     "stop": {
+      "type": "string",
+      "description": "Optional: convert up to this time in the source, for example 0:11 or 11. Defaults to the end."
+     }
+    },
+    "required": [
+     "path",
+     "output"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_set_fullscreen",
+   "description": "Switch VLC's video to fullscreen, or back to its window (Video, Fullscreen). This runs in the background: the call only queues the switch, and it is switched only when a result for this call arrives with status completed. It changes only the view.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "on": {
+      "type": "boolean",
+      "description": "true for fullscreen, false for the window."
+     }
+    },
+    "required": [
+     "on"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_set_preference",
+   "description": "Set one of VLC's preferences and save them (Tools, Preferences, with Show settings at All). This runs in the background: the call only queues the change, and the preference is saved only when a result for this call arrives with status completed. VLC reads its preferences when it starts, so most take effect the next time it opens.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "setting": {
+      "type": "string",
+      "description": "The option's name, as VLC's Preferences show it, for example Maximum Volume displayed. For a hotkey, the action's name, with Global in front for the global hotkey, for example Global Play/Pause."
+     },
+     "value": {
+      "type": "string",
+      "description": "The new value: on or off for a checkbox, a number, a folder's path, or the text VLC shows, for example 200."
+     }
+    },
+    "required": [
+     "setting",
+     "value"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vlc_properties",
+   "description": "Show the open media's information, as in Tools, Media Information: its file's full path and folder, title, length, play state, stream formats, and how many items the playlist holds. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

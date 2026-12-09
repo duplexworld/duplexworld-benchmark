@@ -1,0 +1,5162 @@
+{
+ "format": "cuw-op-table/1",
+ "version": "cuw-app_ops-1.5",
+ "protocol": "cuw-app-ops/1",
+ "table_sha256": "5908d855f94b9a6da0182550ce8d6dbdfacd0f9c89785e7c004d322f55841b85",
+ "vm": {
+  "root": "/home/user/.cuw",
+  "package": "cuw_app_ops",
+  "lock_path": "/tmp/cuw_app_ops.lock",
+  "job_dir": "/tmp/cuw_jobs",
+  "run_python_kill_s": 30.0,
+  "op_budget_s": 25.0
+ },
+ "error_codes": {
+  "bad_request": "the action did not reach the app in a form it understands",
+  "unknown_op": "this action is not available on this desktop",
+  "bad_argument": "a detail of the action is missing, not one the tool takes, or has a value it does not accept",
+  "busy": "the desktop was still busy with an earlier action, so this one did not start",
+  "not_found": "the named target (a window, sheet, file, element or track) does not exist or is not open",
+  "ambiguous": "more than one target matches the name given",
+  "too_large": "the action asks for more than the tool accepts at once",
+  "unavailable": "the app, or the way the tool reaches it, is not running",
+  "app_error": "the app refused or failed the action",
+  "timeout": "the action ran out of time",
+  "internal": "something went wrong inside the tool"
+ },
+ "ops": [
+  {
+   "name": "audacity.add_label",
+   "app": "audacity",
+   "verb": "add_label",
+   "class": "mutating",
+   "args": [
+    "text",
+    "start"
+   ],
+   "optional": [
+    "end"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Add a label (Edit > Labels > Add Label at Selection) at a time or over a time range, with its text."
+  },
+  {
+   "name": "audacity.adjust_volume",
+   "app": "audacity",
+   "verb": "adjust_volume",
+   "class": "mutating",
+   "args": [
+    "method",
+    "value_db"
+   ],
+   "optional": [
+    "track",
+    "start",
+    "end"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Amplify by a gain, normalize the peak, or normalize the loudness of one track or of every track."
+  },
+  {
+   "name": "audacity.edit_range",
+   "app": "audacity",
+   "verb": "edit_range",
+   "class": "mutating",
+   "args": [
+    "action",
+    "start",
+    "end"
+   ],
+   "optional": [
+    "track"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Delete, silence, keep only, or insert silence over a time range of one track or of every track."
+  },
+  {
+   "name": "audacity.export_audio",
+   "app": "audacity",
+   "verb": "export_audio",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "channels",
+    "sample_rate"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Export the project's audio to a file (the format follows the extension), or save the project (.aup)."
+  },
+  {
+   "name": "audacity.fade",
+   "app": "audacity",
+   "verb": "fade",
+   "class": "mutating",
+   "args": [
+    "direction",
+    "start",
+    "end"
+   ],
+   "optional": [
+    "track"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "A linear fade in or fade out over a time range of one track or of every track."
+  },
+  {
+   "name": "audacity.import_audio",
+   "app": "audacity",
+   "verb": "import_audio",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Import an audio (or video) file into the open Audacity project as a new track."
+  },
+  {
+   "name": "audacity.locate",
+   "app": "audacity",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "A time or a time span on a named track -> its screen rectangle [x0, y0, x1, y1]. Anchors: {track, time},"
+  },
+  {
+   "name": "audacity.play",
+   "app": "audacity",
+   "verb": "play",
+   "class": "view",
+   "args": [],
+   "optional": [
+    "start",
+    "end",
+    "stop"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Play the project (or start..end) through the VM's sound output, returning once playback has started; stop=true"
+  },
+  {
+   "name": "audacity.properties",
+   "app": "audacity",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "track"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "The project and track information: the saved project file and folder, each track's name, kind, channels, length and"
+  },
+  {
+   "name": "audacity.reduce_noise",
+   "app": "audacity",
+   "verb": "reduce_noise",
+   "class": "mutating",
+   "args": [
+    "track",
+    "noise_start",
+    "noise_end"
+   ],
+   "optional": [
+    "start",
+    "end",
+    "reduction_db"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Noise Reduction: take the noise profile from a stretch of noise only, then reduce noise on the track."
+  },
+  {
+   "name": "audacity.select",
+   "app": "audacity",
+   "verb": "select",
+   "class": "view",
+   "args": [],
+   "optional": [
+    "track",
+    "start",
+    "end"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Show a selection (a time range on a track, or every track); for setup, calibration and the harness."
+  },
+  {
+   "name": "audacity.snapshot",
+   "app": "audacity",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Audacity's state for the checker and the state probe: tracks, clips, labels (never the agent)."
+  },
+  {
+   "name": "audacity.truncate_silence",
+   "app": "audacity",
+   "verb": "truncate_silence",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "track",
+    "threshold_db",
+    "min_silence_s",
+    "keep_s"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Truncate Silence: shorten every pause longer than min_silence_s to keep_s."
+  },
+  {
+   "name": "audacity.undo",
+   "app": "audacity",
+   "verb": "undo",
+   "class": "mutating",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "audacity",
+   "doc": "Undo the last Audacity tool call (the undo-list steps it made; Edit > Undo once if none is recorded)."
+  },
+  {
+   "name": "calc.edit_chart",
+   "app": "calc",
+   "verb": "edit_chart",
+   "class": "mutating",
+   "args": [
+    "document",
+    "sheet",
+    "chart"
+   ],
+   "optional": [
+    "title",
+    "chart_type",
+    "x_title",
+    "y_title",
+    "series",
+    "series_color",
+    "point",
+    "point_color",
+    "delete"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.edit_rows_columns",
+   "app": "calc",
+   "verb": "edit_rows_columns",
+   "class": "mutating",
+   "args": [
+    "document",
+    "sheet",
+    "action",
+    "target"
+   ],
+   "optional": [
+    "count",
+    "size_cm",
+    "before"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.format_range",
+   "app": "calc",
+   "verb": "format_range",
+   "class": "mutating",
+   "args": [
+    "document",
+    "sheet",
+    "range"
+   ],
+   "optional": [
+    "bold",
+    "italic",
+    "underline",
+    "strikethrough",
+    "font_name",
+    "font_size",
+    "font_color",
+    "background_color",
+    "number_format",
+    "align",
+    "wrap",
+    "merge",
+    "dropdown"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.get_view",
+   "app": "calc",
+   "verb": "get_view",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "document"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.insert_chart",
+   "app": "calc",
+   "verb": "insert_chart",
+   "class": "mutating",
+   "args": [
+    "document",
+    "sheet",
+    "data_range",
+    "chart_type",
+    "anchor_cell"
+   ],
+   "optional": [
+    "title",
+    "x_title",
+    "y_title",
+    "has_header",
+    "series_in",
+    "categories_range",
+    "chart_sheet"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.insert_pivot_table",
+   "app": "calc",
+   "verb": "insert_pivot_table",
+   "class": "mutating",
+   "args": [
+    "document",
+    "source_sheet",
+    "source_range",
+    "values"
+   ],
+   "optional": [
+    "rows",
+    "columns",
+    "function",
+    "show_as",
+    "target_sheet",
+    "target_cell"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.locate",
+   "app": "calc",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [
+    "document",
+    "sheet"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": "anchor: {cell: \"B3\"} | {range: \"A1:F13\"} | {chart: \"<title, covered cell or name>\"}, each with an optional"
+  },
+  {
+   "name": "calc.manage_sheet",
+   "app": "calc",
+   "verb": "manage_sheet",
+   "class": "mutating",
+   "args": [
+    "document",
+    "action"
+   ],
+   "optional": [
+    "sheet",
+    "new_name",
+    "position"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.ping",
+   "app": "calc",
+   "verb": "ping",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.properties",
+   "app": "calc",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "document"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": "File > Properties: each open document's file, folder, type, size and counts. Reads only (contract section 6)."
+  },
+  {
+   "name": "calc.read_cells",
+   "app": "calc",
+   "verb": "read_cells",
+   "class": "read",
+   "args": [
+    "range"
+   ],
+   "optional": [
+    "document",
+    "sheet"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": "Voice mode only (not an audio-visual tool): the display text of the visible, not hidden part of a range."
+  },
+  {
+   "name": "calc.save",
+   "app": "calc",
+   "verb": "save",
+   "class": "mutating",
+   "args": [
+    "document"
+   ],
+   "optional": [
+    "save_as",
+    "format",
+    "fit_to_page",
+    "sheet"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.set_view",
+   "app": "calc",
+   "verb": "set_view",
+   "class": "view",
+   "args": [
+    "document",
+    "sheet"
+   ],
+   "optional": [
+    "zoom",
+    "freeze_at",
+    "go_to"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.snapshot",
+   "app": "calc",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "document",
+    "formats"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": "The checker's and the state probe's view of a spreadsheet: every sheet's used cells (value, display text,"
+  },
+  {
+   "name": "calc.sort_range",
+   "app": "calc",
+   "verb": "sort_range",
+   "class": "mutating",
+   "args": [
+    "document",
+    "sheet",
+    "range",
+    "key_column",
+    "order",
+    "has_header"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "calc.write_range",
+   "app": "calc",
+   "verb": "write_range",
+   "class": "mutating",
+   "args": [
+    "document",
+    "sheet",
+    "top_left"
+   ],
+   "optional": [
+    "tsv",
+    "fill_to_row",
+    "copy_from",
+    "values_only",
+    "transpose"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_calc",
+   "doc": ""
+  },
+  {
+   "name": "chrome.bookmark",
+   "app": "chrome",
+   "verb": "bookmark",
+   "class": "mutating",
+   "args": [
+    "action"
+   ],
+   "optional": [
+    "name",
+    "folder"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.change_setting",
+   "app": "chrome",
+   "verb": "change_setting",
+   "class": "mutating",
+   "args": [
+    "setting",
+    "value"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.click",
+   "app": "chrome",
+   "verb": "click",
+   "class": "mutating",
+   "args": [
+    "target"
+   ],
+   "optional": [
+    "near",
+    "occurrence"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.download",
+   "app": "chrome",
+   "verb": "download",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "what",
+    "link",
+    "near",
+    "folder",
+    "file_name",
+    "margins",
+    "occurrence"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.fill_form",
+   "app": "chrome",
+   "verb": "fill_form",
+   "class": "mutating",
+   "args": [
+    "fields"
+   ],
+   "optional": [
+    "submit"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.locate",
+   "app": "chrome",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [
+    "tab",
+    "scroll"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "chrome",
+   "doc": "An anchor to a screen rectangle: {text, near?, occurrence?} | {label} | {css} | {find: text}."
+  },
+  {
+   "name": "chrome.open_url",
+   "app": "chrome",
+   "verb": "open_url",
+   "class": "mutating",
+   "args": [
+    "url"
+   ],
+   "optional": [
+    "new_tab"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.ping",
+   "app": "chrome",
+   "verb": "ping",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.properties",
+   "app": "chrome",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "tab"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": "The tab strip and the page info: each open tab's title and URL (the active one marked), plus the folder"
+  },
+  {
+   "name": "chrome.scroll",
+   "app": "chrome",
+   "verb": "scroll",
+   "class": "view",
+   "args": [
+    "to"
+   ],
+   "optional": [
+    "text",
+    "occurrence"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "chrome.snapshot",
+   "app": "chrome",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "chrome",
+   "doc": "Chrome's state for the checker and the state probe; never sent to the agent."
+  },
+  {
+   "name": "chrome.tab",
+   "app": "chrome",
+   "verb": "tab",
+   "class": "mutating",
+   "args": [
+    "action"
+   ],
+   "optional": [
+    "tab"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "chrome",
+   "doc": ""
+  },
+  {
+   "name": "code.edit_file",
+   "app": "code",
+   "verb": "edit_file",
+   "class": "mutating",
+   "args": [
+    "path",
+    "old_text",
+    "new_text"
+   ],
+   "optional": [
+    "replace_all",
+    "limits"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": ""
+  },
+  {
+   "name": "code.job",
+   "app": "code",
+   "verb": "job",
+   "class": "mutating",
+   "args": [
+    "job_id"
+   ],
+   "optional": [
+    "action",
+    "wait_s",
+    "limits"
+   ],
+   "internal": false,
+   "long_running": true,
+   "module": "code_tools",
+   "doc": ""
+  },
+  {
+   "name": "code.list_files",
+   "app": "code",
+   "verb": "list_files",
+   "class": "view",
+   "args": [],
+   "optional": [
+    "path",
+    "pattern",
+    "include_ignored",
+    "limits"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": ""
+  },
+  {
+   "name": "code.locate",
+   "app": "code",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": "A place in a file on screen: the vscode backend's locate (anchor {line, file} and the like)."
+  },
+  {
+   "name": "code.read_file",
+   "app": "code",
+   "verb": "read_file",
+   "class": "view",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "start_line",
+    "line_count",
+    "limits"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": ""
+  },
+  {
+   "name": "code.run",
+   "app": "code",
+   "verb": "run",
+   "class": "mutating",
+   "args": [
+    "command"
+   ],
+   "optional": [
+    "cwd",
+    "timeout_s",
+    "background",
+    "limits"
+   ],
+   "internal": false,
+   "long_running": true,
+   "module": "code_tools",
+   "doc": ""
+  },
+  {
+   "name": "code.run_status",
+   "app": "code",
+   "verb": "run_status",
+   "class": "read",
+   "args": [
+    "id"
+   ],
+   "optional": [
+    "until"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": "The poll of a foreground command or of code_job's wait (harness only): running until the job ends or `until`"
+  },
+  {
+   "name": "code.search",
+   "app": "code",
+   "verb": "search",
+   "class": "view",
+   "args": [
+    "pattern"
+   ],
+   "optional": [
+    "path",
+    "include",
+    "ignore_case",
+    "context_lines",
+    "limits"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": ""
+  },
+  {
+   "name": "code.show_diff",
+   "app": "code",
+   "verb": "show_diff",
+   "class": "view",
+   "args": [
+    "path",
+    "before"
+   ],
+   "optional": [
+    "title"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": "Internal: show a file next to an earlier text of it in VS Code's diff editor (for a future vscode_show_diff"
+  },
+  {
+   "name": "code.snapshot",
+   "app": "code",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "paths"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": "State for the checker and the state probe (never sent to the agent): the open folder and every command."
+  },
+  {
+   "name": "code.write_file",
+   "app": "code",
+   "verb": "write_file",
+   "class": "mutating",
+   "args": [
+    "path",
+    "text"
+   ],
+   "optional": [
+    "overwrite",
+    "limits"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "code_tools",
+   "doc": ""
+  },
+  {
+   "name": "core.cancel_job",
+   "app": "core",
+   "verb": "cancel_job",
+   "class": "mutating",
+   "args": [
+    "id"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "Stop a running job (its process group gets SIGTERM)."
+  },
+  {
+   "name": "core.job",
+   "app": "core",
+   "verb": "job",
+   "class": "read",
+   "args": [
+    "id"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "The state of a job a long-running op started."
+  },
+  {
+   "name": "core.jobs",
+   "app": "core",
+   "verb": "jobs",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "Every job in the job folder."
+  },
+  {
+   "name": "core.ops",
+   "app": "core",
+   "verb": "ops",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "The op table, to check against the one exported on the host."
+  },
+  {
+   "name": "core.ping",
+   "app": "core",
+   "verb": "ping",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "The dispatcher's version, the op table's hash, the apps and any module that failed to load."
+  },
+  {
+   "name": "desktop.explore_files",
+   "app": "desktop",
+   "verb": "explore_files",
+   "class": "read",
+   "args": [
+    "command"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "explore",
+   "doc": "Run one read-only look-around command line (the explore_files tool); cd persists for the call."
+  },
+  {
+   "name": "desktop.focus_window",
+   "app": "desktop",
+   "verb": "focus_window",
+   "class": "view",
+   "args": [
+    "window"
+   ],
+   "optional": [
+    "aliases"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "core",
+   "doc": "Bring the window the agent names to the front (the focus_window tool)."
+  },
+  {
+   "name": "desktop.locate",
+   "app": "desktop",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "A window's screen rectangle: anchor {window: <name>}, matched as focus_window matches."
+  },
+  {
+   "name": "desktop.open_file",
+   "app": "desktop",
+   "verb": "open_file",
+   "class": "view",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "launch",
+    "wait_s"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "core",
+   "doc": "Open a file in its app, as a double-click does (the open_file tool); its window comes to the front."
+  },
+  {
+   "name": "desktop.snapshot",
+   "app": "desktop",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "The desktop's state for the checker: the windows and the one in front."
+  },
+  {
+   "name": "desktop.windows",
+   "app": "desktop",
+   "verb": "windows",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "core",
+   "doc": "The open windows (title, WM_CLASS, rectangle, which is in front), for setup and the state probe."
+  },
+  {
+   "name": "gimp.add_text_layer",
+   "app": "gimp",
+   "verb": "add_text_layer",
+   "class": "mutating",
+   "args": [
+    "text",
+    "x",
+    "y"
+   ],
+   "optional": [
+    "image",
+    "size",
+    "color",
+    "font"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Add a text layer (the Text tool): its top-left corner at x, y, size in pixels, a colour and a font."
+  },
+  {
+   "name": "gimp.adjust_colors",
+   "app": "gimp",
+   "verb": "adjust_colors",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "image",
+    "layer",
+    "brightness",
+    "contrast",
+    "saturation",
+    "levels_black",
+    "levels_white",
+    "levels_gamma"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Colors > Brightness-Contrast, Hue-Saturation (saturation) and Levels (input black, white, gamma)."
+  },
+  {
+   "name": "gimp.convert_mode",
+   "app": "gimp",
+   "verb": "convert_mode",
+   "class": "mutating",
+   "args": [
+    "mode"
+   ],
+   "optional": [
+    "image",
+    "colors"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Image > Mode: RGB, Grayscale, or Indexed with an optimum palette of at most `colors` colours (default 255,"
+  },
+  {
+   "name": "gimp.crop_image",
+   "app": "gimp",
+   "verb": "crop_image",
+   "class": "mutating",
+   "args": [
+    "x",
+    "y",
+    "width",
+    "height"
+   ],
+   "optional": [
+    "image"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Crop the image to a box (Image > Crop to Selection with that box): x, y is the box's top-left corner."
+  },
+  {
+   "name": "gimp.edit_layer",
+   "app": "gimp",
+   "verb": "edit_layer",
+   "class": "mutating",
+   "args": [
+    "action"
+   ],
+   "optional": [
+    "image",
+    "layer",
+    "x",
+    "y",
+    "color"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Flip, rotate, move, center or fill a layer, or make one of its colours see-through (Colors > Color to Alpha);"
+  },
+  {
+   "name": "gimp.export_image",
+   "app": "gimp",
+   "verb": "export_image",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "image",
+    "width",
+    "height",
+    "quality"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "File > Export As (format from the extension, optionally scaled and with a JPEG quality), or .xcf to save."
+  },
+  {
+   "name": "gimp.locate",
+   "app": "gimp",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "An image point, box or layer -> its screen rectangle [x0, y0, x1, y1], from the active layer's boundary."
+  },
+  {
+   "name": "gimp.open_image",
+   "app": "gimp",
+   "verb": "open_image",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Open an image file in GIMP in a new image window (File > Open)."
+  },
+  {
+   "name": "gimp.properties",
+   "app": "gimp",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "image"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Image > Image Properties: each open image's file (its full path), size, colour mode, layers and unsaved"
+  },
+  {
+   "name": "gimp.scale_image",
+   "app": "gimp",
+   "verb": "scale_image",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "image",
+    "width",
+    "height",
+    "layer"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Scale the whole image (Image > Scale Image) or one layer (Layer > Scale Layer); one side keeps the ratio."
+  },
+  {
+   "name": "gimp.snapshot",
+   "app": "gimp",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "GIMP's state for the checker and the state probe: images, their layers and text (never the agent)."
+  },
+  {
+   "name": "gimp.undo",
+   "app": "gimp",
+   "verb": "undo",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "image"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "gimp",
+   "doc": "Edit > Undo in the image's own GIMP window (one GIMP tool call is one undo step). GIMP 2.10 has no undo"
+  },
+  {
+   "name": "handbrake.add_to_queue",
+   "app": "handbrake",
+   "verb": "add_to_queue",
+   "class": "mutating",
+   "args": [
+    "destination",
+    "preset"
+   ],
+   "optional": [
+    "source",
+    "start",
+    "end",
+    "width",
+    "height",
+    "quality_rf",
+    "video_bitrate_kbps",
+    "subtitle_file",
+    "burn_subtitles",
+    "crop",
+    "frame_rate"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "Add an encode to the queue without starting it."
+  },
+  {
+   "name": "handbrake.encode",
+   "app": "handbrake",
+   "verb": "encode",
+   "class": "mutating",
+   "args": [
+    "destination",
+    "preset"
+   ],
+   "optional": [
+    "source",
+    "start",
+    "end",
+    "width",
+    "height",
+    "quality_rf",
+    "video_bitrate_kbps",
+    "subtitle_file",
+    "burn_subtitles",
+    "crop",
+    "frame_rate"
+   ],
+   "internal": false,
+   "long_running": true,
+   "module": "handbrake",
+   "doc": "Encode the source with a preset and options (a job; encodes run one at a time)."
+  },
+  {
+   "name": "handbrake.locate",
+   "app": "handbrake",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "The HandBrake window, or a point in its preview."
+  },
+  {
+   "name": "handbrake.open_source",
+   "app": "handbrake",
+   "verb": "open_source",
+   "class": "mutating",
+   "args": [
+    "file"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "Open a video as HandBrake's source (the window shows it)."
+  },
+  {
+   "name": "handbrake.play",
+   "app": "handbrake",
+   "verb": "play",
+   "class": "view",
+   "args": [],
+   "optional": [
+    "position",
+    "seconds",
+    "file",
+    "stop"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "Play a stretch of the source in HandBrake's Preview window (its Play button), with sound."
+  },
+  {
+   "name": "handbrake.presets",
+   "app": "handbrake",
+   "verb": "presets",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "The preset names HandBrakeCLI knows."
+  },
+  {
+   "name": "handbrake.preview",
+   "app": "handbrake",
+   "verb": "preview",
+   "class": "view",
+   "args": [
+    "position"
+   ],
+   "optional": [
+    "file"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "Show a position of the source in HandBrake's Preview window."
+  },
+  {
+   "name": "handbrake.properties",
+   "app": "handbrake",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "The source, the preset and where the encodes go (read only)."
+  },
+  {
+   "name": "handbrake.snapshot",
+   "app": "handbrake",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "The source, the preset and the encodes started, for the checker."
+  },
+  {
+   "name": "handbrake.start_queue",
+   "app": "handbrake",
+   "verb": "start_queue",
+   "class": "mutating",
+   "args": [],
+   "optional": [],
+   "internal": false,
+   "long_running": true,
+   "module": "handbrake",
+   "doc": "Encode everything waiting in the queue, one at a time (a job)."
+  },
+  {
+   "name": "handbrake.stop_encode",
+   "app": "handbrake",
+   "verb": "stop_encode",
+   "class": "mutating",
+   "args": [],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "handbrake",
+   "doc": "Stop the running encodes and delete their unfinished files."
+  },
+  {
+   "name": "impress.arrange_object",
+   "app": "impress",
+   "verb": "arrange_object",
+   "class": "mutating",
+   "args": [
+    "document",
+    "slide",
+    "object"
+   ],
+   "optional": [
+    "position",
+    "x_cm",
+    "y_cm",
+    "width_cm",
+    "height_cm",
+    "keep_ratio",
+    "delete"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "impress.edit_slides",
+   "app": "impress",
+   "verb": "edit_slides",
+   "class": "mutating",
+   "args": [
+    "document",
+    "action"
+   ],
+   "optional": [
+    "slide",
+    "position",
+    "layout"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "impress.format_slide",
+   "app": "impress",
+   "verb": "format_slide",
+   "class": "mutating",
+   "args": [
+    "document",
+    "slides"
+   ],
+   "optional": [
+    "background_color",
+    "layout",
+    "transition",
+    "orientation"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "impress.format_text",
+   "app": "impress",
+   "verb": "format_text",
+   "class": "mutating",
+   "args": [
+    "document",
+    "slides",
+    "object"
+   ],
+   "optional": [
+    "lines",
+    "bold",
+    "italic",
+    "underline",
+    "strikethrough",
+    "color",
+    "font_name",
+    "font_size",
+    "alignment",
+    "bullets"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "impress.insert_object",
+   "app": "impress",
+   "verb": "insert_object",
+   "class": "mutating",
+   "args": [
+    "document",
+    "slide",
+    "kind"
+   ],
+   "optional": [
+    "file",
+    "text",
+    "rows",
+    "columns",
+    "position",
+    "x_cm",
+    "y_cm",
+    "width_cm",
+    "height_cm"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "impress.locate",
+   "app": "impress",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [
+    "document"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": "anchor: {slide: n, object: \"<reference>\"} -> the object's screen rectangle when that slide is the one shown"
+  },
+  {
+   "name": "impress.ping",
+   "app": "impress",
+   "verb": "ping",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "impress.properties",
+   "app": "impress",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "document"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": "File > Properties: each open document's file, folder, type, size and counts. Reads only (contract section 6)."
+  },
+  {
+   "name": "impress.save",
+   "app": "impress",
+   "verb": "save",
+   "class": "mutating",
+   "args": [
+    "document"
+   ],
+   "optional": [
+    "save_as",
+    "format",
+    "slide"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "impress.snapshot",
+   "app": "impress",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "document"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": "The checker's view of a presentation: slide size, and per slide its layout, background, transition, notes"
+  },
+  {
+   "name": "impress.write_text",
+   "app": "impress",
+   "verb": "write_text",
+   "class": "mutating",
+   "args": [
+    "document",
+    "slide",
+    "object",
+    "text"
+   ],
+   "optional": [
+    "mode",
+    "cell"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_impress",
+   "doc": ""
+  },
+  {
+   "name": "os.archive",
+   "app": "os",
+   "verb": "archive",
+   "class": "mutating",
+   "args": [
+    "action",
+    "archive"
+   ],
+   "optional": [
+    "paths",
+    "destination",
+    "overwrite"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.command_status",
+   "app": "os",
+   "verb": "command_status",
+   "class": "read",
+   "args": [
+    "command_id"
+   ],
+   "optional": [
+    "wait_s",
+    "since"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.copy",
+   "app": "os",
+   "verb": "copy",
+   "class": "mutating",
+   "args": [
+    "sources",
+    "destination"
+   ],
+   "optional": [
+    "overwrite"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.create_folder",
+   "app": "os",
+   "verb": "create_folder",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.locate",
+   "app": "os",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": "anchor: {terminal_text: str, occurrence: first|last|all|<n>} | {file: name, app: files|desktop}"
+  },
+  {
+   "name": "os.move",
+   "app": "os",
+   "verb": "move",
+   "class": "mutating",
+   "args": [
+    "sources",
+    "destination"
+   ],
+   "optional": [
+    "overwrite"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.open_terminal",
+   "app": "os",
+   "verb": "open_terminal",
+   "class": "view",
+   "args": [],
+   "optional": [
+    "folder",
+    "tmux",
+    "wait_s"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": "Open a terminal window (GNOME Terminal running tmux, else GNOME Terminal, else xterm)."
+  },
+  {
+   "name": "os.probe",
+   "app": "os",
+   "verb": "probe",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.properties",
+   "app": "os",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "path"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": "Files > Properties: one path (a file or a folder), or without `path` the home folder's standard folders"
+  },
+  {
+   "name": "os.run_command",
+   "app": "os",
+   "verb": "run_command",
+   "class": "mutating",
+   "args": [
+    "command"
+   ],
+   "optional": [
+    "interrupt_first",
+    "wait_s",
+    "restore_focus"
+   ],
+   "internal": false,
+   "long_running": true,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.set_permissions",
+   "app": "os",
+   "verb": "set_permissions",
+   "class": "mutating",
+   "args": [
+    "paths",
+    "mode"
+   ],
+   "optional": [
+    "recursive",
+    "apply_to"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "os.set_setting",
+   "app": "os",
+   "verb": "set_setting",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "setting",
+    "schema",
+    "key",
+    "value",
+    "reset"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": "A desktop setting by its Settings-app label (setting) or by gsettings schema and key."
+  },
+  {
+   "name": "os.setup",
+   "app": "os",
+   "verb": "setup",
+   "class": "mutating",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": "Provisioning: install the bash hook and the tmux settings. Safe to repeat."
+  },
+  {
+   "name": "os.snapshot",
+   "app": "os",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "paths",
+    "gsettings"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": "State for the checker and the state probe (never sent to the agent)."
+  },
+  {
+   "name": "os.trash",
+   "app": "os",
+   "verb": "trash",
+   "class": "mutating",
+   "args": [
+    "action"
+   ],
+   "optional": [
+    "paths"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "os_desktop",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.add_clip",
+   "app": "shotcut",
+   "verb": "add_clip",
+   "class": "mutating",
+   "args": [
+    "file",
+    "track",
+    "start"
+   ],
+   "optional": [
+    "source_in",
+    "source_out",
+    "mode"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.export",
+   "app": "shotcut",
+   "verb": "export",
+   "class": "mutating",
+   "args": [
+    "file"
+   ],
+   "optional": [
+    "preset",
+    "from",
+    "to",
+    "resolution"
+   ],
+   "internal": false,
+   "long_running": true,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.locate",
+   "app": "shotcut",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": "A named anchor to a screen rectangle. Anchors:"
+  },
+  {
+   "name": "shotcut.move_clip",
+   "app": "shotcut",
+   "verb": "move_clip",
+   "class": "mutating",
+   "args": [
+    "track",
+    "clip",
+    "to_start"
+   ],
+   "optional": [
+    "to_track",
+    "mode"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.open_project",
+   "app": "shotcut",
+   "verb": "open_project",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "video_mode"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.play",
+   "app": "shotcut",
+   "verb": "play",
+   "class": "view",
+   "args": [],
+   "optional": [
+    "time",
+    "pause"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": "Play the timeline from the playhead (or from `time`) with sound on, or pause it (pause=true). The player's own"
+  },
+  {
+   "name": "shotcut.properties",
+   "app": "shotcut",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": "Project settings and the open file: the project's full path and folder, video mode, size, frame rate,"
+  },
+  {
+   "name": "shotcut.remove_clip",
+   "app": "shotcut",
+   "verb": "remove_clip",
+   "class": "mutating",
+   "args": [
+    "track",
+    "clip"
+   ],
+   "optional": [
+    "close_gap"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.seek",
+   "app": "shotcut",
+   "verb": "seek",
+   "class": "view",
+   "args": [
+    "time"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": "Move the playhead (the player shows that frame). A view action: the project is not changed."
+  },
+  {
+   "name": "shotcut.set_filter",
+   "app": "shotcut",
+   "verb": "set_filter",
+   "class": "mutating",
+   "args": [
+    "track",
+    "clip",
+    "filter"
+   ],
+   "optional": [
+    "remove",
+    "seconds",
+    "level_db",
+    "text",
+    "position",
+    "percent",
+    "rect"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.show_panel",
+   "app": "shotcut",
+   "verb": "show_panel",
+   "class": "mutating",
+   "args": [
+    "panel"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": "Setup only (never an agent tool): show and raise a panel the way its toolbar button does, for a scenario's"
+  },
+  {
+   "name": "shotcut.snapshot",
+   "app": "shotcut",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "path"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.split_clip",
+   "app": "shotcut",
+   "verb": "split_clip",
+   "class": "mutating",
+   "args": [
+    "track",
+    "at"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "shotcut.status",
+   "app": "shotcut",
+   "verb": "status",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "playhead"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": "Is Shotcut running, which project it shows, unsaved changes, dialogs, the socket."
+  },
+  {
+   "name": "shotcut.trim_clip",
+   "app": "shotcut",
+   "verb": "trim_clip",
+   "class": "mutating",
+   "args": [
+    "track",
+    "clip"
+   ],
+   "optional": [
+    "new_start",
+    "new_end",
+    "ripple",
+    "dissolve_s"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "shotcut",
+   "doc": ""
+  },
+  {
+   "name": "thunderbird.compose",
+   "app": "thunderbird",
+   "verb": "compose",
+   "class": "mutating",
+   "args": [
+    "kind"
+   ],
+   "optional": [
+    "message",
+    "to",
+    "cc",
+    "bcc",
+    "subject",
+    "body",
+    "attachments",
+    "then",
+    "from_address"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Write a new message, or a reply, reply to all or forward of a message in the list; keep it open, save it"
+  },
+  {
+   "name": "thunderbird.create_filter",
+   "app": "thunderbird",
+   "verb": "create_filter",
+   "class": "mutating",
+   "args": [
+    "name",
+    "actions"
+   ],
+   "optional": [
+    "conditions",
+    "match",
+    "when",
+    "account",
+    "enabled",
+    "run_now_on"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Create a message filter (Tools, Message Filters): conditions on incoming mail and what to do with it."
+  },
+  {
+   "name": "thunderbird.create_folder",
+   "app": "thunderbird",
+   "verb": "create_folder",
+   "class": "mutating",
+   "args": [
+    "name"
+   ],
+   "optional": [
+    "parent"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Create a mail folder under a folder or an account, as shown in the folder pane."
+  },
+  {
+   "name": "thunderbird.deliver",
+   "app": "thunderbird",
+   "verb": "deliver",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "popup",
+    "message",
+    "folder",
+    "wait_s",
+    "refresh"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "A new message arrives in a server folder now (default Inbox), as if a colleague had just sent it, and the"
+  },
+  {
+   "name": "thunderbird.discard_compose",
+   "app": "thunderbird",
+   "verb": "discard_compose",
+   "class": "mutating",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Close every open message window without saving (setup resets only)."
+  },
+  {
+   "name": "thunderbird.edit_draft",
+   "app": "thunderbird",
+   "verb": "edit_draft",
+   "class": "mutating",
+   "args": [
+    "subject"
+   ],
+   "optional": [
+    "add_to",
+    "add_cc",
+    "add_bcc",
+    "remove_recipients",
+    "new_subject",
+    "replace_text",
+    "add_text",
+    "attachments",
+    "remove_attachments",
+    "then"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Change a message that is open in a message window (or saved in Drafts), named by its subject; then keep"
+  },
+  {
+   "name": "thunderbird.install_bridge",
+   "app": "thunderbird",
+   "verb": "install_bridge",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "profile"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Put the bridge add-on into an existing profile (one an OSWorld config step unpacked) and let it load at the"
+  },
+  {
+   "name": "thunderbird.load_seed",
+   "app": "thunderbird",
+   "verb": "load_seed",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "bundle",
+    "bundle_path",
+    "stop_thunderbird"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Write a scenario's mail (a cuw-mail-bundle/1) into a fresh mailbox and Thunderbird profile, and make sure"
+  },
+  {
+   "name": "thunderbird.locate",
+   "app": "thunderbird",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "A screen rectangle for an anchor: {folder}, {message: {folder, from, subject, which}}, {compose: subject,"
+  },
+  {
+   "name": "thunderbird.properties",
+   "app": "thunderbird",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "folder"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "The folder shown (or the folder named) and the selected message, as the folder's Properties and the message"
+  },
+  {
+   "name": "thunderbird.save_attachments",
+   "app": "thunderbird",
+   "verb": "save_attachments",
+   "class": "mutating",
+   "args": [
+    "message",
+    "to_folder"
+   ],
+   "optional": [
+    "names",
+    "save_as"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Save attachments of one message, named as in the message list, into a folder on disk."
+  },
+  {
+   "name": "thunderbird.set_identity",
+   "app": "thunderbird",
+   "verb": "set_identity",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "identity",
+    "name",
+    "email",
+    "organization",
+    "reply_to",
+    "signature",
+    "signature_html",
+    "quote_original",
+    "reply_position"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Change the sending identity's settings: name, address, organization, reply-to, signature, quoting."
+  },
+  {
+   "name": "thunderbird.show",
+   "app": "thunderbird",
+   "verb": "show",
+   "class": "view",
+   "args": [
+    "folder"
+   ],
+   "optional": [
+    "message",
+    "how",
+    "attachment"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Show a folder in the message list, and optionally select one of its messages so it shows in the reading"
+  },
+  {
+   "name": "thunderbird.snapshot",
+   "app": "thunderbird",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "client",
+    "server",
+    "max_per_folder",
+    "include_deleted"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "The mail state for the checker: the server mailbox (every folder, flags, attachments), everything sent over"
+  },
+  {
+   "name": "thunderbird.status",
+   "app": "thunderbird",
+   "verb": "status",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "wait_s"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "The mail server's ports, whether Thunderbird runs, and the bridge's ping (waiting up to wait_s for it)."
+  },
+  {
+   "name": "thunderbird.update_messages",
+   "app": "thunderbird",
+   "verb": "update_messages",
+   "class": "mutating",
+   "args": [
+    "messages"
+   ],
+   "optional": [
+    "star",
+    "read",
+    "add_tags",
+    "remove_tags",
+    "move_to",
+    "copy_to",
+    "delete"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "Star or unstar, mark read or unread, tag, move, copy or delete messages named as in the message list."
+  },
+  {
+   "name": "thunderbird.wait_ready",
+   "app": "thunderbird",
+   "verb": "wait_ready",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "wait_s"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "thunderbird",
+   "doc": "After setup starts Thunderbird: wait for the bridge and for every server folder to list what the server"
+  },
+  {
+   "name": "vlc.convert",
+   "app": "vlc",
+   "verb": "convert",
+   "class": "mutating",
+   "args": [
+    "path",
+    "output"
+   ],
+   "optional": [
+    "transform",
+    "start",
+    "stop"
+   ],
+   "internal": false,
+   "long_running": true,
+   "module": "vlc",
+   "doc": "Media > Convert / Save: transcode a file to another format (from the output's extension), optionally turned or"
+  },
+  {
+   "name": "vlc.locate",
+   "app": "vlc",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "A time on the seek bar ({time}) or the video picture ({video: true}, or {video_point: [x, y]} in video"
+  },
+  {
+   "name": "vlc.open_media",
+   "app": "vlc",
+   "verb": "open_media",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "start",
+    "paused"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Open a media file (or a stream address) in VLC and play it (Media > Open File), or hold it paused."
+  },
+  {
+   "name": "vlc.properties",
+   "app": "vlc",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Tools > Media Information: the open media's file and folder, title, length, state, stream formats, and the"
+  },
+  {
+   "name": "vlc.seek",
+   "app": "vlc",
+   "verb": "seek",
+   "class": "mutating",
+   "args": [
+    "time"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Jump to a time in the open media (the seek bar, or Playback > Jump to Specific Time)."
+  },
+  {
+   "name": "vlc.set_fullscreen",
+   "app": "vlc",
+   "verb": "set_fullscreen",
+   "class": "view",
+   "args": [
+    "on"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Video > Fullscreen on or off for the open media."
+  },
+  {
+   "name": "vlc.set_playback",
+   "app": "vlc",
+   "verb": "set_playback",
+   "class": "mutating",
+   "args": [
+    "state"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Play, pause or stop (the Play/Pause and Stop buttons)."
+  },
+  {
+   "name": "vlc.set_preference",
+   "app": "vlc",
+   "verb": "set_preference",
+   "class": "mutating",
+   "args": [
+    "setting",
+    "value"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Tools > Preferences: set one option and save (VLC's vlcrc). VLC reads its preferences when it starts."
+  },
+  {
+   "name": "vlc.set_rate",
+   "app": "vlc",
+   "verb": "set_rate",
+   "class": "mutating",
+   "args": [
+    "rate"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Playback speed (Playback > Speed): 1 is normal, 0.5 half speed, 2 double."
+  },
+  {
+   "name": "vlc.snapshot",
+   "app": "vlc",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "VLC's state for the checker and the state probe: what is open, where, how fast (never the agent)."
+  },
+  {
+   "name": "vlc.snapshot_frame",
+   "app": "vlc",
+   "verb": "snapshot_frame",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vlc",
+   "doc": "Video > Take Snapshot of the frame on screen, saved to the file named (.png or .jpg)."
+  },
+  {
+   "name": "vscode.admin_command",
+   "app": "vscode",
+   "verb": "admin_command",
+   "class": "mutating",
+   "args": [
+    "id"
+   ],
+   "optional": [
+    "args"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "vscode",
+   "doc": "Run a VS Code command id through the bridge (setup and tests only, never an agent tool)."
+  },
+  {
+   "name": "vscode.command_status",
+   "app": "vscode",
+   "verb": "command_status",
+   "class": "read",
+   "args": [
+    "command_id"
+   ],
+   "optional": [
+    "wait_s",
+    "since"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.create_file",
+   "app": "vscode",
+   "verb": "create_file",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "text",
+    "overwrite"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.edit_file",
+   "app": "vscode",
+   "verb": "edit_file",
+   "class": "mutating",
+   "args": [
+    "path",
+    "action"
+   ],
+   "optional": [
+    "find",
+    "replace_with",
+    "all_occurrences",
+    "start_line",
+    "end_line",
+    "after_line",
+    "text"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.ensure_focused",
+   "app": "vscode",
+   "verb": "ensure_focused",
+   "class": "view",
+   "args": [],
+   "optional": [
+    "window_id",
+    "tries"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "vscode",
+   "doc": "Internal: after activating a VS Code"
+  },
+  {
+   "name": "vscode.install_extension",
+   "app": "vscode",
+   "verb": "install_extension",
+   "class": "mutating",
+   "args": [
+    "vsix_path"
+   ],
+   "optional": [
+    "timeout_s"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.locate",
+   "app": "vscode",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "vscode",
+   "doc": "anchor: {line: n, end_line?: m, file?: path} | {text: str, file?: path, occurrence?: first|last|<n>}"
+  },
+  {
+   "name": "vscode.open",
+   "app": "vscode",
+   "verb": "open",
+   "class": "mutating",
+   "args": [
+    "path"
+   ],
+   "optional": [
+    "how",
+    "line",
+    "column",
+    "wait_s"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.probe",
+   "app": "vscode",
+   "verb": "probe",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.properties",
+   "app": "vscode",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": "The open folder and the active file: the folder(s) or workspace file open in VS Code, the active editor's"
+  },
+  {
+   "name": "vscode.rename_file",
+   "app": "vscode",
+   "verb": "rename_file",
+   "class": "mutating",
+   "args": [
+    "path",
+    "new_name"
+   ],
+   "optional": [],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.run_in_terminal",
+   "app": "vscode",
+   "verb": "run_in_terminal",
+   "class": "mutating",
+   "args": [
+    "command"
+   ],
+   "optional": [
+    "new_terminal",
+    "wait_s"
+   ],
+   "internal": false,
+   "long_running": true,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.set_keybinding",
+   "app": "vscode",
+   "verb": "set_keybinding",
+   "class": "mutating",
+   "args": [
+    "key",
+    "command"
+   ],
+   "optional": [
+    "action",
+    "when"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.set_setting",
+   "app": "vscode",
+   "verb": "set_setting",
+   "class": "mutating",
+   "args": [
+    "key"
+   ],
+   "optional": [
+    "value",
+    "scope",
+    "remove",
+    "folder"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "vscode",
+   "doc": ""
+  },
+  {
+   "name": "vscode.setup_bridge",
+   "app": "vscode",
+   "verb": "setup_bridge",
+   "class": "mutating",
+   "args": [],
+   "optional": [
+    "timeout_s",
+    "wait_s",
+    "accessibility",
+    "quiet"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "vscode",
+   "doc": "Provisioning: package and install the bridge extension, turn on the editor's accessibility tree"
+  },
+  {
+   "name": "vscode.snapshot",
+   "app": "vscode",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "paths"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "vscode",
+   "doc": "State for the checker and the state probe (never sent to the agent)."
+  },
+  {
+   "name": "writer.format_paragraph",
+   "app": "writer",
+   "verb": "format_paragraph",
+   "class": "mutating",
+   "args": [
+    "document",
+    "scope"
+   ],
+   "optional": [
+    "paragraph",
+    "occurrence",
+    "count",
+    "alignment",
+    "line_spacing",
+    "space_before_cm",
+    "space_after_cm",
+    "indent_left_cm",
+    "first_line_indent_cm",
+    "style",
+    "page_break_before"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.format_text",
+   "app": "writer",
+   "verb": "format_text",
+   "class": "mutating",
+   "args": [
+    "document",
+    "scope"
+   ],
+   "optional": [
+    "text",
+    "paragraph",
+    "occurrence",
+    "count",
+    "match_case",
+    "whole_words",
+    "regex",
+    "only_text_that_is",
+    "bold",
+    "italic",
+    "underline",
+    "strikethrough",
+    "font_name",
+    "font_size",
+    "color",
+    "highlight",
+    "position",
+    "case"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.insert_image",
+   "app": "writer",
+   "verb": "insert_image",
+   "class": "mutating",
+   "args": [
+    "document",
+    "file",
+    "where"
+   ],
+   "optional": [
+    "anchor",
+    "occurrence",
+    "width_cm",
+    "height_cm"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.insert_table",
+   "app": "writer",
+   "verb": "insert_table",
+   "class": "mutating",
+   "args": [
+    "document",
+    "where"
+   ],
+   "optional": [
+    "anchor",
+    "occurrence",
+    "rows",
+    "columns",
+    "tsv"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.locate",
+   "app": "writer",
+   "verb": "locate",
+   "class": "read",
+   "args": [
+    "anchor"
+   ],
+   "optional": [
+    "document"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": "anchor: {text: \"<words on screen>\", occurrence: n} -> the screen rectangle of those words;"
+  },
+  {
+   "name": "writer.ping",
+   "app": "writer",
+   "verb": "ping",
+   "class": "read",
+   "args": [],
+   "optional": [],
+   "internal": true,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.properties",
+   "app": "writer",
+   "verb": "properties",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "document"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": "File > Properties: each open document's file, folder, type, size and counts. Reads only (contract section 6)."
+  },
+  {
+   "name": "writer.replace_text",
+   "app": "writer",
+   "verb": "replace_text",
+   "class": "mutating",
+   "args": [
+    "document",
+    "find",
+    "replace"
+   ],
+   "optional": [
+    "match_case",
+    "whole_words",
+    "regex"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.save",
+   "app": "writer",
+   "verb": "save",
+   "class": "mutating",
+   "args": [
+    "document"
+   ],
+   "optional": [
+    "save_as",
+    "format"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.set_page",
+   "app": "writer",
+   "verb": "set_page",
+   "class": "mutating",
+   "args": [
+    "document"
+   ],
+   "optional": [
+    "page_numbers",
+    "header_text",
+    "footer_text",
+    "orientation",
+    "margins_cm"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  },
+  {
+   "name": "writer.snapshot",
+   "app": "writer",
+   "verb": "snapshot",
+   "class": "read",
+   "args": [],
+   "optional": [
+    "document"
+   ],
+   "internal": true,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": "The checker's view of a text document: paragraphs (text, style, alignment, spacing, runs with their"
+  },
+  {
+   "name": "writer.write_text",
+   "app": "writer",
+   "verb": "write_text",
+   "class": "mutating",
+   "args": [
+    "document",
+    "text",
+    "where"
+   ],
+   "optional": [
+    "anchor",
+    "occurrence",
+    "count",
+    "style",
+    "page_break_before"
+   ],
+   "internal": false,
+   "long_running": false,
+   "module": "office_writer",
+   "doc": ""
+  }
+ ],
+ "apps": {
+  "calc": {
+   "backend": "office_calc",
+   "backend_loaded": true,
+   "ops": [
+    "calc.edit_chart",
+    "calc.edit_rows_columns",
+    "calc.format_range",
+    "calc.get_view",
+    "calc.insert_chart",
+    "calc.insert_pivot_table",
+    "calc.locate",
+    "calc.manage_sheet",
+    "calc.ping",
+    "calc.properties",
+    "calc.read_cells",
+    "calc.save",
+    "calc.set_view",
+    "calc.snapshot",
+    "calc.sort_range",
+    "calc.write_range"
+   ],
+   "missing_required": []
+  },
+  "writer": {
+   "backend": "office_writer",
+   "backend_loaded": true,
+   "ops": [
+    "writer.format_paragraph",
+    "writer.format_text",
+    "writer.insert_image",
+    "writer.insert_table",
+    "writer.locate",
+    "writer.ping",
+    "writer.properties",
+    "writer.replace_text",
+    "writer.save",
+    "writer.set_page",
+    "writer.snapshot",
+    "writer.write_text"
+   ],
+   "missing_required": []
+  },
+  "impress": {
+   "backend": "office_impress",
+   "backend_loaded": true,
+   "ops": [
+    "impress.arrange_object",
+    "impress.edit_slides",
+    "impress.format_slide",
+    "impress.format_text",
+    "impress.insert_object",
+    "impress.locate",
+    "impress.ping",
+    "impress.properties",
+    "impress.save",
+    "impress.snapshot",
+    "impress.write_text"
+   ],
+   "missing_required": []
+  },
+  "thunderbird": {
+   "backend": "thunderbird",
+   "backend_loaded": true,
+   "ops": [
+    "thunderbird.compose",
+    "thunderbird.create_filter",
+    "thunderbird.create_folder",
+    "thunderbird.deliver",
+    "thunderbird.discard_compose",
+    "thunderbird.edit_draft",
+    "thunderbird.install_bridge",
+    "thunderbird.load_seed",
+    "thunderbird.locate",
+    "thunderbird.properties",
+    "thunderbird.save_attachments",
+    "thunderbird.set_identity",
+    "thunderbird.show",
+    "thunderbird.snapshot",
+    "thunderbird.status",
+    "thunderbird.update_messages",
+    "thunderbird.wait_ready"
+   ],
+   "missing_required": []
+  },
+  "chrome": {
+   "backend": "chrome",
+   "backend_loaded": true,
+   "ops": [
+    "chrome.bookmark",
+    "chrome.change_setting",
+    "chrome.click",
+    "chrome.download",
+    "chrome.fill_form",
+    "chrome.locate",
+    "chrome.open_url",
+    "chrome.ping",
+    "chrome.properties",
+    "chrome.scroll",
+    "chrome.snapshot",
+    "chrome.tab"
+   ],
+   "missing_required": []
+  },
+  "vscode": {
+   "backend": "vscode",
+   "backend_loaded": true,
+   "ops": [
+    "vscode.admin_command",
+    "vscode.command_status",
+    "vscode.create_file",
+    "vscode.edit_file",
+    "vscode.ensure_focused",
+    "vscode.install_extension",
+    "vscode.locate",
+    "vscode.open",
+    "vscode.probe",
+    "vscode.properties",
+    "vscode.rename_file",
+    "vscode.run_in_terminal",
+    "vscode.set_keybinding",
+    "vscode.set_setting",
+    "vscode.setup_bridge",
+    "vscode.snapshot"
+   ],
+   "missing_required": []
+  },
+  "os": {
+   "backend": "os_desktop",
+   "backend_loaded": true,
+   "ops": [
+    "os.archive",
+    "os.command_status",
+    "os.copy",
+    "os.create_folder",
+    "os.locate",
+    "os.move",
+    "os.open_terminal",
+    "os.probe",
+    "os.properties",
+    "os.run_command",
+    "os.set_permissions",
+    "os.set_setting",
+    "os.setup",
+    "os.snapshot",
+    "os.trash"
+   ],
+   "missing_required": []
+  },
+  "code": {
+   "backend": "code_tools",
+   "backend_loaded": true,
+   "ops": [
+    "code.edit_file",
+    "code.job",
+    "code.list_files",
+    "code.locate",
+    "code.read_file",
+    "code.run",
+    "code.run_status",
+    "code.search",
+    "code.show_diff",
+    "code.snapshot",
+    "code.write_file"
+   ],
+   "missing_required": []
+  },
+  "shotcut": {
+   "backend": "shotcut",
+   "backend_loaded": true,
+   "ops": [
+    "shotcut.add_clip",
+    "shotcut.export",
+    "shotcut.locate",
+    "shotcut.move_clip",
+    "shotcut.open_project",
+    "shotcut.play",
+    "shotcut.properties",
+    "shotcut.remove_clip",
+    "shotcut.seek",
+    "shotcut.set_filter",
+    "shotcut.show_panel",
+    "shotcut.snapshot",
+    "shotcut.split_clip",
+    "shotcut.status",
+    "shotcut.trim_clip"
+   ],
+   "missing_required": []
+  },
+  "audacity": {
+   "backend": "audacity",
+   "backend_loaded": true,
+   "ops": [
+    "audacity.add_label",
+    "audacity.adjust_volume",
+    "audacity.edit_range",
+    "audacity.export_audio",
+    "audacity.fade",
+    "audacity.import_audio",
+    "audacity.locate",
+    "audacity.play",
+    "audacity.properties",
+    "audacity.reduce_noise",
+    "audacity.select",
+    "audacity.snapshot",
+    "audacity.truncate_silence",
+    "audacity.undo"
+   ],
+   "missing_required": []
+  },
+  "gimp": {
+   "backend": "gimp",
+   "backend_loaded": true,
+   "ops": [
+    "gimp.add_text_layer",
+    "gimp.adjust_colors",
+    "gimp.convert_mode",
+    "gimp.crop_image",
+    "gimp.edit_layer",
+    "gimp.export_image",
+    "gimp.locate",
+    "gimp.open_image",
+    "gimp.properties",
+    "gimp.scale_image",
+    "gimp.snapshot",
+    "gimp.undo"
+   ],
+   "missing_required": []
+  },
+  "vlc": {
+   "backend": "vlc",
+   "backend_loaded": true,
+   "ops": [
+    "vlc.convert",
+    "vlc.locate",
+    "vlc.open_media",
+    "vlc.properties",
+    "vlc.seek",
+    "vlc.set_fullscreen",
+    "vlc.set_playback",
+    "vlc.set_preference",
+    "vlc.set_rate",
+    "vlc.snapshot",
+    "vlc.snapshot_frame"
+   ],
+   "missing_required": []
+  },
+  "handbrake": {
+   "backend": "handbrake",
+   "backend_loaded": true,
+   "ops": [
+    "handbrake.add_to_queue",
+    "handbrake.encode",
+    "handbrake.locate",
+    "handbrake.open_source",
+    "handbrake.play",
+    "handbrake.presets",
+    "handbrake.preview",
+    "handbrake.properties",
+    "handbrake.snapshot",
+    "handbrake.start_queue",
+    "handbrake.stop_encode"
+   ],
+   "missing_required": []
+  }
+ },
+ "tools": {
+  "focus_window": {
+   "file": "tools/shared/agent/tools.json",
+   "app": "world",
+   "op": "desktop.focus_window",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "window"
+   ]
+  },
+  "open_file": {
+   "file": "tools/shared/agent/tools.json",
+   "app": "world",
+   "op": "desktop.open_file",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "path"
+   ]
+  },
+  "explore_files": {
+   "file": "tools/shared/agent/tools.json",
+   "app": "world",
+   "op": "desktop.explore_files",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "command"
+   ]
+  },
+  "cancel_pending": {
+   "file": "tools/shared/agent/tools.json",
+   "app": "world",
+   "op": null,
+   "runs_on": "host",
+   "class": null,
+   "background": false,
+   "args": []
+  },
+  "zoom": {
+   "file": "tools/audio_visual/agent/tools.json",
+   "app": "world",
+   "op": null,
+   "runs_on": "host",
+   "class": null,
+   "background": false,
+   "args": [
+    "target"
+   ]
+  },
+  "calc_write_range": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.write_range",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "copy_from",
+    "document",
+    "fill_to_row",
+    "sheet",
+    "top_left",
+    "transpose",
+    "tsv",
+    "values_only"
+   ]
+  },
+  "calc_sort_range": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.sort_range",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "document",
+    "has_header",
+    "key_column",
+    "order",
+    "range",
+    "sheet"
+   ]
+  },
+  "calc_format_range": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.format_range",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "align",
+    "background_color",
+    "bold",
+    "document",
+    "dropdown",
+    "font_color",
+    "font_name",
+    "font_size",
+    "italic",
+    "merge",
+    "number_format",
+    "range",
+    "sheet",
+    "strikethrough",
+    "underline",
+    "wrap"
+   ]
+  },
+  "calc_edit_rows_columns": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.edit_rows_columns",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "before",
+    "count",
+    "document",
+    "sheet",
+    "size_cm",
+    "target"
+   ]
+  },
+  "calc_manage_sheet": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.manage_sheet",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "document",
+    "new_name",
+    "position",
+    "sheet"
+   ]
+  },
+  "calc_set_view": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.set_view",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "document",
+    "freeze_at",
+    "go_to",
+    "sheet",
+    "zoom"
+   ]
+  },
+  "calc_insert_chart": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.insert_chart",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "anchor_cell",
+    "categories_range",
+    "chart_sheet",
+    "chart_type",
+    "data_range",
+    "document",
+    "has_header",
+    "series_in",
+    "sheet",
+    "title",
+    "x_title",
+    "y_title"
+   ]
+  },
+  "calc_edit_chart": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.edit_chart",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "chart",
+    "chart_type",
+    "delete",
+    "document",
+    "point",
+    "point_color",
+    "series",
+    "series_color",
+    "sheet",
+    "title",
+    "x_title",
+    "y_title"
+   ]
+  },
+  "calc_insert_pivot_table": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.insert_pivot_table",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "columns",
+    "document",
+    "function",
+    "rows",
+    "show_as",
+    "source_range",
+    "source_sheet",
+    "target_cell",
+    "target_sheet",
+    "values"
+   ]
+  },
+  "calc_save": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.save",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "document",
+    "fit_to_page",
+    "format",
+    "save_as",
+    "sheet"
+   ]
+  },
+  "calc_properties": {
+   "file": "tools/apps/calc/agent/tools.json",
+   "app": "calc",
+   "op": "calc.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "document"
+   ]
+  },
+  "writer_replace_text": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.replace_text",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "document",
+    "find",
+    "match_case",
+    "regex",
+    "replace",
+    "whole_words"
+   ]
+  },
+  "writer_write_text": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.write_text",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "anchor",
+    "count",
+    "document",
+    "occurrence",
+    "page_break_before",
+    "style",
+    "text",
+    "where"
+   ]
+  },
+  "writer_format_text": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.format_text",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "bold",
+    "case",
+    "color",
+    "count",
+    "document",
+    "font_name",
+    "font_size",
+    "highlight",
+    "italic",
+    "match_case",
+    "occurrence",
+    "only_text_that_is",
+    "paragraph",
+    "position",
+    "regex",
+    "scope",
+    "strikethrough",
+    "text",
+    "underline",
+    "whole_words"
+   ]
+  },
+  "writer_format_paragraph": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.format_paragraph",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "alignment",
+    "count",
+    "document",
+    "first_line_indent_cm",
+    "indent_left_cm",
+    "line_spacing",
+    "occurrence",
+    "page_break_before",
+    "paragraph",
+    "scope",
+    "space_after_cm",
+    "space_before_cm",
+    "style"
+   ]
+  },
+  "writer_insert_table": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.insert_table",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "anchor",
+    "columns",
+    "document",
+    "occurrence",
+    "rows",
+    "tsv",
+    "where"
+   ]
+  },
+  "writer_insert_image": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.insert_image",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "anchor",
+    "document",
+    "file",
+    "height_cm",
+    "occurrence",
+    "where",
+    "width_cm"
+   ]
+  },
+  "writer_set_page": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.set_page",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "document",
+    "footer_text",
+    "header_text",
+    "margins_cm",
+    "orientation",
+    "page_numbers"
+   ]
+  },
+  "writer_save": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.save",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "document",
+    "format",
+    "save_as"
+   ]
+  },
+  "writer_properties": {
+   "file": "tools/apps/writer/agent/tools.json",
+   "app": "writer",
+   "op": "writer.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "document"
+   ]
+  },
+  "impress_write_text": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.write_text",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "cell",
+    "document",
+    "mode",
+    "object",
+    "slide",
+    "text"
+   ]
+  },
+  "impress_format_text": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.format_text",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "alignment",
+    "bold",
+    "bullets",
+    "color",
+    "document",
+    "font_name",
+    "font_size",
+    "italic",
+    "lines",
+    "object",
+    "slides",
+    "strikethrough",
+    "underline"
+   ]
+  },
+  "impress_edit_slides": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.edit_slides",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "document",
+    "layout",
+    "position",
+    "slide"
+   ]
+  },
+  "impress_format_slide": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.format_slide",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "background_color",
+    "document",
+    "layout",
+    "orientation",
+    "slides",
+    "transition"
+   ]
+  },
+  "impress_insert_object": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.insert_object",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "columns",
+    "document",
+    "file",
+    "height_cm",
+    "kind",
+    "position",
+    "rows",
+    "slide",
+    "text",
+    "width_cm",
+    "x_cm",
+    "y_cm"
+   ]
+  },
+  "impress_arrange_object": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.arrange_object",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "delete",
+    "document",
+    "height_cm",
+    "keep_ratio",
+    "object",
+    "position",
+    "slide",
+    "width_cm",
+    "x_cm",
+    "y_cm"
+   ]
+  },
+  "impress_save": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.save",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "document",
+    "format",
+    "save_as",
+    "slide"
+   ]
+  },
+  "impress_properties": {
+   "file": "tools/apps/impress/agent/tools.json",
+   "app": "impress",
+   "op": "impress.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "document"
+   ]
+  },
+  "thunderbird_compose": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.compose",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "attachments",
+    "bcc",
+    "body",
+    "cc",
+    "from_address",
+    "kind",
+    "message",
+    "subject",
+    "then",
+    "to"
+   ]
+  },
+  "thunderbird_edit_draft": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.edit_draft",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "add_bcc",
+    "add_cc",
+    "add_text",
+    "add_to",
+    "attachments",
+    "new_subject",
+    "remove_attachments",
+    "remove_recipients",
+    "replace_text",
+    "subject",
+    "then"
+   ]
+  },
+  "thunderbird_show": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.show",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "attachment",
+    "folder",
+    "how",
+    "message"
+   ]
+  },
+  "thunderbird_update_messages": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.update_messages",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "add_tags",
+    "copy_to",
+    "delete",
+    "messages",
+    "move_to",
+    "read",
+    "remove_tags",
+    "star"
+   ]
+  },
+  "thunderbird_save_attachments": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.save_attachments",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "message",
+    "names",
+    "save_as",
+    "to_folder"
+   ]
+  },
+  "thunderbird_create_folder": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.create_folder",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "name",
+    "parent"
+   ]
+  },
+  "thunderbird_create_filter": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.create_filter",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "account",
+    "actions",
+    "conditions",
+    "enabled",
+    "match",
+    "name",
+    "run_now_on",
+    "when"
+   ]
+  },
+  "thunderbird_set_identity": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.set_identity",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "email",
+    "identity",
+    "name",
+    "organization",
+    "quote_original",
+    "reply_position",
+    "reply_to",
+    "signature",
+    "signature_html"
+   ]
+  },
+  "thunderbird_properties": {
+   "file": "tools/apps/thunderbird/agent/tools.json",
+   "app": "thunderbird",
+   "op": "thunderbird.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "folder"
+   ]
+  },
+  "chrome_open_url": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.open_url",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "new_tab",
+    "url"
+   ]
+  },
+  "chrome_click": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.click",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "near",
+    "occurrence",
+    "target"
+   ]
+  },
+  "chrome_fill_form": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.fill_form",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "fields",
+    "submit"
+   ]
+  },
+  "chrome_tab": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.tab",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "tab"
+   ]
+  },
+  "chrome_scroll": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.scroll",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "occurrence",
+    "text",
+    "to"
+   ]
+  },
+  "chrome_download": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.download",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "file_name",
+    "folder",
+    "link",
+    "margins",
+    "near",
+    "occurrence",
+    "what"
+   ]
+  },
+  "chrome_bookmark": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.bookmark",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "folder",
+    "name"
+   ]
+  },
+  "chrome_change_setting": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.change_setting",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "setting",
+    "value"
+   ]
+  },
+  "chrome_properties": {
+   "file": "tools/apps/chrome/agent/tools.json",
+   "app": "chrome",
+   "op": "chrome.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "tab"
+   ]
+  },
+  "vscode_open": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.open",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "column",
+    "how",
+    "line",
+    "path"
+   ]
+  },
+  "vscode_edit_file": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.edit_file",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "after_line",
+    "all_occurrences",
+    "end_line",
+    "find",
+    "path",
+    "replace_with",
+    "start_line",
+    "text"
+   ]
+  },
+  "vscode_create_file": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.create_file",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "overwrite",
+    "path",
+    "text"
+   ]
+  },
+  "vscode_rename_file": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.rename_file",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "new_name",
+    "path"
+   ]
+  },
+  "vscode_set_setting": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.set_setting",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "key",
+    "remove",
+    "scope",
+    "value"
+   ]
+  },
+  "vscode_set_keybinding": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.set_keybinding",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "command",
+    "key",
+    "when"
+   ]
+  },
+  "vscode_install_extension": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.install_extension",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "vsix_path"
+   ]
+  },
+  "vscode_run_in_terminal": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.run_in_terminal",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "command",
+    "new_terminal"
+   ]
+  },
+  "vscode_properties": {
+   "file": "tools/apps/vscode/agent/tools.json",
+   "app": "vscode",
+   "op": "vscode.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": []
+  },
+  "os_run_command": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.run_command",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "command",
+    "interrupt_first"
+   ]
+  },
+  "os_copy": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.copy",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "destination",
+    "overwrite",
+    "sources"
+   ]
+  },
+  "os_move": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.move",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "destination",
+    "overwrite",
+    "sources"
+   ]
+  },
+  "os_trash": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.trash",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "paths"
+   ]
+  },
+  "os_create_folder": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.create_folder",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "path"
+   ]
+  },
+  "os_archive": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.archive",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "archive",
+    "destination",
+    "overwrite",
+    "paths"
+   ]
+  },
+  "os_set_permissions": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.set_permissions",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "apply_to",
+    "mode",
+    "paths",
+    "recursive"
+   ]
+  },
+  "os_set_setting": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.set_setting",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "key",
+    "reset",
+    "schema",
+    "setting",
+    "value"
+   ]
+  },
+  "os_properties": {
+   "file": "tools/apps/os/agent/tools.json",
+   "app": "os",
+   "op": "os.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "path"
+   ]
+  },
+  "code_read_file": {
+   "file": "tools/apps/code/agent/tools.json",
+   "app": "code",
+   "op": "code.read_file",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "line_count",
+    "path",
+    "start_line"
+   ]
+  },
+  "code_write_file": {
+   "file": "tools/apps/code/agent/tools.json",
+   "app": "code",
+   "op": "code.write_file",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "overwrite",
+    "path",
+    "text"
+   ]
+  },
+  "code_edit_file": {
+   "file": "tools/apps/code/agent/tools.json",
+   "app": "code",
+   "op": "code.edit_file",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "new_text",
+    "old_text",
+    "path",
+    "replace_all"
+   ]
+  },
+  "code_search": {
+   "file": "tools/apps/code/agent/tools.json",
+   "app": "code",
+   "op": "code.search",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "context_lines",
+    "ignore_case",
+    "include",
+    "path",
+    "pattern"
+   ]
+  },
+  "code_list_files": {
+   "file": "tools/apps/code/agent/tools.json",
+   "app": "code",
+   "op": "code.list_files",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "include_ignored",
+    "path",
+    "pattern"
+   ]
+  },
+  "code_run": {
+   "file": "tools/apps/code/agent/tools.json",
+   "app": "code",
+   "op": "code.run",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "background",
+    "command",
+    "cwd",
+    "timeout_s"
+   ]
+  },
+  "code_job": {
+   "file": "tools/apps/code/agent/tools.json",
+   "app": "code",
+   "op": "code.job",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "job_id",
+    "wait_s"
+   ]
+  },
+  "shotcut_open_project": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.open_project",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "path",
+    "video_mode"
+   ]
+  },
+  "shotcut_add_clip": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.add_clip",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "file",
+    "mode",
+    "source_in",
+    "source_out",
+    "start",
+    "track"
+   ]
+  },
+  "shotcut_trim_clip": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.trim_clip",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "clip",
+    "dissolve_s",
+    "new_end",
+    "new_start",
+    "ripple",
+    "track"
+   ]
+  },
+  "shotcut_split_clip": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.split_clip",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "at",
+    "track"
+   ]
+  },
+  "shotcut_seek": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.seek",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "time"
+   ]
+  },
+  "shotcut_play": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.play",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "pause",
+    "time"
+   ]
+  },
+  "shotcut_remove_clip": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.remove_clip",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "clip",
+    "close_gap",
+    "track"
+   ]
+  },
+  "shotcut_set_filter": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.set_filter",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "clip",
+    "filter",
+    "level_db",
+    "percent",
+    "position",
+    "rect",
+    "remove",
+    "seconds",
+    "text",
+    "track"
+   ]
+  },
+  "shotcut_export": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.export",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "file",
+    "from",
+    "preset",
+    "resolution",
+    "to"
+   ]
+  },
+  "shotcut_properties": {
+   "file": "tools/apps/shotcut/agent/tools.json",
+   "app": "shotcut",
+   "op": "shotcut.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": []
+  },
+  "audacity_import_audio": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.import_audio",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "path"
+   ]
+  },
+  "audacity_edit_range": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.edit_range",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "end",
+    "start",
+    "track"
+   ]
+  },
+  "audacity_adjust_volume": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.adjust_volume",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "end",
+    "method",
+    "start",
+    "track",
+    "value_db"
+   ]
+  },
+  "audacity_fade": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.fade",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "direction",
+    "end",
+    "start",
+    "track"
+   ]
+  },
+  "audacity_reduce_noise": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.reduce_noise",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "end",
+    "noise_end",
+    "noise_start",
+    "reduction_db",
+    "start",
+    "track"
+   ]
+  },
+  "audacity_truncate_silence": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.truncate_silence",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "keep_s",
+    "min_silence_s",
+    "threshold_db",
+    "track"
+   ]
+  },
+  "audacity_add_label": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.add_label",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "end",
+    "start",
+    "text"
+   ]
+  },
+  "audacity_export_audio": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.export_audio",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "channels",
+    "path",
+    "sample_rate"
+   ]
+  },
+  "audacity_play": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.play",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "end",
+    "start",
+    "stop"
+   ]
+  },
+  "audacity_properties": {
+   "file": "tools/apps/audacity/agent/tools.json",
+   "app": "audacity",
+   "op": "audacity.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "track"
+   ]
+  },
+  "gimp_open_image": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.open_image",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "path"
+   ]
+  },
+  "gimp_scale_image": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.scale_image",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "height",
+    "image",
+    "layer",
+    "width"
+   ]
+  },
+  "gimp_crop_image": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.crop_image",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "height",
+    "image",
+    "width",
+    "x",
+    "y"
+   ]
+  },
+  "gimp_add_text_layer": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.add_text_layer",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "color",
+    "font",
+    "image",
+    "size",
+    "text",
+    "x",
+    "y"
+   ]
+  },
+  "gimp_adjust_colors": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.adjust_colors",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "brightness",
+    "contrast",
+    "image",
+    "layer",
+    "levels_black",
+    "levels_gamma",
+    "levels_white",
+    "saturation"
+   ]
+  },
+  "gimp_edit_layer": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.edit_layer",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "action",
+    "color",
+    "image",
+    "layer",
+    "x",
+    "y"
+   ]
+  },
+  "gimp_convert_mode": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.convert_mode",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "colors",
+    "image",
+    "mode"
+   ]
+  },
+  "gimp_export_image": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.export_image",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "height",
+    "image",
+    "path",
+    "quality",
+    "width"
+   ]
+  },
+  "gimp_undo": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.undo",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "image"
+   ]
+  },
+  "gimp_properties": {
+   "file": "tools/apps/gimp/agent/tools.json",
+   "app": "gimp",
+   "op": "gimp.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": [
+    "image"
+   ]
+  },
+  "vlc_open_media": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.open_media",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "path",
+    "paused",
+    "start"
+   ]
+  },
+  "vlc_set_playback": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.set_playback",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "state"
+   ]
+  },
+  "vlc_seek": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.seek",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "time"
+   ]
+  },
+  "vlc_set_rate": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.set_rate",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "rate"
+   ]
+  },
+  "vlc_snapshot_frame": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.snapshot_frame",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "path"
+   ]
+  },
+  "vlc_convert": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.convert",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "output",
+    "path",
+    "start",
+    "stop",
+    "transform"
+   ]
+  },
+  "vlc_set_fullscreen": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.set_fullscreen",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "on"
+   ]
+  },
+  "vlc_set_preference": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.set_preference",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "setting",
+    "value"
+   ]
+  },
+  "vlc_properties": {
+   "file": "tools/apps/vlc/agent/tools.json",
+   "app": "vlc",
+   "op": "vlc.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": []
+  },
+  "handbrake_open_source": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.open_source",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "file"
+   ]
+  },
+  "handbrake_encode": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.encode",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "burn_subtitles",
+    "crop",
+    "destination",
+    "end",
+    "frame_rate",
+    "height",
+    "preset",
+    "quality_rf",
+    "source",
+    "start",
+    "subtitle_file",
+    "video_bitrate_kbps",
+    "width"
+   ]
+  },
+  "handbrake_add_to_queue": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.add_to_queue",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": [
+    "burn_subtitles",
+    "crop",
+    "destination",
+    "end",
+    "frame_rate",
+    "height",
+    "preset",
+    "quality_rf",
+    "source",
+    "start",
+    "subtitle_file",
+    "video_bitrate_kbps",
+    "width"
+   ]
+  },
+  "handbrake_start_queue": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.start_queue",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": []
+  },
+  "handbrake_stop_encode": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.stop_encode",
+   "runs_on": "vm",
+   "class": "mutating",
+   "background": true,
+   "args": []
+  },
+  "handbrake_properties": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.properties",
+   "runs_on": "vm",
+   "class": "read",
+   "background": true,
+   "args": []
+  },
+  "handbrake_preview": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.preview",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "file",
+    "position"
+   ]
+  },
+  "handbrake_play": {
+   "file": "tools/apps/handbrake/agent/tools.json",
+   "app": "handbrake",
+   "op": "handbrake.play",
+   "runs_on": "vm",
+   "class": "view",
+   "background": true,
+   "args": [
+    "file",
+    "position",
+    "seconds",
+    "stop"
+   ]
+  }
+ },
+ "host_tools": [
+  "cancel_pending",
+  "zoom"
+ ],
+ "load_errors": {},
+ "problems": []
+}

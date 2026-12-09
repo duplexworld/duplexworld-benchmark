@@ -1,0 +1,184 @@
+#what the ComputerUseWorld VM image adds to OSWorld's Ubuntu.qcow2 (read by build_image.py; facts in docs/VM.md)
+#
+# Rule for every line here: change nothing an OSWorld task may read (dock favourites, default apps, app prefs that
+# OSWorld checkers compare, installed app versions), so an OSWorld stage starts exactly as OSWorld starts it.
+# The disk is a copy-on-write overlay of OSWorld's image, frozen after the build; it keeps the spec it was built from
+# in <disk>.manifest.json.
+#
+# What the disk holds: apt Studio apps (HandBrake, frei0r), fonts, sites and settings; Shotcut 26.9.27 and Audacity 3.7.8
+# as portable bundles (the apt copies purged, so one version of each is on the machine, and apt's melt purged so the
+# only melt is Shotcut's own 7.41.0); python3-pygame, VS Code quiet keys (no update or extension-recommendation toasts,
+# no git fetch prompt), Shotcut's timeline waveforms and thumbnails pinned on and a saved Shotcut layout with the Notes
+# panel shown; Chrome without its "New Chrome available" chip (google-chrome and google-chrome-stable in
+# /usr/local/bin add a far-future build date switch; Chrome's binary, profile and policies are untouched); Audacity
+# never asks how to import a music file; HandBrake names an MP4.mp4 from its first start; GIMP keeps an image's own
+# colour profile without asking; Chrome offers to save no address, card or password and its download list starts
+# empty; /etc/cuw-image names the disk; python3.10-venv (the image's exact 3.10.12-1~22.04.3, from Launchpad, so the
+# system python is not upgraded), a project venv at /opt/cuw/venvs/dev (pytest, flask, pandas, matplotlib with Agg,
+# scikit-learn, scipy, joblib, pyyaml, requests, torch CPU) installed offline from a hash-pinned wheelhouse, a git
+# identity for `user`, and logrotate, PulseAudio and the systemd user instance pinned and checked. The system python,
+# `python` on PATH and every OSWorld app stay as they were.
+
+version: cuw-vm
+disk: cuw.qcow2
+base: var/vm_images/Ubuntu.qcow2
+backing: null    # the disk this one is an overlay of: null is the base
+
+apt:
+  # apt reads only /etc/apt/sources.list (the image's Ubuntu mirrors), never sources.list.d (Chrome, VS Code),
+  # so Chrome 130 and VS Code 1.85 stay exactly as OSWorld pinned them; these are also held.
+  hold: [google-chrome-stable, code, thunderbird, gimp, vlc, libreoffice-calc, libreoffice-writer,
+         libreoffice-impress, libreoffice-core, python3-uno, ffmpeg]
+  install:
+    studio: [frei0r-plugins, handbrake, handbrake-cli]   # Shotcut (with its own melt) and Audacity come as bundles
+    tools: [xdotool, python3-websocket, cloud-guest-utils, logrotate]   # logrotate: in OSWorld's image, pinned 
+    # OSWorld's sound server and its CLI (pactl, parec, paplay), pinned so a build can never swap them
+    audio: [pulseaudio, pulseaudio-utils]
+    fonts: [fonts-noto-core, fonts-roboto, fonts-open-sans, fonts-lato, fonts-inter, fonts-firacode,
+            fonts-jetbrains-mono]
+    mail: [dovecot-imapd]   # mail store is Dovecot Maildir++ (src/vm/mail/maildir.py) runs its own instance
+    ide: [python3-pygame]   # 2.1.2, Ubuntu's: ide_multi_1's Snake game runs in the VM (OSWorld pip-installs it online)
+  # the versions cuw has (dpkg-query on a fresh VM): provision_root.sh installs
+  # name=version, so a later build cannot pick up a newer mirror package silently. The held OSWorld apps keep theirs.
+  versions: {frei0r-plugins: 1.7.0-2build1, handbrake: 1.5.1+ds1-1build1, handbrake-cli: 1.5.1+ds1-1build1,
+             xdotool: "1:3.20160805.1-4", python3-websocket: 1.2.3-1, cloud-guest-utils: 0.32-22-g45fe84a5-0ubuntu1,
+             fonts-noto-core: 20201225-1build1, fonts-roboto: "2:0~20170802-3", fonts-open-sans: 1.11-2,
+             fonts-lato: 2.0-2.1, fonts-inter: 3.19+ds-2, fonts-firacode: 6.2-1, fonts-jetbrains-mono: 2.242+ds-2,
+             dovecot-imapd: "1:2.3.16+dfsg1-3ubuntu2.9", python3-pygame: 2.1.2+dfsg-3,
+             logrotate: 3.19.0-1ubuntu1.1, pulseaudio: "1:15.99.1+dfsg1-1ubuntu2.1",
+             pulseaudio-utils: "1:15.99.1+dfsg1-1ubuntu2.1"}
+  disable_services: [dovecot]   # installed for own config; the system instance stays off
+  purge: [shotcut, audacity, audacity-data, melt]   # the apt versions of Shotcut, Audacity and melt; refused if apt would remove anything else
+  # sqlite3 (the CLI) is left out on purpose: it would upgrade libsqlite3-0; python3's sqlite3 module is enough.
+
+# .deb files apt installs from the kit, not from the mirror, sha256 pinned. The mirror's python3.10-venv is
+# 3.10.12-1~22.04.18 and requires python3.10 of the same version, an upgrade of the system python the build refuses;
+# these are the versions the image's python3.10 and python3-pip are (Launchpad's files of those uploads).
+local_debs:
+  kit_dir: var/vm/kit/debs
+  files: {"python3.10-venv_3.10.12-1~22.04.3_amd64.deb": 24c013219cefcb93d3dcbc793572520208671843cbc12c99dc12078ac2f9cf6e,
+          "python3-pip-whl_22.0.2+dfsg-1ubuntu0.4_all.deb": 93c6fb570908da5431bd5f77ae50c358e3918aa783204c5cd4e9c8be0d46cb4b,
+          "python3-setuptools-whl_59.6.0-1.2ubuntu0.22.04.1_all.deb": 9473e6e54b652fe7a90149cbf84aeb385a3ce678706fea744ba8bc611debe0a2}
+
+# the project venv for the coding scenarios. Made by /usr/bin/python3 -m venv (no system site packages), filled
+# offline: pip install --no-index --require-hashes from the wheelhouse (lock: every wheel's version and sha256). Owned
+# by `user`, so a scenario's agent can pip install into it like any project venv. Not on PATH and not `python`: an
+# OSWorld task that runs `python` or `pip` in a terminal must still reach the system python (docs/VM.md section 4).
+venv:
+  path: /opt/cuw/venvs/dev
+  owner: user
+  wheelhouse: var/vm/kit/wheels   # copied from var/tmp/wheelhouse
+  lock: venv_dev.lock                                          # in src/vm/provision, uploaded with the kit
+  matplotlib_backend: Agg      # written into the venv's own mpl-data/matplotlibrc (the system python has no matplotlib)
+  imports: [pytest, flask, pandas, matplotlib, sklearn, scipy, joblib, yaml, requests, torch]
+
+# `git commit` works without asking who you are (~/.gitconfig of `user`; OSWorld's image has no global git config)
+git:
+  user.name: user               # neutral: a scenario whose story names the user sets its own (git config --global)
+  user.email: user@example.com   # example.com: a reserved domain, never a real mailbox
+
+# checked, not changed (measured on cuw): the GNOME session's systemd user instance runs (user@1000.service,
+# /run/user/1000/bus, the OSWorld server's /execute has both variables), so no lingering is needed; PulseAudio
+# 15.99.1 runs per user with no sound card in the VM, so its default sink is module-always-sink's null sink
+# auto_null and the default source its monitor, auto_null.monitor. vm_smoke.py plays a tone and records the monitor.
+user_session:
+  linger: false
+audio:
+  server: pulseaudio
+  default_sink: auto_null
+  monitor_source: auto_null.monitor
+
+# portable app builds, unpacked under /opt; the files are in kit_dir on the host, sha256 pinned. Each unpacked bundle
+# keeps its sha256 in <dest>/.cuw_bundle_sha256; when the backing disk's manifest already pins the same file and
+# sha256, build_image.py marks the bundle `adopt` and the build keeps the copy the backing disk has.
+bundles:
+  kit_dir: var/vm/kit
+  shotcut:
+    file: shotcut-linux-x86_64-26.9.27.txz      # Shotcut's portable Linux release (copied from download)
+    sha256: 849da6bbd24737f9edd07ba185b46982f2fb330981c05e1752809e85bcbb7e7b
+    kind: txz
+    dest: /opt/shotcut                            # holds Shotcut.app/ (shotcut, melt, ffmpeg, ffprobe, lib, share)
+    exe: /opt/shotcut/Shotcut.app/shotcut
+    launcher: /usr/local/bin/shotcut              # sets QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1, adds --noupgrade
+    desktop: org.shotcut.Shotcut.desktop
+    icon: /opt/shotcut/Shotcut.app/share/icons/hicolor/128x128/apps/org.shotcut.Shotcut.png
+  audacity:
+    file: audacity-3.7.8.AppImage                 # Audacity's AppImage release (copied from download)
+    sha256: 7ffe002a759ae9c99da1ee443364ae1fef3e179db69c4a0e47b13a0827a9168b
+    kind: appimage                                # unpacked with --appimage-extract (no FUSE needed)
+    dest: /opt/audacity                           # the AppImage's root: AppRun, bin/, lib/audacity/modules/
+    exe: /opt/audacity/AppRun
+    launcher: /usr/local/bin/audacity
+    desktop: audacity.desktop
+    icon: /opt/audacity/audacity.svg
+
+grow_root: true          # the virtual disk is 50 GiB but the root partition 29.5 GiB: grow it (growpart, resize2fs)
+
+hosts:                   # /etc/hosts block, between "# cuw sites begin" and "# cuw sites end"
+  127.0.0.1: [supplier.test, crm.test, intranet.test, travel.test]
+
+sites:                   # the site runtime: one router on 127.0.0.1:80 forwards by Host to each site's own port
+  root: /opt/cuw/sites
+  router_port: 80
+  ports: {supplier.test: 8101, crm.test: 8102, intranet.test: 8103, travel.test: 8104}
+
+server:
+  pyxcursor_fix: true    # the OSWorld clone's pyxcursor.py (closes its X display) replaces the image's leaking one
+
+quiet:                   # what pops up on its own and is not part of any scenario
+  disable_unattended_upgrades: true
+  disable_update_notifier: true
+
+vscode:                  # merged into the user's ~/.config/Code/User/settings.json; OSWorld's keys stay as they are
+  # OSWorld's VS Code checkers read settings.json by containment (check_json_settings) and no OSWorld task names
+  # these keys. Measured on the image: the update toast and the "install the recommended Python extension" toast appear by
+  # themselves. git.autofetch false is VS Code's default, set so it is explicit.
+  settings: {"update.mode": "none", "extensions.ignoreRecommendations": true, "git.autofetch": false}
+  # VS Code's global state (globalStorage/state.vscdb, ItemTable): the git extension asks "Would you like Code to
+  # periodically run git fetch?" after its first remote operation unless it has told the user once
+  global_state: {"vscode.git": {"autofetch.didInformUser": true}}
+
+chrome:                  # wrappers in /usr/local/bin (before /usr/bin on PATH): apps.yaml's and OSWorld's launch lines
+  # start `google-chrome`, so both get the switch; measured on cuw, the chip shows within 20 s without it and
+  # never with it. The switch's value is the build date Chrome's outdated-build check uses.
+  wrappers: [google-chrome, google-chrome-stable]
+  flags: ["--simulate-outdated-no-au=Tue, 31 Dec 2099 23:59:59 GMT"]
+  # profile preferences (~/.config/google-chrome/Default/Preferences, dotted paths), set while Chrome is closed.
+  # Chrome's own offers to save what a form typed are unplanned pop-ups over a site. No OSWorld checker reads these keys (its Chrome
+  # getters read the startup page, safe browsing, do-not-track, the profile name, bookmarks and history). Profile
+  # preferences, not a managed policy: a policy would add "Managed by your organization" to Chrome's menu.
+  prefs: {"autofill.profile_enabled": false, "autofill.credit_card_enabled": false,
+          "credentials_enable_service": false, "profile.password_manager_enabled": false}
+  # chrome://downloads lists the seven downloads of OSWorld's own image build (VS Code's .deb, Chrome's .deb, a
+  # font cache zip): the rows of History's downloads tables are deleted; browsing history (urls) is untouched (an
+  # OSWorld task reads it) and the downloaded files stay where they are
+  clear_downloads: true
+
+shotcut:                 # ~/.config/Meltytech/Shotcut.conf, the Qt INI file (section/key)
+  settings: {"timeline/waveforms": "true", "timeline/thumbnails": "true"}   # Shotcut's defaults, pinned
+  layouts:               # saved by `build_image.py layouts` after firstrun: Shotcut started, View > Notes, closed
+    notes: /opt/cuw/layouts/shotcut_notes.conf
+
+audacity:                # ~/.config/audacity/audacity.cfg, section/key; on top of the provision_user.sh keys
+  # no "how do you want to import this music file?" question
+  settings: {"FileFormats/MusicFileImportSettingChoice": "No",
+             "FileFormats/MusicFileImportOnExistingProjectSettingChoice": "DoNothing"}
+
+gimp:                    # ~/.config/GIMP/2.10/gimprc, one "(key value)" line each (OSWorld's image has no gimprc)
+  # open an image with its own colour profile as it is, never asking "Convert to RGB Working Space?" (the owner; the
+  # question held a scenario's start until someone clicked). OSWorld's GIMP checkers read gimprc by key (theme,
+  # undo-levels, layer-new-name); this key is none of them.
+  gimprc: {"color-profile-policy": "keep"}
+
+handbrake:               # ~/.config/ghb/preferences.json, merged into "Preferences"
+  # an MP4 is named .mp4 from HandBrake's first start, as HandBrakeCLI writes it
+  preferences: {"UseM4v": false}
+
+live_control:            # app settings that let app_ops drive the apps (each app owner confirms its own)
+  chrome: {devtools_port: 1337, note: "already in the image's google-chrome.desktop Exec line"}
+  gimp: {script_fu_port: 10008, launcher: /usr/local/bin/cuw-gimp}
+  vlc: {http_port: 8080, note: "already in the image's ~/.config/vlc/vlcrc (extraintf=http, http-password)"}
+  audacity: {mod_script_pipe: true, config: "~/.config/audacity/audacity.cfg (3.7.8 reads the XDG folder)"}
+  shotcut: {accessibility: "QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 in the launcher (B07 reads state over AT-SPI)"}
+  thunderbird: {account: "the owner (src/vm/mail/)"}
+  libreoffice: {uno_port: 2002, note: "set by the launch command (--accept), as SheetsWorld does"}

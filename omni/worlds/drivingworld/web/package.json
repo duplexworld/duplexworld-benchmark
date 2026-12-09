@@ -1,0 +1,23 @@
+{
+  "name": "californiaworld-city3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --base ./",
+    "test:seam1": "playwright test",
+    "test:seam2": "node --test --test-concurrency=1 tests/seam2/*.test.mjs",
+    "test": "npm run test:seam2 && npm run test:seam1",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.4.0",
+    "animejs": "^4.5.0",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "meshoptimizer": "^0.18.1",
+    "typescript": "^7.0.2",
+    "vite": "^5.4.21"
+  }
+}

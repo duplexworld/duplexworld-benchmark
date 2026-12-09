@@ -1,0 +1,206 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "calc_write_range",
+   "description": "Fixture: write a block of values or formulas into one sheet, starting at one cell. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "top_left": {
+      "type": "string",
+      "description": "A1 address of the top-left cell, for example B2."
+     },
+     "tsv": {
+      "type": "string",
+      "description": "The block as tab-separated text."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "top_left",
+     "tsv"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_sort_range",
+   "description": "Fixture: sort the rows of a range by one column. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "range": {
+      "type": "string",
+      "description": "A1 range to sort."
+     },
+     "key_column": {
+      "type": "string",
+      "description": "Column letter of the sort key."
+     },
+     "order": {
+      "type": "string",
+      "enum": [
+       "ascending",
+       "descending"
+      ],
+      "description": "ascending or descending."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "range",
+     "key_column",
+     "order"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_format_range",
+   "description": "Fixture: set the number format of a range. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "range": {
+      "type": "string",
+      "description": "A1 range."
+     },
+     "number_format": {
+      "type": "string",
+      "description": "A format code, for example 0.00."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "range",
+     "number_format"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_manage_sheet",
+   "description": "Fixture: add, rename or delete a sheet tab. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name as shown in its window title, for example orders.xlsx."
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "add",
+       "rename",
+       "delete"
+      ],
+      "description": "What to do."
+     },
+     "name": {
+      "type": "string",
+      "description": "The sheet tab's name."
+     },
+     "new_name": {
+      "type": "string",
+      "description": "The new name, for rename."
+     }
+    },
+    "required": [
+     "document",
+     "action",
+     "name"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_insert_chart",
+   "description": "Fixture: insert a chart of a range. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "data_range": {
+      "type": "string",
+      "description": "A1 range of the data."
+     },
+     "chart_type": {
+      "type": "string",
+      "description": "bar, column, line or pie."
+     },
+     "anchor_cell": {
+      "type": "string",
+      "description": "The cell at the chart's top-left corner."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "data_range",
+     "chart_type",
+     "anchor_cell"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_save",
+   "description": "Fixture: save the spreadsheet in place. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name as shown in its window title, for example orders.xlsx."
+     }
+    },
+    "required": [
+     "document"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

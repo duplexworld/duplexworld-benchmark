@@ -1,0 +1,23 @@
+{
+ "key": "cascade_a2_will",
+ "recorded_utc": "2026-11-08T21:58:29Z",
+ "text": "Hi! How can I help you today?",
+ "rate": 24000,
+ "transcript": "Hi! How can I help you today?",
+ "model": "eleven_v4_turbo",
+ "voice": "Will (bIHbv24MWmeRgasZH58o)",
+ "session_s": 0.55,
+ "usage": {
+  "characters": 29
+ },
+ "usd_est": 0.00116,
+ "how": "one ElevenLabs text-to-speech stream request with the line as input (TTS: the words are the input text)",
+ "raw_s": 1.92,
+ "trim_start_s": 0.02,
+ "trim_end_s": 1.83,
+ "duration_s": 1.81,
+ "gain_db": 1.71,
+ "peak_dbfs": -2.41,
+ "sha256": "8019df996f14e669290505ba682577f38694cc0af8dea4183851c285db6391b4",
+ "instruction": null
+}

@@ -1,0 +1,34 @@
+{
+  "type":"node",
+  "name":"",
+  "id":"0",
+  "children":[{
+      "type":"node",
+      "name":"Playlist",
+      "id":"1",
+      "children":[{
+          "type":"leaf",
+          "duration":20,
+          "name":"clip_a.mp4",
+          "id":"3",
+          "uri":"file:///home/user/Studio/clip_a.mp4",
+          "ro":"rw"
+        },{
+          "type":"leaf",
+          "duration":20,
+          "name":"clip_a.mp4",
+          "current":"current",
+          "uri":"file:///home/user/Studio/clip_a.mp4",
+          "ro":"rw",
+          "id":"9"
+        }],
+      "ro":"ro"
+    },{
+      "type":"node",
+      "name":"Media Library",
+      "id":"2",
+      "children":[],
+      "ro":"ro"
+    }],
+  "ro":"rw"
+}

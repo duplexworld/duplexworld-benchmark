@@ -1,0 +1,617 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "calc_write_range",
+   "description": "Write a rectangular block of values or formulas into one sheet, starting at one cell, or copy a block of cells there. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Every cell covered by the block is overwritten. With fill_to_row, the block's last row is then filled down to that row, adjusting relative references on each row, like Fill Down.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "top_left": {
+      "type": "string",
+      "description": "A1 address of the top-left cell of the block, without a sheet name, for example B2."
+     },
+     "tsv": {
+      "type": "string",
+      "description": "The block as tab-separated text: rows separated by a newline character, cells separated by a tab character, not by the two characters backslash and t. A cell that starts with = is a formula in Excel A1 syntax and may refer to other sheets as SheetName!A1:B9. Other cells are taken as Calc takes typed entries: numbers, percentages such as 12%, dates such as 2024-03-31 or 3/31/2024 and times such as 14:30 become values; a leading apostrophe keeps a cell as text; an empty cell clears that cell. Leave it out when copy_from is given."
+     },
+     "fill_to_row": {
+      "type": "integer",
+      "description": "Optional: the row number to fill the block's last row down to, for example 200. Leave it out to write the block only.",
+      "minimum": 1
+     },
+     "copy_from": {
+      "type": "string",
+      "description": "Optional, instead of tsv: the cells to copy to top_left, like Copy and Paste, as an A1 range, with the sheet name when it is another sheet, for example Sheet1!A1:C20; whole columns such as Sheet1!A:C take every filled row. Formulas adjust their relative references and formats come along."
+     },
+     "values_only": {
+      "type": "boolean",
+      "description": "Optional, with copy_from: true pastes only the values and texts, without formulas or formats, like Paste Special with values only. Defaults to false."
+     },
+     "transpose": {
+      "type": "boolean",
+      "description": "Optional, with copy_from: true turns the block's rows into columns, like Paste Special with Transpose; the copy must not overlap the cells it is copied from. Defaults to false."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "top_left"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_sort_range",
+   "description": "Sort the rows of a range by the values in one column, keeping each row together. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Only cells inside the range move.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "range": {
+      "type": "string",
+      "description": "A1 range to sort without a sheet name, covering every column that must move together, for example A1:D20; whole columns such as A:D take every filled row."
+     },
+     "key_column": {
+      "type": "string",
+      "description": "Column letter of the sort key, for example C, or the text of its header cell. It must be inside the range."
+     },
+     "order": {
+      "type": "string",
+      "description": "ascending sorts A to Z and smallest first; descending sorts Z to A and largest first.",
+      "enum": [
+       "ascending",
+       "descending"
+      ]
+     },
+     "has_header": {
+      "type": "boolean",
+      "description": "true if the first row of the range is a header row that must stay in place."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "range",
+     "key_column",
+     "order",
+     "has_header"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_format_range",
+   "description": "Change how the cells of one range look: font, colours, number format, alignment, wrapping, merging, or a drop-down list of allowed entries. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Only the formats given change; the cell contents stay as they are.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "range": {
+      "type": "string",
+      "description": "A1 range without a sheet name, for example A1:F1, or one cell such as C7; several ranges are separated by commas, as when they are selected with Ctrl, for example B2:B9, D4, F1:F3."
+     },
+     "bold": {
+      "type": "boolean",
+      "description": "Optional: true for bold, false for not bold."
+     },
+     "italic": {
+      "type": "boolean",
+      "description": "Optional: true for italic, false for upright."
+     },
+     "underline": {
+      "type": "boolean",
+      "description": "Optional: true to underline, false to remove underlining."
+     },
+     "strikethrough": {
+      "type": "boolean",
+      "description": "Optional: true to strike through, false to remove it."
+     },
+     "font_name": {
+      "type": "string",
+      "description": "Optional: the font, as shown in the font box, for example Liberation Sans."
+     },
+     "font_size": {
+      "type": "number",
+      "description": "Optional: the font size in points, for example 12."
+     },
+     "font_color": {
+      "type": "string",
+      "description": "Optional: the text colour, a colour as #RRGGBB or a name from LibreOffice's standard palette, for example Red, Dark Red 2 or Light Blue 3."
+     },
+     "background_color": {
+      "type": "string",
+      "description": "Optional: the cell fill, a colour as #RRGGBB or a name from LibreOffice's standard palette, for example Red, Dark Red 2 or Light Blue 3; none removes the fill."
+     },
+     "number_format": {
+      "type": "string",
+      "description": "Optional: a number format code as in Format Cells, for example 0.00, #,##0, 0%, YYYY-MM-DD, or @ for text."
+     },
+     "align": {
+      "type": "string",
+      "description": "Optional: the horizontal alignment.",
+      "enum": [
+       "left",
+       "center",
+       "right",
+       "justify"
+      ]
+     },
+     "wrap": {
+      "type": "boolean",
+      "description": "Optional: true wraps text onto several lines inside the cell."
+     },
+     "merge": {
+      "type": "boolean",
+      "description": "Optional: true merges the range into one cell; false splits merged cells."
+     },
+     "dropdown": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "description": "One entry."
+      },
+      "description": "Optional: the entries each cell's drop-down list offers, for example Pass, Fail, Held. An empty list removes the drop-down."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "range"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_edit_rows_columns",
+   "description": "Insert, delete, move, hide, show or resize whole rows or columns of one sheet. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Inserting puts new empty rows above the target row, or new empty columns left of the target column, and moves the cells below or to the right; deleting removes them and closes the gap. Moving takes the rows or columns out and puts them back in front of another one, like Cut and Insert Cut Cells: their cells, formats and sizes move with them.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab, as shown on the tab."
+     },
+     "action": {
+      "type": "string",
+      "description": "insert (new empty rows or columns), delete, hide, show (unhide), resize (set the size), autofit (fit the size to the contents), or move (to in front of the before row or column).",
+      "enum": [
+       "insert",
+       "delete",
+       "hide",
+       "show",
+       "resize",
+       "autofit",
+       "move"
+      ]
+     },
+     "target": {
+      "type": "string",
+      "description": "Columns as letters, for example C or C:E, or rows as numbers, for example 5 or 5:9."
+     },
+     "count": {
+      "type": "integer",
+      "description": "Optional, for insert: how many rows or columns to insert. Defaults to as many as target spans.",
+      "minimum": 1,
+      "maximum": 1000
+     },
+     "size_cm": {
+      "type": "number",
+      "description": "For resize: the column width or row height in centimetres, for example 3.5."
+     },
+     "before": {
+      "type": "string",
+      "description": "For move: the column the moved columns go in front of, for example B, or the row the moved rows go above, for example 2."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "action",
+     "target"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_manage_sheet",
+   "description": "Add, rename, copy, delete or move a sheet tab. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A new or copied sheet becomes the sheet shown on screen. Deleting a sheet removes its cells too.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "action": {
+      "type": "string",
+      "description": "add (a new empty sheet), rename, copy (a new sheet with all the cells of an existing one), delete, or move (to another place among the tabs).",
+      "enum": [
+       "add",
+       "rename",
+       "copy",
+       "delete",
+       "move"
+      ]
+     },
+     "sheet": {
+      "type": "string",
+      "description": "For rename, copy, delete and move: exact name of the sheet tab, as shown on the tab."
+     },
+     "new_name": {
+      "type": "string",
+      "description": "For add, rename and copy: the new sheet's name. It must not already exist."
+     },
+     "position": {
+      "type": "integer",
+      "description": "Optional for add and copy, required for move: the tab's place once the change is done, counted from 1 at the left. Defaults to the end for add and right after the original for copy.",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "document",
+     "action"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_set_view",
+   "description": "Show one sheet on screen and set how it is viewed: zoom, frozen rows and columns, and the cell the cursor is on. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. It changes only the view, not the data; zoom and frozen panes are saved with the file.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab to show, as shown on the tab."
+     },
+     "zoom": {
+      "type": "integer",
+      "description": "Optional: the zoom in percent, for example 100.",
+      "minimum": 20,
+      "maximum": 600
+     },
+     "freeze_at": {
+      "type": "string",
+      "description": "Optional: the first cell that scrolls, for example B2 keeps row 1 and column A in view; none unfreezes."
+     },
+     "go_to": {
+      "type": "string",
+      "description": "Optional: a cell or range to put the cursor on and scroll into view, for example D40."
+     }
+    },
+    "required": [
+     "document",
+     "sheet"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_insert_chart",
+   "description": "Insert a chart drawn from a block of cells. The first column of the block holds the category labels and every further column is one data series; when has_header is true the first row holds the series names. With series_in rows, rows and columns swap. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab that holds the data, as shown on the tab."
+     },
+     "data_range": {
+      "type": "string",
+      "description": "A1 range of the data block without a sheet name, for example A1:B5: a label column followed by one or more value columns (a label row followed by value rows when series_in is rows)."
+     },
+     "chart_type": {
+      "type": "string",
+      "description": "bar (horizontal bars), column (vertical bars), line, pie, scatter (points by x and y), or area.",
+      "enum": [
+       "bar",
+       "column",
+       "line",
+       "pie",
+       "scatter",
+       "area"
+      ]
+     },
+     "anchor_cell": {
+      "type": "string",
+      "description": "A1 address of the cell where the chart's top-left corner goes, for example H2."
+     },
+     "title": {
+      "type": "string",
+      "description": "Optional: the chart title."
+     },
+     "x_title": {
+      "type": "string",
+      "description": "Optional: the title of the category axis."
+     },
+     "y_title": {
+      "type": "string",
+      "description": "Optional: the title of the value axis."
+     },
+     "has_header": {
+      "type": "boolean",
+      "description": "Optional: whether the first row of the block holds the series names (the first column when series_in is rows). Defaults to true."
+     },
+     "series_in": {
+      "type": "string",
+      "description": "Optional: columns (every column of the block is one series) or rows (every row is one series). Defaults to columns.",
+      "enum": [
+       "columns",
+       "rows"
+      ]
+     },
+     "categories_range": {
+      "type": "string",
+      "description": "Optional: A1 range of category labels that are not part of the block: one column left of it, or one row above it when series_in is rows, for example A2:A13."
+     },
+     "chart_sheet": {
+      "type": "string",
+      "description": "Optional: the sheet tab to place the chart on, as shown on the tab. Defaults to the data's sheet."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "data_range",
+     "chart_type",
+     "anchor_cell"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_edit_chart",
+   "description": "Change one chart: its title, type or axis titles, the colour of a whole series or of one bar, point or slice; or delete it. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Anything left out stays as it is; an empty title removes that title.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab the chart is on, as shown on the tab."
+     },
+     "chart": {
+      "type": "string",
+      "description": "The chart: its title as shown on it, or a cell it covers, for example H5. Empty when the sheet has one chart."
+     },
+     "title": {
+      "type": "string",
+      "description": "Optional: the new chart title."
+     },
+     "chart_type": {
+      "type": "string",
+      "description": "Optional: bar (horizontal bars), column (vertical bars), line, pie, scatter (points by x and y), or area.",
+      "enum": [
+       "bar",
+       "column",
+       "line",
+       "pie",
+       "scatter",
+       "area"
+      ]
+     },
+     "x_title": {
+      "type": "string",
+      "description": "Optional: the title of the category axis."
+     },
+     "y_title": {
+      "type": "string",
+      "description": "Optional: the title of the value axis."
+     },
+     "series": {
+      "type": "string",
+      "description": "Optional: the series to colour, by its name as shown in the legend or its position counted from 1. Defaults to the first series."
+     },
+     "series_color": {
+      "type": "string",
+      "description": "Optional: the colour of the whole series, a colour as #RRGGBB or a name from LibreOffice's standard palette, for example Red, Dark Red 2 or Light Blue 3."
+     },
+     "point": {
+      "type": "string",
+      "description": "For point_color: the bar, point or slice, by its category label or its position counted from 1."
+     },
+     "point_color": {
+      "type": "string",
+      "description": "Optional: the colour of that one bar, point or slice, a colour as #RRGGBB or a name from LibreOffice's standard palette, for example Red, Dark Red 2 or Light Blue 3."
+     },
+     "delete": {
+      "type": "boolean",
+      "description": "Optional: true deletes the chart."
+     }
+    },
+    "required": [
+     "document",
+     "sheet",
+     "chart"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_insert_pivot_table",
+   "description": "Create a pivot table that summarises a block of cells by the values in some of its columns, like Insert, Pivot Table. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A target sheet that does not exist yet is added; cells where the pivot table goes are overwritten.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "source_sheet": {
+      "type": "string",
+      "description": "Exact name of the sheet tab that holds the data, as shown on the tab."
+     },
+     "source_range": {
+      "type": "string",
+      "description": "A1 range of the data with its header row, without a sheet name, for example A1:F200; whole columns such as A:F take every filled row."
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "description": "One entry."
+      },
+      "description": "Optional: header texts of the columns whose values become the pivot table's rows, as shown in the header row."
+     },
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "description": "One entry."
+      },
+      "description": "Optional: header texts of the columns whose values become the pivot table's columns."
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "description": "One entry."
+      },
+      "description": "Header texts of the columns to summarise, for example Revenue."
+     },
+     "function": {
+      "type": "string",
+      "description": "Optional: how values are summarised: sum, count (how many entries), average, max or min. Defaults to sum.",
+      "enum": [
+       "sum",
+       "count",
+       "average",
+       "max",
+       "min"
+      ]
+     },
+     "show_as": {
+      "type": "string",
+      "description": "Optional: how each summary is shown: value (the number itself), percent_of_column, percent_of_row or percent_of_total (its share of that column's, row's or whole table's total). Defaults to value.",
+      "enum": [
+       "value",
+       "percent_of_column",
+       "percent_of_row",
+       "percent_of_total"
+      ]
+     },
+     "target_sheet": {
+      "type": "string",
+      "description": "Optional: the sheet tab for the pivot table; a new sheet of that name is added if none exists. Defaults to the source sheet."
+     },
+     "target_cell": {
+      "type": "string",
+      "description": "Optional: the top-left cell of the pivot table, for example A1. Defaults to A1."
+     }
+    },
+    "required": [
+     "document",
+     "source_sheet",
+     "source_range",
+     "values"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_save",
+   "description": "Save the spreadsheet, in place or under another name or file type, or export it as CSV or PDF. This runs in the background: the call only queues the save, and the file is saved only when a result for this call arrives with status completed. Saving in place keeps the file name and type. With another name or type the window then shows the new file, except CSV, PDF and HTML, which are written as copies.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The spreadsheet's file name, as shown in its window title, for example orders.xlsx."
+     },
+     "save_as": {
+      "type": "string",
+      "description": "Optional: a new file name or full path, for example /home/user/Documents/orders_v2.xlsx. A bare name goes in the same folder."
+     },
+     "format": {
+      "type": "string",
+      "description": "Optional: the file type. Defaults to the type of save_as, or the file's own type.",
+      "enum": [
+       "xlsx",
+       "ods",
+       "xls",
+       "csv",
+       "pdf",
+       "html"
+      ]
+     },
+     "fit_to_page": {
+      "type": "boolean",
+      "description": "Optional, for pdf: scale every sheet to fit on one page."
+     },
+     "sheet": {
+      "type": "string",
+      "description": "Optional, for csv: the sheet tab to export, as shown on the tab. Defaults to the sheet shown."
+     }
+    },
+    "required": [
+     "document"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "calc_properties",
+   "description": "Show each open spreadsheet's properties, as in File, Properties: its file's full path and folder, type, size on disk, whether it has unsaved changes, and how many sheets it has and their names. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "Optional: the spreadsheet's file name, as shown in its window title, for example orders.xlsx. Without it, every open spreadsheet is listed."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

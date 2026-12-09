@@ -1,0 +1,23 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "zoom",
+   "description": "Get a close-up image of part of the shared screen as it is now, sharp enough to read small text and numbers. Returns right away. The close-up is a magnified copy made for you, not the live screen; it is labelled at the top as a close-up with the target and a frame number. It only looks: it never scrolls, clicks, or changes anything. Returns too_large if the box is too big to read in one close-up; then zoom on a smaller part.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string",
+      "description": "A box of the screen written as screen:x0,y0,x1,y1 in 0 to 999 coordinates across the whole screen, with 0,0 at the top left and 999,999 at the bottom right."
+     }
+    },
+    "required": [
+     "target"
+    ]
+   },
+   "background": false,
+   "returns_image": true
+  }
+ ]
+}

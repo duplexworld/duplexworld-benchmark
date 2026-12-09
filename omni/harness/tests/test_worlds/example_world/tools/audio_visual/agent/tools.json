@@ -1,0 +1,6 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {"name": "zoom", "description": "A close-up of part of the screen.", "parameters": {"type": "object", "properties": {"region": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "x0, y0, x1, y1 from 0 to 1."}}, "required": ["region"]}, "background": false, "returns_image": true}
+ ]
+}

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+
+<root>
+
+<random>false</random>
+<equalizer></equalizer>
+<loop>false</loop>
+<videoeffects>
+  <saturation>1</saturation>
+  <gamma>1</gamma>
+  <contrast>1</contrast>
+  <hue>0</hue>
+  <brightness>1</brightness></videoeffects>
+<volume>256</volume>
+<subtitledelay>0</subtitledelay>
+<state>paused</state>
+<rate>1</rate>
+<currentplid>9</currentplid>
+<fullscreen>false</fullscreen>
+<apiversion>3</apiversion>
+<audiodelay>0</audiodelay>
+<audiofilters>
+  <filter_0></filter_0></audiofilters>
+<version>3.0.16 Vetinari</version>
+<length>20</length>
+<repeat>false</repeat>
+<position>0.095014147460461</position>
+<aspectratio>default</aspectratio>
+<time>1</time><information>
+    <category name="meta">
+    <info name='filename'>clip_a.mp4</info><info name='encoded_by'>Lavf60.16.100</info>    </category>
+  <category name='Stream 0'><info name='Type'>Video</info><info name='Chroma location'>Left</info><info name='Orientation'>Top left</info><info name='Frame rate'>25</info><info name='Decoded format'>Planar 4:2:0 YUV</info><info name='Codec'>H264 - MPEG-4 AVC (part 10) (avc1)</info><info name='Buffer dimensions'>640x386</info><info name='Video resolution'>640x360</info></category><category name='Stream 1'><info name='Type'>Audio</info><info name='Channels'>Stereo</info><info name='Codec'>MPEG AAC Audio (mp4a)</info><info name='Bits per sample'>32</info><info name='Sample rate'>44100 Hz</info></category>  </information>
+  <stats>
+  <averageinputbitrate>0</averageinputbitrate>
+<sentpackets>0</sentpackets>
+<sentbytes>0</sentbytes>
+<averagedemuxbitrate>0</averagedemuxbitrate>
+<lostabuffers>0</lostabuffers>
+<demuxcorrupted>0</demuxcorrupted>
+<demuxreadpackets>0</demuxreadpackets>
+<lostpictures>0</lostpictures>
+<decodedvideo>150</decodedvideo>
+<sendbitrate>0</sendbitrate>
+<demuxreadbytes>51573</demuxreadbytes>
+<readpackets>19</readpackets>
+<demuxbitrate>0.014544360339642</demuxbitrate>
+<readbytes>74230</readbytes>
+<decodedaudio>259</decodedaudio>
+<playedabuffers>129</playedabuffers>
+<displayedpictures>44</displayedpictures>
+<demuxdiscontinuity>2</demuxdiscontinuity>
+<inputbitrate>0.016129339113832</inputbitrate>
+  </stats>
+</root>

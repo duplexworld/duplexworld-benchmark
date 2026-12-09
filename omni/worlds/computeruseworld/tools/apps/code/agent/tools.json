@@ -1,0 +1,218 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "code_read_file",
+   "description": "Read a text file. The result's output holds the lines with their line numbers, and its summary says which lines of how many were read; read on with start_line to see more. A file that is not text, such as an image, gives only its type and size. The file is also shown in a VS Code editor tab at those lines. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file to read. Path as shown on screen, for example ~/project/app.py or /home/user/project/app.py. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "start_line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The first line to read; 1 when left out."
+     },
+     "line_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many lines to read; 300 when left out, at most 600."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "code_write_file",
+   "description": "Write a whole file: create it with the given text, creating any missing folders, or replace an existing file's text when overwrite is true. It fails if the file exists and overwrite is not true. Text that uses a program sending mouse or keyboard input, such as xdotool, is refused. VS Code shows the file in an editor tab. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file to write, including its name and extension. Path as shown on screen, for example ~/project/app.py or /home/user/project/app.py. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "text": {
+      "type": "string",
+      "description": "The whole content of the file; empty for an empty file."
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "true replaces the text of a file that already exists."
+     }
+    },
+    "required": [
+     "path",
+     "text"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "code_edit_file",
+   "description": "Change a file by replacing an exact piece of its text with new text, and save it. old_text must match the file exactly, spaces, tabs and line breaks included, and occur once, unless replace_all is true. When VS Code has the file's folder or the file open, the change goes into its editor, shows at once and Undo takes it back. Text that uses a program sending mouse or keyboard input, such as xdotool, is refused. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file to change. Path as shown on screen, for example ~/project/app.py or /home/user/project/app.py. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "old_text": {
+      "type": "string",
+      "description": "The exact text to replace; include enough lines around the change for it to occur only once."
+     },
+     "new_text": {
+      "type": "string",
+      "description": "The text that takes its place; empty to delete old_text."
+     },
+     "replace_all": {
+      "type": "boolean",
+      "description": "true replaces every occurrence of old_text."
+     }
+    },
+    "required": [
+     "path",
+     "old_text",
+     "new_text"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "code_search",
+   "description": "Search the text of files for a regular expression, as grep does. The result's output has one line per match, written as file:line: text, and lines around each match when context_lines is given; folders such as .git, node_modules and __pycache__ are skipped. The search is also shown in VS Code's Assistant terminal. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "pattern": {
+      "type": "string",
+      "description": "A Python regular expression, for example def load_data or TODO|FIXME."
+     },
+     "path": {
+      "type": "string",
+      "description": "The folder or file to search; the folder open in VS Code when left out. Path as shown on screen, for example ~/project/app.py or /home/user/project/app.py. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "include": {
+      "type": "string",
+      "description": "Only files whose name matches this pattern, for example *.py; several patterns are separated by commas."
+     },
+     "ignore_case": {
+      "type": "boolean",
+      "description": "true matches upper and lower case alike."
+     },
+     "context_lines": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Lines to show before and after each match; 0 when left out."
+     }
+    },
+    "required": [
+     "pattern"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "code_list_files",
+   "description": "List files and folders with their size and the time they were last changed. Without pattern, the entries of one folder; with pattern, every file and folder below it whose path matches, for example **/*.py. Folders such as .git, node_modules and __pycache__ are left out unless include_ignored is true. The listing is also shown in VS Code's Assistant terminal. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The folder to list; the folder open in VS Code when left out. Path as shown on screen, for example ~/project/app.py or /home/user/project/app.py. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "pattern": {
+      "type": "string",
+      "description": "A path pattern, for example **/*.csv or src/*.py; ** matches folders at any depth."
+     },
+     "include_ignored": {
+      "type": "boolean",
+      "description": "true also lists inside folders such as .git and node_modules."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "code_run",
+   "description": "Run a bash command and get back what it printed: output holds its screen output and errors in the order they came, exit_code its exit code, and the summary how long it ran. A long output keeps its beginning and end and says where the whole of it is. The command and its output are also shown in VS Code's terminal named Assistant. A command still running at timeout_s is stopped. With background true, the command keeps running, for example a server, and the result gives a job id for code_job. Commands that send mouse or keyboard input, such as xdotool, are refused. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "The bash command, for example python3 -m pytest -q; several lines are run as one script."
+     },
+     "cwd": {
+      "type": "string",
+      "description": "The folder to run it in; the folder open in VS Code when left out. Path as shown on screen, for example ~/project/app.py or /home/user/project/app.py. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "timeout_s": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600,
+      "description": "Seconds the command may run before it is stopped; 90 when left out, at most 600. Not used with background."
+     },
+     "background": {
+      "type": "boolean",
+      "description": "true starts the command and returns at once with a job id."
+     }
+    },
+    "required": [
+     "command"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "code_job",
+   "description": "Follow a command started with code_run and background true. With action read, get what it printed since it was last read and whether it is still running. With action wait, wait until it ends or wait_s seconds pass, then get the same. With action stop, stop it. The result's output holds the new output and exit_code its exit code once it has ended. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "job_id": {
+      "type": "string",
+      "description": "The job id from code_run, for example job-3fa9c1d2e4."
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "read",
+       "wait",
+       "stop"
+      ],
+      "description": "read the new output; wait for the command to end; stop it."
+     },
+     "wait_s": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 600,
+      "description": "wait only: the most seconds to wait; 30 when left out."
+     }
+    },
+    "required": [
+     "job_id",
+     "action"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+#os tool notes for docs/TOOLS.md
+modelled_on: >-
+  Shell and filesystem MCP servers (the reference @modelcontextprotocol/server-filesystem, Desktop Commander) and
+  OSWorld-MCP's OS tools (UnifiedTools in its os.json: restore_file, change_text_scale, configure_auto_lock), reshaped for a screen-share: commands are typed into the
+  terminal window the user sees and the receipt says only whether the command succeeded or failed, so the agent reads
+  the output on screen.
+  File operations follow the Files app (copy, move or rename, trash and restore with the freedesktop trash,
+  compress and extract). Eight tools.
+tools:
+  os_run_command: >-
+    shell MCP servers (Desktop Commander start_process), but typed into the visible GNOME Terminal (xdotool on the VM, which brings the terminal to the front; tmux send-keys where tmux runs); the receipt says only succeeded or failed (one bit: the exit status itself goes to the records, never to the agent, since `exit $(grep -c ...)` would read a number off the disk without the screen, ). A command still running after about 3 s is followed until it ends; one that waits for keys in the terminal (a password or y/n prompt, less, an editor) or runs in a window it opened ends the call at once with "still running", and any other is reported as still running after 60 s. Lines that run a GUI-input program or library (xdotool, ydotool, xte, wmctrl, pyautogui, pynput, python-xlib's XTest, xinput, uinput and the like, also when quoted apart as xdo''tool) are refused with "not allowed: GUI input" (contract D0); the refusal is kept in the records, and scorer scans the agent's writes for the same names. Note for readers: the one bit is still a small reading channel, as in any shell (grep -q answers yes or no without the screen); the output itself is never returned. With several terminal windows open, the line goes to the one in front and its result is followed in the terminal that received it. Receipts and errors name no counts of what a pattern matched, no line counts and no program output
+  os_copy: Files app Copy and Paste; filesystem MCP has no copy tool, so cp -r semantics with glob patterns
+  os_move: filesystem MCP move_file; Files app Cut and Paste and Rename
+  os_trash: Files app Move to Trash, Restore and Delete Permanently (freedesktop trash spec); OSWorld-MCP restore_file
+  os_create_folder: filesystem MCP create_directory; Files app New Folder
+  os_archive: Files app Compress and Extract (zip, tar, tar.gz, tar.bz2, tar.xz)
+  os_set_permissions: chmod (octal or symbolic, recursive, files only or folders only)
+  os_set_setting: a setting named by its label in the Settings app (Large Text, Dim Screen, Screen Blank, Style, Time Format and 16 more, GNOME 42) or by gsettings schema and key; gsettings set and reset as in asattelmaier/gnome-ui-mcp (gsettings_set, gsettings_reset); OSWorld-MCP UnifiedTools.change_text_scale, set_do_not_disturb and configure_auto_lock
+  os_properties: "Files (Nautilus) Properties dialog: full path, type, size or item count, permissions, owner, modified (stat, listdir); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front (measured on the cuw VM, GNOME Shell 42.9, loop 3).
+    "never": the tool works on the disk or through gsettings, and the window in front stays in front.
+  os_run_command: "always: the terminal window comes to the front (or opens) and stays there, so the output is on screen, as for a person typing"
+  os_copy: never
+  os_move: never
+  os_trash: never
+  os_create_folder: never
+  os_archive: never
+  os_set_permissions: never
+  os_set_setting: never
+  os_properties: never

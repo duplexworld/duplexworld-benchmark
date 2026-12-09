@@ -1,0 +1,18 @@
+#code tool notes for docs/TOOLS.md (owner code-tools)
+modelled_on: >-
+  Coding harnesses in an editor (read, write, exact-string edit, grep, glob and a shell with background jobs) and the
+  MCP filesystem and shell servers; our own code, texts and numbers. The IDE exception to "results are receipts"
+  (CONTRACT.md section 6): what the agent fetched from the workspace comes back as output and exit_code, nothing the
+  harness adds. Each read is revealed in a VS Code tab, each edit goes through VS Code's WorkspaceEdit when the file's
+  folder is open (live, undoable), and each command, search, listing and job read is echoed in VS Code's Assistant
+  terminal, so the screen stays truthful. Seven tools.
+tools:
+  code_read_file: filesystem MCP read_text_file with line numbers; lines 300 by default, 600 at most (world.yaml ide)
+  code_write_file: filesystem MCP write_file; refuses GUI-input text (contract D0)
+  code_edit_file: exact old_text to new_text, once unless replace_all; through the bridge's WorkspaceEdit when VS Code has the folder or file open
+  code_search: grep -rn with a Python regular expression, include patterns, context lines; capped at 200 matches and 8 KB
+  code_list_files: ls and glob with size and time; skips .git, node_modules, __pycache__ and virtual envs unless asked
+  code_run: bash -c as a core job, stdout and stderr interleaved, exit code and time; timeout 90 s by default, 600 s at most; long output keeps head and tail with the log path; background gives a job id
+  code_job: read new output, wait, stop a background job
+front:
+  plain: None of the code tools brings a window to the front; VS Code shows reads in a preview tab and commands in its Assistant terminal without being raised.

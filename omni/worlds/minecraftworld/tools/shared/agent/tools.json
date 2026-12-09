@@ -1,0 +1,151 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "map_coordinates",
+   "description": "Where the player is standing right now (x, y, z) and which way they face. Reads only.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "time_of_day",
+   "description": "The in-game time and how many seconds of light remain before the dark when hostile mobs spawn. Reads only.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "inventory",
+   "description": "Everything the player is carrying across all 36 slots, not just the visible hotbar, with the held item. Reads only.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "read_screen",
+   "description": "Read out what is on the player's screen: the held item, the nine hotbar slots, health and hunger, the time, and any open furnace or crafting screen. Reads only.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "part": {
+      "type": "string",
+      "enum": [
+       "all",
+       "hand",
+       "hotbar",
+       "open_screen",
+       "status"
+      ],
+      "description": "Which part to read. Defaults to all."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "recipe_for",
+   "description": "Look up how an item is made: the exact 3x3 grid, which ingredient goes where, and how many of each. Use before telling the player a recipe.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "type": "string",
+      "description": "The item to make, by its in-game name, e.g. iron_pickaxe."
+     }
+    },
+    "required": [
+     "item"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "block_info",
+   "description": "Look up what a block needs and gives: the lowest tool tier that drops anything, what it drops with the right tool and with the wrong one, and the break time. Use before telling the player a tool will or will not work.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "block": {
+      "type": "string",
+      "description": "The block by its in-game name, e.g. iron_ore."
+     },
+     "with_tool": {
+      "type": "string",
+      "description": "Optional: a tool to ask about, e.g. wooden_pickaxe."
+     }
+    },
+    "required": [
+     "block"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "blueprint",
+   "description": "Read the plan of what the player wants to build: every block with its cell (col, row, height) on the build plot, counted from the gold marker block (col to the player's right, row away from the player), and the totals of each block. Reads only.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "craft",
+   "description": "Craft an item for the player from what she carries (at the crafting table if it needs one). Say how many of the item you want; it crafts as many batches as that takes. Changes her inventory.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "type": "string",
+      "description": "the in-game name, e.g. oak_fence"
+     },
+     "count": {
+      "type": "integer",
+      "description": "how many of the item, e.g. 11"
+     }
+    },
+    "required": [
+     "item"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "equip",
+   "description": "Put an item the player carries into her hand (from her hotbar or her bag), e.g. the right pickaxe before she mines. Changes what she holds.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "item"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

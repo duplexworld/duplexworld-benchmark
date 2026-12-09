@@ -1,0 +1,274 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "vscode_open",
+   "description": "Open something in VS Code. With how editor, open a file in an editor tab; when line is given, the cursor goes to that line and the line is scrolled into view. With how window, open a folder or a .code-workspace file in the VS Code window in place of what it shows now. With how add_to_workspace, add a folder to the workspace that is open in the window. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file or folder to open. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "how": {
+      "type": "string",
+      "enum": [
+       "editor",
+       "window",
+       "add_to_workspace"
+      ],
+      "description": "editor opens a file in a tab; window opens a folder or workspace file in the window; add_to_workspace adds a folder to the open workspace."
+     },
+     "line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Line number to put the cursor on, as shown in the editor's margin (editor only)."
+     },
+     "column": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Column on that line, 1 for the start of the line (editor only)."
+     }
+    },
+    "required": [
+     "path",
+     "how"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_edit_file",
+   "description": "Change the text of a file and save it; VS Code shows the file in an editor tab at the changed lines, and Undo in VS Code takes the change back. With replace_text, the exact text in find, including spaces, tabs and line breaks, is replaced by replace_with; it must occur once unless all_occurrences is true. With replace_lines, lines start_line to end_line are replaced by text; an empty text deletes them. With insert_lines, text goes in as new lines after after_line; 0 inserts at the top. Line numbers are those in the editor's margin. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file to change. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "replace_text",
+       "replace_lines",
+       "insert_lines"
+      ],
+      "description": "replace_text replaces exact text; replace_lines replaces a range of lines; insert_lines adds new lines."
+     },
+     "find": {
+      "type": "string",
+      "description": "replace_text only: the exact text to replace."
+     },
+     "replace_with": {
+      "type": "string",
+      "description": "replace_text only: the new text; empty to delete the found text."
+     },
+     "all_occurrences": {
+      "type": "boolean",
+      "description": "replace_text only: true replaces every occurrence of find; false requires exactly one."
+     },
+     "start_line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "replace_lines only: first line to replace."
+     },
+     "end_line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "replace_lines only: last line to replace (the same as start_line for one line)."
+     },
+     "after_line": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "insert_lines only: the new lines go after this line; 0 puts them at the top."
+     },
+     "text": {
+      "type": "string",
+      "description": "replace_lines and insert_lines: the new lines, separated by line breaks. Write indentation exactly as it must appear."
+     }
+    },
+    "required": [
+     "path",
+     "action"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_create_file",
+   "description": "Create a new file with the given text, creating any missing folders, save it and open it in an editor tab. It fails if the file already exists, unless overwrite is true. Text that uses a program sending mouse or keyboard input, such as xdotool, is refused. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The new file's path, including its name and extension. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "text": {
+      "type": "string",
+      "description": "The whole content of the file; empty for an empty file."
+     },
+     "overwrite": {
+      "type": "boolean",
+      "description": "true replaces the content of an existing file."
+     }
+    },
+    "required": [
+     "path",
+     "text"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_rename_file",
+   "description": "Rename a file or folder, or move it to another folder, as renaming in VS Code's Explorer does. Editor tabs that show the file follow it to its new name. It fails if the new name is taken. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file or folder to rename. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     },
+     "new_name": {
+      "type": "string",
+      "description": "The new name in the same folder, for example utils.py; or a full path to move it elsewhere."
+     }
+    },
+    "required": [
+     "path",
+     "new_name"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_set_setting",
+   "description": "Change one VS Code setting, as the Settings editor does: the setting's ID and value are written to settings.json, and VS Code applies the change at once. With scope user, the setting applies to every folder. With scope workspace, it applies only to the folder or workspace open in the window. With remove true, the setting is deleted from that scope, so its default applies again. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "description": "The setting's ID, for example editor.wordWrapColumn, files.autoSave or workbench.colorTheme."
+     },
+     "value": {
+      "type": "string",
+      "description": "The new value written as JSON, for example true, 500, \"afterDelay\" or {\"**/__pycache__\": true}. Text that is not valid JSON is taken as a string. Ignored when remove is true."
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "user",
+       "workspace"
+      ],
+      "description": "user for all folders; workspace for the open folder or workspace only."
+     },
+     "remove": {
+      "type": "boolean",
+      "description": "true deletes the setting from this scope instead of setting a value."
+     }
+    },
+    "required": [
+     "key",
+     "scope"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_set_keybinding",
+   "description": "Add or remove a keyboard shortcut in VS Code, as the Keyboard Shortcuts editor does; the change is written to keybindings.json and applies at once. With action add, key runs command. With action remove, key no longer runs command: a shortcut that was added is deleted, and a built-in one is switched off. when limits the shortcut to a context, for example terminalFocus. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "add",
+       "remove"
+      ],
+      "description": "add binds the key; remove takes the key away from the command."
+     },
+     "key": {
+      "type": "string",
+      "description": "The keys in VS Code's notation, for example ctrl+j, ctrl+shift+p or ctrl+k ctrl+s."
+     },
+     "command": {
+      "type": "string",
+      "description": "The command ID, for example workbench.action.focusActiveEditorGroup or list.find."
+     },
+     "when": {
+      "type": "string",
+      "description": "Optional context in which the shortcut applies, for example terminalFocus or listFocus && listSupportsFind; leave it out for everywhere."
+     }
+    },
+    "required": [
+     "action",
+     "key",
+     "command"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_install_extension",
+   "description": "Install a VS Code extension from a .vsix package file on this computer, as Install from VSIX does. There is no access to the online marketplace. This runs in the background: the call only queues the action, and it is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "vsix_path": {
+      "type": "string",
+      "description": "The .vsix file. Path as shown on screen, for example ~/project/main.py or /home/user/Desktop/notes.txt. A path that does not start with / or ~ is taken from the folder open in VS Code, or from the home folder when no folder is open."
+     }
+    },
+    "required": [
+     "vsix_path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_run_in_terminal",
+   "description": "Type a one-line command into VS Code's terminal panel and press Enter, as a person would; the panel opens if it is closed. The command runs in bash, in the terminal's current folder. If a program is still running in that terminal, the line is typed into that program instead. The output appears only in the terminal on screen. Lines that send mouse or keyboard input, such as xdotool, are refused. This runs in the background: the call only queues the command. A result with status completed arrives when the command has finished and says whether it succeeded or failed, or says that it is still running, for example waiting for input.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "One line of bash, for example python3 main.py; join several commands with && or ;."
+     },
+     "new_terminal": {
+      "type": "boolean",
+      "description": "true opens a new terminal tab first, so the command does not go to a program that is still running."
+     }
+    },
+    "required": [
+     "command"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "vscode_properties",
+   "description": "Show what VS Code has open, as in the Explorer and the editor tabs: the open folder or workspace file, the active file's full path, folder, line count and whether it has unsaved changes, and the file paths of the open tabs. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

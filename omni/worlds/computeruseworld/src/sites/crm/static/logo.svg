@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 36" width="168" height="36" role="img" aria-label="Quoralis">
+  <circle cx="17" cy="17" r="12.5" fill="none" stroke="#a29bfe" stroke-width="5"/>
+  <path d="M17 4.5 A12.5 12.5 0 0 1 29.5 17" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="29" cy="29" r="4" fill="#fdcb6e"/>
+  <text x="42" y="24" font-family="Inter, 'Open Sans', 'Noto Sans', Arial, sans-serif" font-weight="700" font-size="20" letter-spacing="0.2" fill="#ffffff">quoralis</text>
+</svg>

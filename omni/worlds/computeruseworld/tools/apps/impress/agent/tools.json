@@ -1,0 +1,449 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "impress_write_text",
+   "description": "Write text into one object on a slide: the title, the content box, a text box, a table, or the slide's speaker notes. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The object's text is replaced unless mode is append. Each newline starts a new paragraph; in a table, rows are separated by a newline character and cells by a tab character, not by the two characters backslash and t.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The presentation's file name, as shown in its window title, for example pitch.pptx."
+     },
+     "slide": {
+      "type": "integer",
+      "description": "The slide's number, as shown in the Slides pane, counted from 1.",
+      "minimum": 1
+     },
+     "object": {
+      "type": "string",
+      "description": "The object as the slide shows it: title, subtitle, body (the content box), notes (the speaker notes), or words the object shows. Only for an object that shows no words of its own: text N, image N, table N, chart N or shape N, the N-th of that kind counted from the top, then from the left."
+     },
+     "text": {
+      "type": "string",
+      "description": "The text to write."
+     },
+     "mode": {
+      "type": "string",
+      "description": "Optional: replace (the default) or append (add the text as new paragraphs at the end).",
+      "enum": [
+       "replace",
+       "append"
+      ]
+     },
+     "cell": {
+      "type": "string",
+      "description": "Optional, for a table: the top-left cell to write from, as a column letter and a row number, for example A1."
+     }
+    },
+    "required": [
+     "document",
+     "slide",
+     "object",
+     "text"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "impress_format_text",
+   "description": "Change how the text of objects on slides looks: bold, italic, underline, strikethrough, font, size, colour, alignment or bullets. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Only the formats given change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The presentation's file name, as shown in its window title, for example pitch.pptx."
+     },
+     "slides": {
+      "type": "string",
+      "description": "The slides, numbered as in the Slides pane: one (3), a range (2-4), a list (2, 3, 5), or all."
+     },
+     "object": {
+      "type": "string",
+      "description": "The object as the slide shows it: title, subtitle, body (the content box), or words the object shows. Only for an object that shows no words of its own: text N, image N, table N, chart N or shape N, the N-th of that kind counted from the top, then from the left. all means every object with text on those slides."
+     },
+     "lines": {
+      "type": "string",
+      "description": "Optional: only these lines (paragraphs) of the object, counted from 1, for example 1,2."
+     },
+     "bold": {
+      "type": "boolean",
+      "description": "Optional: true for bold, false for not bold."
+     },
+     "italic": {
+      "type": "boolean",
+      "description": "Optional: true for italic, false for upright."
+     },
+     "underline": {
+      "type": "boolean",
+      "description": "Optional: true to underline, false to remove underlining."
+     },
+     "strikethrough": {
+      "type": "boolean",
+      "description": "Optional: true to strike through, false to remove it."
+     },
+     "color": {
+      "type": "string",
+      "description": "Optional: the font colour, a colour as #RRGGBB or a name from LibreOffice's standard palette, for example Red, Dark Red 2 or Light Blue 3."
+     },
+     "font_name": {
+      "type": "string",
+      "description": "Optional: the font, as shown in the font box, for example Liberation Sans Narrow."
+     },
+     "font_size": {
+      "type": "number",
+      "description": "Optional: the font size in points, for example 28."
+     },
+     "alignment": {
+      "type": "string",
+      "description": "Optional: left, center, right or justify.",
+      "enum": [
+       "left",
+       "center",
+       "right",
+       "justify"
+      ]
+     },
+     "bullets": {
+      "type": "boolean",
+      "description": "Optional: true shows a bullet before each line, false removes the bullets."
+     }
+    },
+    "required": [
+     "document",
+     "slides",
+     "object"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "impress_edit_slides",
+   "description": "Add, duplicate, delete, move or show a slide. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. An added slide becomes the slide shown; the slides after an added, moved or deleted slide are renumbered.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The presentation's file name, as shown in its window title, for example pitch.pptx."
+     },
+     "action": {
+      "type": "string",
+      "description": "add (a new slide after slide, or at the end), duplicate (a copy right after slide), delete, move (slide to position), or show (only shows the slide in the editing view).",
+      "enum": [
+       "add",
+       "duplicate",
+       "delete",
+       "move",
+       "show"
+      ]
+     },
+     "slide": {
+      "type": "integer",
+      "description": "The slide's number, as shown in the Slides pane, counted from 1. Optional for add.",
+      "minimum": 1
+     },
+     "position": {
+      "type": "integer",
+      "description": "For move, and optional for add and duplicate: the slide's number in its new place, counted from 1, as the Slides pane shows it after the change. For example, moving slide 2 to position 5 makes it slide 5, and the slides that were 3, 4 and 5 become 2, 3 and 4.",
+      "minimum": 1
+     },
+     "layout": {
+      "type": "string",
+      "description": "Optional, for add: the slide layout. Defaults to title_content.",
+      "enum": [
+       "title_slide",
+       "title_content",
+       "title_two_content",
+       "title_only",
+       "blank",
+       "centered_text"
+      ]
+     }
+    },
+    "required": [
+     "document",
+     "action"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "impress_format_slide",
+   "description": "Change slides themselves: background colour, layout or transition. Orientation changes every slide of the presentation. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. What is left out stays as it is.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The presentation's file name, as shown in its window title, for example pitch.pptx."
+     },
+     "slides": {
+      "type": "string",
+      "description": "The slides, numbered as in the Slides pane: one (3), a range (2-4), a list (2, 3, 5), or all."
+     },
+     "background_color": {
+      "type": "string",
+      "description": "Optional: the slide background, a colour as #RRGGBB or a name from LibreOffice's standard palette, for example Red, Dark Red 2 or Light Blue 3; none removes it."
+     },
+     "layout": {
+      "type": "string",
+      "description": "Optional: the slide layout.",
+      "enum": [
+       "title_slide",
+       "title_content",
+       "title_two_content",
+       "title_only",
+       "blank",
+       "centered_text"
+      ]
+     },
+     "transition": {
+      "type": "string",
+      "description": "Optional: the transition into the slide; none removes it.",
+      "enum": [
+       "none",
+       "fade",
+       "dissolve",
+       "wipe",
+       "push",
+       "cover",
+       "zoom"
+      ]
+     },
+     "orientation": {
+      "type": "string",
+      "description": "Optional: portrait (upright) or landscape (sideways), for the whole presentation.",
+      "enum": [
+       "portrait",
+       "landscape"
+      ]
+     }
+    },
+    "required": [
+     "document",
+     "slides"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "impress_insert_object",
+   "description": "Insert a picture, a text box, a table, or an audio or video file on a slide. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A table without a place given goes where an empty content box is, as Insert, Table does; otherwise objects go to the center unless a place is given.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The presentation's file name, as shown in its window title, for example pitch.pptx."
+     },
+     "slide": {
+      "type": "integer",
+      "description": "The slide's number, as shown in the Slides pane, counted from 1.",
+      "minimum": 1
+     },
+     "kind": {
+      "type": "string",
+      "description": "image, text_box, table, audio or video.",
+      "enum": [
+       "image",
+       "text_box",
+       "table",
+       "audio",
+       "video"
+      ]
+     },
+     "file": {
+      "type": "string",
+      "description": "For image, audio and video: the file's path, for example /home/user/Desktop/logo.png."
+     },
+     "text": {
+      "type": "string",
+      "description": "For text_box: its text. For table: optional content, rows separated by a newline character and cells by a tab character, not by the two characters backslash and t."
+     },
+     "rows": {
+      "type": "integer",
+      "description": "For table: the number of rows.",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "columns": {
+      "type": "integer",
+      "description": "For table: the number of columns.",
+      "minimum": 1,
+      "maximum": 26
+     },
+     "position": {
+      "type": "string",
+      "description": "Optional: where on the slide, for example top_left; fill_slide scales it to cover the slide.",
+      "enum": [
+       "top",
+       "bottom",
+       "left",
+       "right",
+       "center",
+       "top_left",
+       "top_right",
+       "bottom_left",
+       "bottom_right",
+       "fill_slide"
+      ]
+     },
+     "x_cm": {
+      "type": "number",
+      "description": "Optional: the left edge, in centimetres from the slide's left edge."
+     },
+     "y_cm": {
+      "type": "number",
+      "description": "Optional: the top edge, in centimetres from the slide's top edge."
+     },
+     "width_cm": {
+      "type": "number",
+      "description": "Optional: the width in centimetres; with width alone a picture keeps its proportions."
+     },
+     "height_cm": {
+      "type": "number",
+      "description": "Optional: the height in centimetres; with height alone a picture keeps its proportions."
+     }
+    },
+    "required": [
+     "document",
+     "slide",
+     "kind"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "impress_arrange_object",
+   "description": "Move, resize or delete one object on a slide. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A named position puts the object against that edge of the slide; fill_slide scales it to cover the whole slide. With only a new width or height, the object keeps its proportions and its top-left corner.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The presentation's file name, as shown in its window title, for example pitch.pptx."
+     },
+     "slide": {
+      "type": "integer",
+      "description": "The slide's number, as shown in the Slides pane, counted from 1.",
+      "minimum": 1
+     },
+     "object": {
+      "type": "string",
+      "description": "The object as the slide shows it: title, subtitle, body (the content box), or words the object shows. Only for an object that shows no words of its own: text N, image N, table N, chart N or shape N, the N-th of that kind counted from the top, then from the left."
+     },
+     "position": {
+      "type": "string",
+      "description": "Optional: where on the slide, for example bottom or top_right.",
+      "enum": [
+       "top",
+       "bottom",
+       "left",
+       "right",
+       "center",
+       "top_left",
+       "top_right",
+       "bottom_left",
+       "bottom_right",
+       "fill_slide"
+      ]
+     },
+     "x_cm": {
+      "type": "number",
+      "description": "Optional: the new left edge, in centimetres from the slide's left edge."
+     },
+     "y_cm": {
+      "type": "number",
+      "description": "Optional: the new top edge, in centimetres from the slide's top edge."
+     },
+     "width_cm": {
+      "type": "number",
+      "description": "Optional: the new width in centimetres."
+     },
+     "height_cm": {
+      "type": "number",
+      "description": "Optional: the new height in centimetres."
+     },
+     "keep_ratio": {
+      "type": "boolean",
+      "description": "Optional: false lets width and height change independently. Defaults to true."
+     },
+     "delete": {
+      "type": "boolean",
+      "description": "Optional: true deletes the object."
+     }
+    },
+    "required": [
+     "document",
+     "slide",
+     "object"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "impress_save",
+   "description": "Save the presentation, in place or under another name or file type, or export it as PDF or one slide as a picture. This runs in the background: the call only queues the save, and the file is saved only when a result for this call arrives with status completed. Saving in place keeps the file name and type. With another name or type the window then shows the new file, except PDF and pictures, which are written as copies.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "The presentation's file name, as shown in its window title, for example pitch.pptx."
+     },
+     "save_as": {
+      "type": "string",
+      "description": "Optional: a new file name or full path, for example /home/user/Desktop/pitch_final.pptx. A bare name goes in the same folder."
+     },
+     "format": {
+      "type": "string",
+      "description": "Optional: the file type; png and jpg export one slide. Defaults to the type of save_as, or the file's own type.",
+      "enum": [
+       "pptx",
+       "odp",
+       "ppt",
+       "pdf",
+       "png",
+       "jpg"
+      ]
+     },
+     "slide": {
+      "type": "integer",
+      "description": "Optional, for png and jpg: the slide to export, counted from 1. Defaults to the slide shown.",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "document"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "impress_properties",
+   "description": "Show each open presentation's properties, as in File, Properties: its file's full path and folder, type, size on disk, whether it has unsaved changes, the number of slides with each slide's number and title, and the slide size. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "description": "Optional: the presentation's file name, as shown in its window title, for example pitch.pptx. Without it, every open presentation is listed."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

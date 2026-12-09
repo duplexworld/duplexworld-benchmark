@@ -1,0 +1,31 @@
+# Paths (relative to omni/) that hold task content: the 360 task files and everything they use (inputs, media, maps,
+# models, audio). They are published in the Hugging Face dataset's benchmark/ folder and put in place by
+# scripts/fetch_tasks.py; git ignores them (see .gitignore). One path per line; a trailing / means a folder.
+harness/data/tau2/
+harness/data/voice/
+worlds/computeruseworld/config/scenarios/
+worlds/computeruseworld/data/scenarios/
+worlds/computeruseworld/data/media/
+worlds/homeworld/config/scenarios/
+worlds/homeworld/config/homes/
+worlds/homeworld/data/music/
+worlds/homeworld/data/pointer/
+worlds/homeworld/data/assets/
+worlds/homeworld/data/room_sounds/
+worlds/homeworld/data/fonts/
+worlds/minecraftworld/config/scenarios/
+worlds/pedestrianworld/config/scenarios/
+worlds/pedestrianworld/config/specs/
+worlds/pedestrianworld/config/assertions/
+worlds/pedestrianworld/data/street_sounds/
+worlds/pedestrianworld/web/public/models/
+worlds/pedestrianworld/web/public/real/
+worlds/pedestrianworld/web/public/banners/
+worlds/pedestrianworld/web/data/
+worlds/pedestrianworld/releases/
+worlds/drivingworld/config/scenarios/
+worlds/drivingworld/web/public/models/
+worlds/drivingworld/web/public/audio/
+worlds/drivingworld/web/assets/sounds/
+worlds/drivingworld/web/assets/src/
+worlds/drivingworld/releases/

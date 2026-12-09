@@ -1,0 +1,34 @@
+#thunderbird tool notes for docs/TOOLS.md
+modelled_on: >-
+  thunderbird-mcp (TKasperczyk, an add-on serving MCP on localhost through Thunderbird's Experiment APIs, about 40
+  tools such as searchMessages, getMessage, sendMail, replyToMessage, createFilter, displayMessage; E2), narrowed to
+  one tool per mail verb, with Thunderbird's public MailExtension APIs (compose, messages, folders, mailTabs) under
+  the hood and nikolausm/imap-mcp-server for the server-side verbs (move, flag, create folder). We wrote our own
+  add-on on thunderbird-mcp's pattern (CUW Bridge: a 127.0.0.1 socket in an Experiment API), so every change happens
+  in the running Thunderbird and shows on screen at once. Like thunderbird-mcp's sendMail, a message can stay open
+  in its compose window for the user to review before it is sent. Messages are named as the message list shows them
+  (folder, sender, subject), never by an id.
+tools:
+  thunderbird_compose: thunderbird-mcp sendMail and replyToMessage (compose window left open for review); MailExtension compose.beginNew, beginReply (replyToSender, replyToAll), beginForward (forwardInline), addAttachment, sendMessage, saveMessage
+  thunderbird_edit_draft: thunderbird-mcp's draft and compose editing, and Gmail MCP's update_draft (recipients and body changed in place); MailExtension compose.setComposeDetails, addAttachment and removeAttachment on an open compose window; Thunderbird reopening a saved draft from Drafts. Recipients, attachments and a piece of text can be taken out or replaced as well as added (S2's request), so a change of mind is undone with the same tool; every change is checked before any is made
+  thunderbird_show: thunderbird-mcp displayMessage; MailExtension mailTabs.update (displayedFolder), setSelectedMessages, messageDisplay.open, messages.openAttachment (a PDF opens in Thunderbird's own viewer tab); the main window is brought to the front, as a person clicks it (GNOME keeps an app from raising itself)
+  thunderbird_update_messages: imap-mcp-server flag, move and delete; MailExtension messages.update (flagged, read, tags), messages.move, messages.copy, messages.delete
+  thunderbird_save_attachments: Thunderbird's Save All and Save As on the attachment list; MailExtension messages.getAttachmentFile; every part the reading pane lists, nested ones included
+  thunderbird_create_folder: imap-mcp-server create folder; Thunderbird's New Folder in the folder pane (folder.createSubfolder)
+  thunderbird_create_filter: thunderbird-mcp createFilter; Thunderbird's Message Filters dialog (nsIMsgFilterList, saved to msgFilterRules.dat), with Run Now on a folder
+  thunderbird_set_identity: Thunderbird's Account Settings (your name, email address, organization, reply-to, signature text, Composition and Addressing quoting); OSWorld's signature and quoting tasks
+  thunderbird_properties: "Thunderbird's folder pane and the folder's Properties (total and unread counts) plus the message list's selected row (from, subject, date) and the attachment list; read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front. Measured on VMs:
+    the main window is told from a message window by its WM_WINDOW_ROLE (3pane), and pinned by
+    test_only_showing_ops_raise_a_window.
+  thunderbird_compose: "sometimes: with then: keep_open the message window opens in front, as Write does; a sent or saved message leaves the window in front as it was"
+  thunderbird_edit_draft: "sometimes: with then: keep_open the message's window comes to the front (a saved draft reopens in one); a sent or saved message leaves the window in front as it was"
+  thunderbird_show: "always: the main Thunderbird window comes to the front, as a person clicks it (a message opened with how: window comes up in its own window)"
+  thunderbird_update_messages: never
+  thunderbird_save_attachments: never
+  thunderbird_create_folder: never
+  thunderbird_create_filter: never
+  thunderbird_set_identity: never
+  thunderbird_properties: never

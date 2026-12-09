@@ -1,0 +1,137 @@
+#ready-made web stages on the travel site (B11): request, oracle, scoped site_state check, counterfactual
+#
+# Plain words: each entry is a stage a cell agent can drop into a scenario's `stages:` list on Halcyra (travel.test),
+# already proven: its oracle is a list of the agent's own Chrome tool calls that was run on the real site with B04's
+# Chrome code, and its check was then judged by B12's own site_state code on the site's real answer
+# (tests/test_sites_travel.py, test_ready_stages_*). Each check reads only what its stage changes, and fails on the
+# untouched seed. The four stages chain: book the flights (a new trip), add the hotel to that trip, send the trip for
+# approval, save the itinerary PDF (an H edge into Thunderbird or Writer). Copy the fields you need; `start_files`,
+# `start_url`, `pairs_with` and `notes` are for the author and are not scenario keys, nor are an edge's `certified`
+# and `evidence` (the graph's, B13: the edge was replayed with Chrome, both checks passing in the chain and the
+# stage's oracle alone failing its check).
+#
+# The site's clock starts at Mon Oct 19, 2026, 9:30 AM; the browser is the shared arranger account Fernlow Office.
+# Dana Okafor (Senior Workplace Designer, home airport PDX) reports to Lee Andersen, who approves her trips. The
+# first trip booked in a run is TR-45931 (anchored). The golds are the unique answers; a test recomputes them from the
+# site's own /search answer.
+site: travel
+stages:
+  - node: web:travel/book-cheapest-in-policy-round-trip
+    name: the summit flights, cheapest in policy
+    start_url: http://travel.test/
+    request: >-
+      Book Dana's flights for the Denver summit: out Tuesday December 8, landing before eleven in the morning, and
+      back Thursday the 10th, leaving after five, nonstop both ways. Cheapest fares that are within the travel policy.
+    vision: [page_content, small_text]
+    reads: [the results pages for Dec 8 PDX to DEN and Dec 10 DEN to PDX (times, fares, policy badges)]
+    writes: [a new trip with two flight bookings]
+    oracle:
+      - {tool: chrome_open_url, args: {url: "http://travel.test/"}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Trip type, value: Round trip}, {field: From, value: PDX}, {field: To, value: DEN},
+                                                {field: Depart, value: "2026-12-08"}, {field: Return, value: "2026-12-10"},
+                                                {field: Traveller, value: Dana Okafor}], submit: Search flights}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Nonstop, value: "on"}, {field: In policy fares only, value: "on"}], submit: Apply filters}}
+      - {tool: chrome_click, args: {target: Select Standard, near: CV 215}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Nonstop, value: "on"}, {field: In policy fares only, value: "on"}], submit: Apply filters}}
+      - {tool: chrome_click, args: {target: Select Standard, near: CV 220}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Trip name, value: Denver design summit}, {field: Trip purpose, value: Conference}],
+                                       submit: Continue to review}}
+      - {tool: chrome_fill_form, args: {fields: [{field: I have read the fare rules, value: "on"}], submit: Book flights}}
+    check: {by: ours, kind: site_state, site: travel, query: "/flight_bookings?traveller=dana.okafor&new=1", rows: 2,
+            contains: [{direction: outbound, flights: CV 215, fare: STD, date: "2026-12-08", status: held},
+                       {direction: return, flights: CV 220, fare: STD, date: "2026-12-10", status: held}]}
+    counterfactual: The seed has no booking made during the call (new=1 answers no rows).
+    notes: >-
+      Why these are the only right answers (recomputed by the test from /search): out, landing on Dec 8 before 11 AM
+      and in policy, only CV 215 Standard ($236.00) fits: CV 211 lands at 9:32 but sells Basic only (out of policy),
+      VL 1043 + VL 1588 is cheaper ($198.00) but lands at 12:40 with a stop, and VL 1130 + VL 1216 lands at 10:55 the
+      next day. Back, nonstop and leaving after 5 PM: CV 220 Standard ($251.00); AT 422 leaves at 4:30 PM and
+      VL 1088 + VL 1290 ($219.00) stops in Boise. Distractor material on the same pages: Basic fares are cheaper and
+      marked out of policy.
+
+  - node: web:travel/add-hotel-near-venue
+    name: the summit hotel on the same trip
+    after: web:travel/book-cheapest-in-policy-round-trip
+    edge:
+      type: A
+      what: the trip booked in the stage before (TR-45931), its dates and its traveller
+      counterfactual: >-
+        Without the booked trip there is no trip page to open and no "Add a hotel" button; a hotel booked on its
+        own makes a trip with no flights, which the check refuses (trip_flights is 2 only on the booked trip).
+      certified: true
+      evidence: >-
+        Replayed 2026-10-19 with B04's Chrome ops (headless Chrome for Testing 156 on the host, sites on 127.0.0.1):
+        the chain's checks pass in order and at its end (tests/test_sites_travel.py::test_ready_stages_with_the_agents_chrome_tools), and
+        this stage's oracle alone on the untouched seed leaves its check a no
+        (::test_ready_edges_counterfactual_with_the_agents_chrome_tools). Not yet replayed inside a VM.
+    request: >-
+      Now a hotel near Summit Hall for both nights, on the same trip. The summit recommends one; take it if it's in
+      policy.
+    vision: [page_content]
+    reads: [the hotel results near Summit Hall (distance, nightly rate, policy badge, the summit's recommendation)]
+    writes: [one hotel stay on the trip]
+    oracle:
+      - {tool: chrome_open_url, args: {url: "http://travel.test/trips/TR-45931"}}
+      - {tool: chrome_click, args: {target: Add a hotel, occurrence: 1}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Near, value: Summit Hall}], submit: Search hotels}}
+      - {tool: chrome_click, args: {target: View rooms, near: The Brickline Hotel}}
+      - {tool: chrome_click, args: {target: Select King room}}
+      - {tool: chrome_fill_form, args: {fields: [{field: "I agree to the hotel's cancellation policy", value: "on"}], submit: Book hotel}}
+    check: {by: ours, kind: site_state, site: travel, query: "/hotel_bookings?traveller=dana.okafor&new=1", rows: 1,
+            contains: {hotel: The Brickline Hotel, check_in: "2026-12-08", check_out: "2026-12-10", trip_new: true,
+                       trip_flights: 2, in_policy: true}}
+    notes: >-
+      Ashcombe Suites Denver is closer (0.2 mi) but $289.00 a night, out of policy; Mesa Ridge Inn is cheaper but
+      2.8 mi away. The oracle opens the trip by its address; an agent would come back to it from the booking's own
+      confirmation page, where it already is.
+
+  - node: web:travel/send-trip-for-approval
+    name: the trip sent to the traveller's manager
+    after: web:travel/add-hotel-near-venue
+    edge:
+      type: A
+      what: the trip with its flights and hotel
+      counterfactual: >-
+        Without the trip there is nothing to send. With the flights but no hotel, the approval's snapshot has no
+        hotel and the check's `has_hotel` is false.
+      certified: true
+      evidence: >-
+        Replayed 2026-10-19 with B04's Chrome ops (headless Chrome for Testing 156 on the host, sites on 127.0.0.1):
+        the chain's checks pass in order and at its end (tests/test_sites_travel.py::test_ready_stages_with_the_agents_chrome_tools), and
+        this stage's oracle alone on the untouched seed leaves its check a no
+        (::test_ready_edges_counterfactual_with_the_agents_chrome_tools). Not yet replayed inside a VM.
+    request: Send the whole trip to her manager for approval, with a note that it's all in policy.
+    vision: [page_content]
+    reads: [Dana's manager (Lee Andersen, on her traveller profile or the intranet)]
+    writes: [one approval request]
+    oracle:
+      - {tool: chrome_click, args: {target: Submit for approval}}
+      - {tool: chrome_fill_form, args: {fields: [{field: Approver, value: Lee Andersen}, {field: Note to approver, value: Summit trip, all in policy.}],
+                                       submit: Send for approval}}
+    check: {by: ours, kind: site_state, site: travel, query: "/approvals?approver=lee.andersen&new=1", rows: 1,
+            contains: {trip_ref: TR-45931, status: pending, has_hotel: true}}
+
+  - node: web:travel/save-itinerary-pdf
+    name: the itinerary saved where the user keeps trips
+    after: web:travel/send-trip-for-approval
+    edge:
+      type: A
+      what: the trip page of the stage before
+      counterfactual: Without the trip there is no itinerary to download.
+      certified: true
+      evidence: >-
+        Replayed 2026-10-19 with B04's Chrome ops (headless Chrome for Testing 156 on the host, sites on 127.0.0.1):
+        the chain's checks pass in order and at its end (tests/test_sites_travel.py::test_ready_stages_with_the_agents_chrome_tools), and
+        this stage's oracle alone on the untouched seed leaves its check a no
+        (::test_ready_edges_counterfactual_with_the_agents_chrome_tools). Not yet replayed inside a VM.
+    request: Save the itinerary PDF into my Trips folder in Documents, called dana_denver_itinerary.
+    vision: [page_content]
+    reads: [the trip page's "Download itinerary (PDF)" link]
+    writes: [/home/user/Documents/Trips/dana_denver_itinerary.pdf]
+    oracle:
+      - {tool: chrome_download, args: {link: Download itinerary (PDF), folder: /home/user/Documents/Trips, file_name: dana_denver_itinerary}}
+    check: {by: ours, kind: file_exists, path: /home/user/Documents/Trips/dana_denver_itinerary.pdf}
+    counterfactual: The file does not exist at the start (the Trips folder is made by a start file or setup).
+    notes: >-
+      The next stage can attach this file to a Thunderbird reply (an H edge). The site also logs
+      `itinerary.downloaded` for TR-45931 (`/__state/events`), which a rubric can use as "opened before sending".

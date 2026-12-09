@@ -1,0 +1,282 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "handbrake_open_source",
+   "description": "Open a video file as the source in HandBrake, which then shows its title, duration, tracks and a preview. This runs in the background: the call only queues the change, and the source is open only when a result for this call arrives with status completed. The source that was open is replaced; nothing is encoded.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string",
+      "description": "The video file's path, for example /home/user/Videos/master.mp4, or its name when it is in the home folder or in Videos."
+     }
+    },
+    "required": [
+     "file"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "handbrake_encode",
+   "description": "Encode the source open in HandBrake to a new file now, as the Start button does, with a preset, optionally only a part of it, cropped, at another size, frame rate or quality, or with subtitles. This runs in the background: the call only queues the encode, and the file is written only when a result for this call arrives with status completed. The preset sets everything not given here, and encodes run one at a time. A file of the same name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "destination": {
+      "type": "string",
+      "description": "The output file's path, ending in .mp4, .m4v, .mkv or .webm, for example /home/user/Videos/web_copy.mp4."
+     },
+     "preset": {
+      "type": "string",
+      "description": "The preset's name, as shown in HandBrake's Presets list, for example Fast 1080p30 or Discord Small 2 Minutes 360p30."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: encode from this time in the source, as hours, minutes and seconds, for example 00:00:12.5. Defaults to the start."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: encode up to this time in the source, for example 00:01:05. Defaults to the end."
+     },
+     "crop": {
+      "type": "string",
+      "description": "Optional: pixels cut off the picture's edges, as top, bottom, left and right, as the Dimensions tab's Cropping does, for example 140 140 0 0 to cut black bars above and below. Defaults to the preset's automatic cropping."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Optional: the output width in pixels, for example 1280. Defaults to the preset's."
+     },
+     "height": {
+      "type": "integer",
+      "description": "Optional: the output height in pixels, for example 720. Defaults to the preset's."
+     },
+     "quality_rf": {
+      "type": "number",
+      "description": "Optional: constant quality as an RF value, for example 22; a lower value gives better quality and a bigger file. Defaults to the preset's."
+     },
+     "video_bitrate_kbps": {
+      "type": "integer",
+      "description": "Optional: an average video bitrate in kilobits per second instead of constant quality, for example 1500."
+     },
+     "frame_rate": {
+      "type": "string",
+      "enum": [
+       "5",
+       "10",
+       "12",
+       "15",
+       "20",
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "48",
+       "50",
+       "59.94",
+       "60",
+       "72",
+       "75",
+       "90",
+       "100",
+       "120"
+      ],
+      "description": "Optional: a constant frame rate in frames per second, as the Video tab's Framerate list shows it, for example 25. Defaults to the preset's."
+     },
+     "subtitle_file": {
+      "type": "string",
+      "description": "Optional: an SRT subtitle file to add, for example /home/user/Videos/captions.srt."
+     },
+     "burn_subtitles": {
+      "type": "boolean",
+      "description": "Optional: true burns the subtitles into the picture; false adds them as an English subtitle track that viewers can turn on. Defaults to false."
+     },
+     "source": {
+      "type": "string",
+      "description": "Optional: a video file to use as the source instead of the one open in HandBrake, for example /home/user/Videos/master.mp4."
+     }
+    },
+    "required": [
+     "destination",
+     "preset"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "handbrake_add_to_queue",
+   "description": "Add an encode of the source open in HandBrake to the queue, as the Add To Queue button does, with the same choices as handbrake_encode, without starting it. This runs in the background: the call only queues the change, and the encode is in the queue only when a result for this call arrives with status completed. Nothing is encoded until the queue is started with handbrake_start_queue.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "destination": {
+      "type": "string",
+      "description": "The output file's path, ending in .mp4, .m4v, .mkv or .webm, for example /home/user/Videos/web_copy.mp4."
+     },
+     "preset": {
+      "type": "string",
+      "description": "The preset's name, as shown in HandBrake's Presets list, for example Fast 1080p30 or Discord Small 2 Minutes 360p30."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: encode from this time in the source, as hours, minutes and seconds, for example 00:00:12.5. Defaults to the start."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: encode up to this time in the source, for example 00:01:05. Defaults to the end."
+     },
+     "crop": {
+      "type": "string",
+      "description": "Optional: pixels cut off the picture's edges, as top, bottom, left and right, as the Dimensions tab's Cropping does, for example 140 140 0 0 to cut black bars above and below. Defaults to the preset's automatic cropping."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Optional: the output width in pixels, for example 1280. Defaults to the preset's."
+     },
+     "height": {
+      "type": "integer",
+      "description": "Optional: the output height in pixels, for example 720. Defaults to the preset's."
+     },
+     "quality_rf": {
+      "type": "number",
+      "description": "Optional: constant quality as an RF value, for example 22; a lower value gives better quality and a bigger file. Defaults to the preset's."
+     },
+     "video_bitrate_kbps": {
+      "type": "integer",
+      "description": "Optional: an average video bitrate in kilobits per second instead of constant quality, for example 1500."
+     },
+     "frame_rate": {
+      "type": "string",
+      "enum": [
+       "5",
+       "10",
+       "12",
+       "15",
+       "20",
+       "23.976",
+       "24",
+       "25",
+       "29.97",
+       "30",
+       "48",
+       "50",
+       "59.94",
+       "60",
+       "72",
+       "75",
+       "90",
+       "100",
+       "120"
+      ],
+      "description": "Optional: a constant frame rate in frames per second, as the Video tab's Framerate list shows it, for example 25. Defaults to the preset's."
+     },
+     "subtitle_file": {
+      "type": "string",
+      "description": "Optional: an SRT subtitle file to add, for example /home/user/Videos/captions.srt."
+     },
+     "burn_subtitles": {
+      "type": "boolean",
+      "description": "Optional: true burns the subtitles into the picture; false adds them as an English subtitle track that viewers can turn on. Defaults to false."
+     },
+     "source": {
+      "type": "string",
+      "description": "Optional: a video file to use as the source instead of the one open in HandBrake, for example /home/user/Videos/master.mp4."
+     }
+    },
+    "required": [
+     "destination",
+     "preset"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "handbrake_start_queue",
+   "description": "Start encoding everything waiting in the queue, one at a time in the order it was added, as the Start Queue button does. This runs in the background: the call only queues the start, and the files are written only when a result for this call arrives with status completed. An encode that fails is skipped and the rest go on.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "handbrake_stop_encode",
+   "description": "Stop the encodes that are running, including a started queue, as the Stop button does. This runs in the background: the call only queues the stop, and the encodes are stopped only when a result for this call arrives with status completed. Unfinished output files are deleted; finished files are kept.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "handbrake_properties",
+   "description": "Show the source and destination, as in the HandBrake window's Source and Save As fields: the source file's full path and folder, its duration and size, the chosen preset, and the full paths of queued and started encodes. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "handbrake_preview",
+   "description": "Show the picture at one place in the source, in HandBrake's Preview window (the Preview button and its position slider, which has 30 stops from the start to the end). The source must be open, or give its file and it is opened. This runs in the background: the call only queues the change, and the picture is on the screen only when a result for this call arrives with status completed. Nothing is encoded; the picture is the stop nearest the position, so a place is found by looking at pictures one after another.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "position": {
+      "type": "number",
+      "description": "Where in the source, as a percent of its length from 0 to 100, for example 50 for the middle."
+     },
+     "file": {
+      "type": "string",
+      "description": "The video file's path, for example /home/user/Videos/master.mp4, when no source is open yet."
+     }
+    },
+    "required": [
+     "position"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "handbrake_play",
+   "description": "Play a short stretch of the source in HandBrake's Preview window (its Play button), so that you can watch the picture and listen to the sound. HandBrake first encodes the stretch (a few seconds), then plays it once in the Preview window; the sound plays on the user's computer and comes through the shared screen's audio, so you hear it as it plays. The stretch starts at the Preview's current position, or at the place you give, and is 10 seconds long unless you set seconds; it is a preview encode, so the sound is the source's first audio track as the chosen preset would encode it, and a source with no audio track plays silently. Nothing is written to disk. Call it with stop set to true to stop a playback that is running. This runs in the background: the call only queues the action, and playback has started only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "position": {
+      "type": "number",
+      "description": "Optional: where in the source the stretch starts, as a percent of its length from 0 to 100, for example 50 for the middle, as in handbrake_preview. Defaults to the Preview's current position."
+     },
+     "seconds": {
+      "type": "number",
+      "description": "Optional: how long the stretch is, from 1 to 30 seconds. Defaults to 10, or to what is left of the source."
+     },
+     "file": {
+      "type": "string",
+      "description": "The video file's path, for example /home/user/Videos/master.mp4, when no source is open yet."
+     },
+     "stop": {
+      "type": "boolean",
+      "description": "Optional: true to stop the playback that is running; the other arguments are then ignored."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

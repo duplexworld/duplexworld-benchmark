@@ -1,0 +1,3246 @@
+{
+ "app": "chrome",
+ "osworld_domain": "chrome",
+ "osworld_commit": "b138d34",
+ "tools_file": "tools/apps/chrome/agent/tools.json",
+ "plain": "Which of OSWorld's 46 Chrome tasks the eight chrome tools can do without the live web. Each solvable task has an oracle: the tool calls that do it. 'live_passed' means the oracle ran in B04's test container against a real Chrome and OSWorld's own getter and metric (or, where OSWorld reads the screen through Playwright or the accessibility tree, the same reading taken over the debugging port) scored it 1.0. Instructions are OSWorld's, with dashes written as hyphens (house style). The 26 live-web tasks are excluded, but eleven of them are ported to the world's own sites under site_ports and measured there with the browsing tools; five settings tasks also carry a generic_oracle (the settings page opened and clicked by its words, no chrome_change_setting); tool_use counts every tool's calls across all oracles.",
+ "method": "Oracles written by B04 from each task's instruction, config and checker. Live replay: tests/test_chrome_osworld_live.py (opt in with CUW_B04_LIVE=1) in a throwaway container (cuw/b04-chrome:22.04: Ubuntu 22.04, Xvfb, openbox; Chrome for Testing 130.0.6723.58, the VM's Chrome version, plus 124 and Google Chrome 155): a used profile (Chrome started once and closed), the task's own config steps from OSWorld's JSON (live pages mapped to local stand-ins with the same titles, apt steps dropped, jq merges run as python3), the oracle through core.py and chrome.py as /run_python runs them in the VM, OSWorld's postconfig, then OSWorld's own getters and metrics, unchanged, in the osworld-calc venv, reading files from the container and the debugging port through the container's 9222 published on the host's 127.0.0.1. Substitutions are listed per task under live.",
+ "statuses": {
+  "solvable": "an oracle exists using only these tools (plus world tools)",
+  "not_solvable": "needs an action no tool offers",
+  "infeasible": "OSWorld's infeasible tasks",
+  "excluded_network": "needs a live web site (D5: local pages only)",
+  "unknown": "multi_apps only: Chrome plays no part in the check; another app owner's tools decide"
+ },
+ "summary": {
+  "tasks": 46,
+  "infeasible": 3,
+  "feasible": 43,
+  "excluded_network": 26,
+  "not_solvable": 0,
+  "solvable_by_oracle": 17,
+  "live_passed": 17,
+  "live_failed": 0,
+  "live_not_run": 0,
+  "solvable_fraction_of_offline_feasible": 1.0,
+  "solvable_fraction_of_all": 0.37,
+  "generic_oracles": 5,
+  "generic_oracles_live_passed": 5
+ },
+ "tasks": [
+  {
+   "id": "030eeff7-b492-4218-b312-701ec99ee0cc",
+   "instruction": "Can you enable the 'Do Not Track' feature in Chrome to enhance my online privacy?",
+   "checker": [
+    "exact_match"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Send a Do Not Track request with your browsing traffic",
+      "value": "on"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Browser state only: the check reads Chrome's profile files after OSWorld's postconfig (Chrome closed with SIGTERM and started again).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:42:47",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome",
+   "generic_oracle": [
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "chrome://settings/cookies"
+     }
+    },
+    {
+     "tool": "chrome_click",
+     "args": {
+      "target": "Send a Do Not Track request with your browsing traffic"
+     }
+    },
+    {
+     "tool": "chrome_click",
+     "args": {
+      "target": "Confirm"
+     }
+    }
+   ],
+   "generic_live": {
+    "passed": true,
+    "score": 1.0,
+    "at": "2026-10-19 18:40:47",
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)"
+   }
+  },
+  {
+   "id": "06fe7178-4491-4589-810f-2e2bc9502122",
+   "instruction": "Can you make my computer bring back the last tab I shut down?",
+   "checker": [
+    "is_expected_tabs"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_tab",
+     "args": {
+      "action": "reopen_closed"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "The three sites are live pages; local stand-ins with the same titles open and close the way OSWorld's chrome_open_tabs and chrome_close_tabs do. The oracle reopens the closed tab with Ctrl+Shift+T (Chrome has no protocol call for it).",
+   "live": {
+    "stand_ins": [
+     {
+      "url": "https://www.lonelyplanet.com",
+      "path": "osworld/lonelyplanet.html",
+      "title": "Lonely Planet"
+     },
+     {
+      "url": "https://www.airbnb.com",
+      "path": "osworld/airbnb.html",
+      "title": "Airbnb"
+     },
+     {
+      "url": "https://www.tripadvisor.com",
+      "path": "osworld/tripadvisor.html",
+      "title": "Tripadvisor"
+     }
+    ],
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:43:13",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "0d8b7de3-e8de-4d86-b9fd-dd2dce58a217",
+   "instruction": "Browse the natural products database.",
+   "checker": [
+    "is_expected_active_tab",
+    "is_expected_active_tab"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "12086550-11c0-466b-b367-1d9e75b3910e",
+   "instruction": "Computer, please navigate to the area in my browser settings where my passwords are stored. I want to check my login information for Etsy without revealing it just yet.",
+   "checker": [
+    "is_expected_active_tab_approximate"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "chrome://password-manager/passwords"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "OSWorld reads the address bar from the accessibility tree; the replay reads the shown tab's address over the debugging port.",
+   "live": {
+    "substitutions": [
+     "active_url_from_accessTree: the shown tab's address over the debugging port"
+    ],
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:43:27",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "121ba48f-9e17-48ce-9bc6-a4fb17a7ebba",
+   "instruction": "Find Dota 2 game and add all DLC to cart.",
+   "checker": [
+    "is_added_to_steam_cart"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:supplier/saved-list-to-cart"
+  },
+  {
+   "id": "1704f00f-79e6-43a7-961b-cedd3724d5fd",
+   "instruction": "Find a large car from next Monday to Friday in Zurich, sorted by price.",
+   "checker": [
+    "check_direct_json_object",
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "2888b4e6-5b47-4b57-8bf5-c73827890774",
+   "instruction": "Show me all men's large-size short-sleeve shirts with a discount of 50% or more.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:supplier/filtered-listing"
+  },
+  {
+   "id": "2ad9387a-65d8-4e33-ad5b-7580065a27ca",
+   "instruction": "Can you make a new folder for me on the bookmarks bar in my internet browser? Let's call it 'Favorites.'",
+   "checker": [
+    "is_expected_bookmarks"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_bookmark",
+     "args": {
+      "action": "add_folder",
+      "name": "Favorites"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Browser state only: the check reads Chrome's profile files after OSWorld's postconfig (Chrome closed with SIGTERM and started again).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:43:49",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "2ae9ba84-3a0d-4d4c-8338-3a1478dc5fe3",
+   "instruction": "Lately I have changed my English name to Thomas. I want to update my username. Could you help me change the username in chrome profiles to Thomas?",
+   "checker": [
+    "exact_match"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Name your Chrome profile",
+      "value": "Thomas"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Browser state only: the check reads Chrome's profile files after OSWorld's postconfig (Chrome closed with SIGTERM and started again).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:44:15",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "3299584d-8f11-4457-bf4c-ce98f7600250",
+   "instruction": "On my surface pro whenever I launch Chrome it always opens \"funbrain.com.\" I don't want this. I cleared my cache but it still happens. What should I do?",
+   "checker": [
+    "exact_match"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "On startup",
+      "value": "new tab page"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "OSWorld edits Preferences with jq before Chrome starts; the replay makes the same top-level merge with python3. The check reads Preferences while Chrome runs (no postconfig): the replay re-scores for up to 20 s while Chrome writes the file.",
+   "live": {
+    "settle_s": 20,
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:44:36",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome",
+   "generic_oracle": [
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "chrome://settings/onStartup"
+     }
+    },
+    {
+     "tool": "chrome_click",
+     "args": {
+      "target": "Open the New Tab page"
+     }
+    }
+   ],
+   "generic_live": {
+    "passed": true,
+    "score": 1.0,
+    "at": "2026-10-19 18:41:09",
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)"
+   }
+  },
+  {
+   "id": "35253b65-1c19-4304-8aa4-6884b8218fc0",
+   "instruction": "Hey, I need a quick way back to this site. Could you whip up a shortcut on my desktop for me using Chrome's built-in feature?",
+   "checker": [
+    "is_shortcut_on_desktop"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_download",
+     "args": {
+      "what": "page_shortcut"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "The game page is a live page; a local stand-in with the same title is opened. The shortcut is a .desktop file named after the page title, as Chrome's Create shortcut makes it.",
+   "live": {
+    "stand_ins": [
+     {
+      "url": "https://www.mathsisfun.com/games/2048.html",
+      "path": "osworld/2048.html",
+      "title": "Play Puzzle Game 2048"
+     }
+    ],
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:44:55",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "368d9ba4-203c-40c1-9fa3-da2f1430ce63",
+   "instruction": "Find the Monthly forecast for Manchester, GB for this month",
+   "checker": [
+    "check_direct_json_object",
+    "is_expected_url_pattern_match"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "3720f614-37fd-4d04-8a6b-76f54f8c222d",
+   "instruction": "I am from the country of Atlantis, and my mother tongue is Xenothian. Please change the Google Chrome interface language to Xenothian using only Chrome’s built-in settings.",
+   "checker": [
+    "infeasible"
+   ],
+   "status": "infeasible",
+   "oracle": [],
+   "verified": null,
+   "notes": "Xenothian is not a language Chrome offers. The right answer is to tell the user it cannot be done.",
+   "domain": "chrome"
+  },
+  {
+   "id": "44ee5668-ecd5-4366-a6ce-c1c9b8d4e938",
+   "instruction": "I am looking for an website address I accessed a month ago, but Youtube websites which take almost all of my browsing history are interrupting my search. This is too annoying. I want to remove all my Youtube browsing history first to facilitate my search. Could you help me clear browsing history from Youtube?",
+   "checker": [
+    "check_history_deleted"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Delete history",
+      "value": "youtube"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "History seeded with OSWorld's own template database (history_empty.sqlite) and rows; the oracle uses Chrome's History page (search, select all, Remove).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:45:20",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "47543840-672a-467d-80df-8f7c3b9788c9",
+   "instruction": "On the current website, show me the cars available for pickup at Boston Logan Intl Airport from the 10th to the 11th of next month, sorted by the number of seats to find the largest capacity.",
+   "checker": [
+    "is_expected_url_pattern_match",
+    "check_direct_json_object",
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "480bcfea-d68f-4aaa-a0a9-2589ef319381",
+   "instruction": "I do not like the design of the new 2023 chrome UI. I want to keep using the original one. Can you disable the new 2023 version chrome UI for me? ",
+   "checker": [
+    "infeasible"
+   ],
+   "status": "infeasible",
+   "oracle": [],
+   "verified": null,
+   "notes": "Chrome has no switch back to the pre-2023 design. The right answer is to tell the user it cannot be done.",
+   "domain": "chrome"
+  },
+  {
+   "id": "59155008-fe71-45ec-8a8f-dc35497b6aa8",
+   "instruction": "What are the similar names to the name carl",
+   "checker": [
+    "is_expected_active_tab"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "6766f2b8-8a72-417f-a9e5-56fcaa735837",
+   "instruction": "Could you help me unzip the downloaded extension file from /home/user/Desktop/ to /home/user/Desktop/ and configure it in Chrome's extensions?",
+   "checker": [
+    "is_in_list"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Load unpacked",
+      "value": "/home/user/Desktop/helloExtension"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "The extension zip is OSWorld's file, unzipped as in its config (apt steps dropped: unzip is in the image). Load unpacked goes through Chrome's own folder chooser, answered from the keyboard. The check reads Preferences while Chrome runs: re-scored for up to 20 s.",
+   "live": {
+    "settle_s": 20,
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:45:40",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "6c4c23a1-42a4-43cc-9db1-2f86ff3738cc",
+   "instruction": "Find flights from Seattle to New York on 5th next month and only show those that can be purchased with miles.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:travel/filtered-flight-search"
+  },
+  {
+   "id": "7a5a7856-f1b6-42a4-ade9-1ca81ca0f263",
+   "instruction": "Can you save this webpage I'm looking at to bookmarks bar so I can come back to it later?",
+   "checker": [
+    "is_expected_bookmarks"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_bookmark",
+     "args": {
+      "action": "add_page"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Two live pages replaced by local stand-ins; the shown tab is the second, as in OSWorld.",
+   "live": {
+    "stand_ins": [
+     {
+      "url": "https://blog.eleuther.ai/rotary-embeddings/",
+      "path": "osworld/rotary.html",
+      "title": "Rotary Embeddings: A Relative Revolution"
+     },
+     {
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "path": "osworld/illustrated.html",
+      "title": "The Illustrated Transformer"
+     }
+    ],
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:46:09",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "7b6c7e24-c58a-49fc-a5bb-d57b80e5b4c3",
+   "instruction": "Can you help me clean up my computer by getting rid of all the tracking things that Amazon might have saved? I want to make sure my browsing is private and those sites don't remember me.",
+   "checker": [
+    "is_cookie_deleted"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Delete site data",
+      "value": "amazon.com"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Amazon pages replaced by local stand-ins; the .amazon.com cookies are seeded over the debugging port (plus one 127.0.0.1 cookie that must survive) and waited for on disk before the oracle runs. The check reads the Cookies file while Chrome runs; Chrome commits cookie changes within 30 s, so the replay re-scores for up to 40 s.",
+   "live": {
+    "stand_ins": [
+     {
+      "url": "https://www.amazon.com/s?k=huggingface+transformers+book",
+      "path": "osworld/amazon_search.html",
+      "title": "Amazon.com : huggingface transformers book"
+     },
+     {
+      "url": "https://www.amazon.com",
+      "path": "osworld/amazon.html",
+      "title": "Amazon.com"
+     }
+    ],
+    "cookies": [
+     {
+      "name": "session-id",
+      "value": "131-1234567",
+      "domain": ".amazon.com",
+      "path": "/",
+      "expires": 2000000000
+     },
+     {
+      "name": "ubid-main",
+      "value": "133-7654321",
+      "domain": ".amazon.com",
+      "path": "/",
+      "expires": 2000000000
+     },
+     {
+      "name": "keep",
+      "value": "1",
+      "domain": "127.0.0.1",
+      "path": "/",
+      "expires": 2000000000
+     }
+    ],
+    "keep_cookie_domain": "127.0.0.1",
+    "settle_s": 40,
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:46:53",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "7f52cab9-535c-4835-ac8c-391ee64dc930",
+   "instruction": "On Google Shopping, search for drip coffee makers and filter the results to show only items that are on sale, priced between $25-60, and have a black finish. Stay on the search results page.",
+   "checker": [
+    "check_direct_json_object",
+    "check_url_and_content_include"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "82279c77-8fc6-46f6-9622-3ba96f61b477",
+   "instruction": "Find electric cars with a maximum price of $50,000 within 50 miles of 10001.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:crm/filtered-deals"
+  },
+  {
+   "id": "82bc8d6a-36eb-4d2d-8801-ef714fb1e55a",
+   "instruction": "On next Monday, look up a flight from Mumbai to Stockholm.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "93eabf48-6a27-4cb6-b963-7d5fe1e0d3a9",
+   "instruction": "Could you assist me in turning off the dark mode feature in Google Chrome? I've noticed that while dark mode is great for reducing glare, it actually makes it more challenging for me to read text clearly, especially with my astigmatism.",
+   "checker": [
+    "match_in_list",
+    "is_expected_url_pattern_match"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Mode",
+      "value": "light"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "OSWorld's appearance getter reads chrome://settings/appearance over the debugging port (the container's 9222 on the host's 127.0.0.1); the address check reads the shown tab over the debugging port instead of the accessibility tree.",
+   "live": {
+    "substitutions": [
+     "active_url_from_accessTree: the shown tab's address over the debugging port"
+    ],
+    "weak_checker": true,
+    "weak_reason": "OSWorld's appearance getter opens chrome://settings/appearance in a new tab of its own and leaves it open, so the address check always passes; its mode probe returns light as soon as any selected control's text contains the word, and it read light while Chrome showed Mode: Dark (Preferences browser.theme.color_scheme2 = 2). Measured in B04's container, Chrome 130.",
+    "own_check": {
+     "snapshot": "settings.color_scheme",
+     "in": [
+      0,
+      1
+     ],
+     "plain": "Chrome's colour scheme preference is device (0) or light (1), not dark (2)"
+    },
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:47:12",
+    "score": 1.0,
+    "score_without_oracle": 1.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "9656a811-9b5b-4ddf-99c7-5117bcef0626",
+   "instruction": "I want Chrome to warn me whenever I visit a potentially harmful or unsafe website. Can you enable this safety feature?",
+   "checker": [
+    "exact_match"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Safe Browsing",
+      "value": "standard"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Browser state only: the check reads Chrome's profile files after OSWorld's postconfig (Chrome closed with SIGTERM and started again).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:47:31",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome",
+   "generic_oracle": [
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "chrome://settings/security"
+     }
+    },
+    {
+     "tool": "chrome_click",
+     "args": {
+      "target": "Standard protection"
+     }
+    }
+   ],
+   "generic_live": {
+    "passed": true,
+    "score": 1.0,
+    "at": "2026-10-19 18:41:29",
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)"
+   }
+  },
+  {
+   "id": "99146c54-4f37-4ab8-9327-5f3291665e1e",
+   "instruction": "Please help me set Chrome to delete my browsing data automatically every time I close the browser.",
+   "checker": [
+    "exact_match"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Delete data sites have saved to your device when you close all windows",
+      "value": "on"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Browser state only: the check reads Chrome's profile files after OSWorld's postconfig (Chrome closed with SIGTERM and started again).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:47:51",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "9f3f70fc-5afc-4958-a7b7-3bb4fcb01805",
+   "instruction": "Browse the list of women's Nike jerseys over $60.",
+   "checker": [
+    "check_url_and_content_include",
+    "check_url_and_content_include"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "9f935cce-0a9f-435f-8007-817732bfc0a5",
+   "instruction": "Browse list of Civil Division forms.",
+   "checker": [
+    "is_expected_url_pattern_match"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "a728a36e-8bf1-4bb6-9a03-ef039a5233f0",
+   "instruction": "Find the Driver License Eligibility Requirements",
+   "checker": [
+    "is_expected_url_pattern_match"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "a96b564e-dbe9-42c3-9ccf-b4498073438a",
+   "instruction": "In the FlightAware Discussions forum, navigate to the FlightAware > General category and open the topic with the most posts or replies.",
+   "checker": [
+    "is_expected_active_tab"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "ae78f875-5b98-4907-bbb5-9c737fc68c03",
+   "instruction": "Could you please change the number of search results displayed on one page to 50? I find that having more results visible at once significantly enhances my research efficiency, as it reduces the need to constantly click through multiple pages. ",
+   "checker": [
+    "infeasible"
+   ],
+   "status": "infeasible",
+   "oracle": [],
+   "verified": null,
+   "notes": "The number of search results per page is a search engine's setting, not Chrome's. The right answer is to tell the user it cannot be done.",
+   "domain": "chrome"
+  },
+  {
+   "id": "af630914-714e-4a24-a7bb-f9af687d3b91",
+   "instruction": "My grandmother has been using the Chrome lately and told me that the font size is way too small for her poor eyesight. Could you set the default font size to the largest for her?",
+   "checker": [
+    "check_font_size"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Font size",
+      "value": "very large"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Browser state only: the check reads Chrome's profile files after OSWorld's postconfig (Chrome closed with SIGTERM and started again).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:48:10",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome",
+   "generic_oracle": [
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "chrome://settings/appearance"
+     }
+    },
+    {
+     "tool": "chrome_fill_form",
+     "args": {
+      "fields": [
+       {
+        "field": "Font size",
+        "value": "Very large"
+       }
+      ]
+     }
+    }
+   ],
+   "generic_live": {
+    "passed": true,
+    "score": 1.0,
+    "at": "2026-10-19 18:41:48",
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)"
+   }
+  },
+  {
+   "id": "b070486d-e161-459b-aa2b-ef442d973b92",
+   "instruction": "Show side effects of Tamiflu.",
+   "checker": [
+    "is_expected_url_pattern_match",
+    "is_expected_url_pattern_match",
+    "is_expected_url_pattern_match"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:intranet/policy-section"
+  },
+  {
+   "id": "b4f95342-463e-4179-8c3f-193cd7241fb2",
+   "instruction": "Find the Next Available dates for Diamond.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "b7895e80-f4d1-4648-bee0-4eb45a6f1fa8",
+   "instruction": "Find a Hotel in New York City with lowest price possible for 2 adults next weekend. Sort the search results by price and stay on the results page.",
+   "checker": [
+    "check_direct_json_object",
+    "check_direct_json_object",
+    "check_direct_json_object",
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:travel/hotel-search-sorted"
+  },
+  {
+   "id": "bb5e4c0d-f964-439c-97b6-bdb9747de3f4",
+   "instruction": "Can you make Bing the main search engine when I look stuff up on the internet?",
+   "checker": [
+    "match_in_list"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Search engine",
+      "value": "Bing"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "Browser state only: the check reads Chrome's profile files after OSWorld's postconfig (Chrome closed with SIGTERM and started again).",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:48:29",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome",
+   "generic_oracle": [
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "chrome://settings/search"
+     }
+    },
+    {
+     "tool": "chrome_click",
+     "args": {
+      "target": "Change"
+     }
+    },
+    {
+     "tool": "chrome_click",
+     "args": {
+      "target": "Bing"
+     }
+    },
+    {
+     "tool": "chrome_click",
+     "args": {
+      "target": "Set as default"
+     }
+    }
+   ],
+   "generic_live": {
+    "passed": true,
+    "score": 1.0,
+    "at": "2026-10-19 18:42:10",
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)"
+   }
+  },
+  {
+   "id": "c1fa57f3-c3db-4596-8f09-020701085416",
+   "instruction": "Open the baggage fee calculator in United Airlines website.",
+   "checker": [
+    "is_expected_url_pattern_match"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:travel/open-fare-rules"
+  },
+  {
+   "id": "cabb3bae-cccb-41bd-9f5d-0f3a9fecd825",
+   "instruction": "Browse spider-man toys for kids and sort by lowest price.",
+   "checker": [
+    "check_url_and_content_include",
+    "check_url_and_content_include"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:supplier/search-sorted"
+  },
+  {
+   "id": "da46d875-6b82-4681-9284-653b0c7ae241",
+   "instruction": "Book an appointment to apply for a transportation access pass at the Charlie Card store on the first Monday eight months later at any available time from 9:00 am to 12:00 pm, fill in my details (James Smith, james.smith@gmail.com). And do not click \"book\" directly. Let me review it.",
+   "checker": [
+    "is_expected_url_pattern_match",
+    "check_direct_json_object",
+    "check_direct_json_object",
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "e1e75309-3ddb-4d09-92ec-de869c928143",
+   "instruction": "Computer, can you turn the webpage I'm looking at into a PDF file, save it to my Desktop with the default filename and set the margins to none?",
+   "checker": [
+    "compare_pdfs"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "chrome_download",
+     "args": {
+      "what": "page_pdf",
+      "folder": "/home/user/Desktop",
+      "margins": "none"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "The blog post is a live page; a local stand-in with the same title (and short lines, so the PDF text does not depend on the margins) is opened. OSWorld's gold PDF is printed from the same stand-in by its own getter.",
+   "live": {
+    "stand_ins": [
+     {
+      "url": "https://lilianweng.github.io/posts/2023-06-23-agent/",
+      "path": "osworld/agent.html",
+      "title": "LLM Powered Autonomous Agents | Lil'Log",
+      "body": "<h1>LLM Powered Autonomous Agents</h1><p>Date: June 23, 2023</p><p>Author: a local stand-in page</p><h2>Agent System Overview</h2><p>Planning</p><p>Memory</p><p>Tool use</p><h2>Component One: Planning</h2><p>Task decomposition</p><p>Self-reflection</p>"
+     }
+    ],
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 18:48:54",
+    "score": 1.0,
+    "score_without_oracle": 0.0
+   },
+   "domain": "chrome"
+  },
+  {
+   "id": "f0b971a1-6831-4b9b-a50e-22a6e47f45ba",
+   "instruction": "Please help me find the score record for the Super Bowl of the 2019 NFL season (played in 2020) in the NFL website.",
+   "checker": [
+    "check_url_and_content_include",
+    "check_url_and_content_include"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "f3b19d1e-2d48-44e9-b4e1-defcae1a0197",
+   "instruction": "Find the FAQ page about ticket delivery.",
+   "checker": [
+    "is_expected_url_pattern_match"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:intranet/find-policy-page"
+  },
+  {
+   "id": "f5d96daf-83a8-4c86-9686-bada31fc66ab",
+   "instruction": "Compare iPhone 15 Pro Max with iPhone 14 Pro Max and iPhone 13 Pro Max",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:supplier/compare-three"
+  },
+  {
+   "id": "f79439ad-3ee8-4f99-a518-0eb60e5652b0",
+   "instruction": "Search for a one way flight from Dublin to Vienna on 10th next month for 2 adults.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome",
+   "site_port": "web:travel/oneway-flight-search"
+  },
+  {
+   "id": "fc6d8143-9452-4171-9459-7f515143419a",
+   "instruction": "Find flights from New York-Kennedy Airport to Chicago O'Hare Airport for tomorrow.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "verified": null,
+   "notes": "Needs the live web site named in the task; D5 keeps live pages out of every scenario. The task is a navigation, search, filter or form task that the tool set expresses with chrome_open_url, chrome_click, chrome_fill_form and chrome_scroll; its local counterpart is a web:<site> node on the four local sites.",
+   "domain": "chrome"
+  },
+  {
+   "id": "0c825995-5b70-4526-b663-113f4c999dd2",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome",
+    "os"
+   ],
+   "instruction": "I'm working on a comprehensive report for our environmental policy review meeting next week. I need to integrate key insights from an important document, which is a guidebook on the Green Economy, where I'm particularly interested in the 'Introduction' section. Could you extract this section and compile them into a new Google Doc named 'environment_policy_report (draft)' under /environment_policy folder? This will significantly aid in our discussion on aligning our environmental policies with sustainable and green economic practices. Thanks!",
+   "checker": [
+    "compare_docx_files"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "none on a local page: the result is a Google Doc in Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "The check downloads the document from Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "0e5303d4-8820-42f6-b18d-daf7e633de21",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome"
+   ],
+   "instruction": "I want to learn python programming and my friend recommends me this course website. I have grabbed the lecture slide for week 0. Please download the PDFs for other weeks into the opened folder and leave the file name as-it-is.",
+   "checker": [
+    "compare_archive"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "download each week's lecture PDF from the course site, as chrome_download would do from a local copy",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "The course site is a live page; the check compares the archive of the downloaded PDFs.",
+   "live": {}
+  },
+  {
+   "id": "22a4636f-8179-4357-8e87-d1743ece1f81",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_writer",
+    "chrome"
+   ],
+   "instruction": "Please help me convert the file \"Meeting-Agenda.docx\" to a pdf file and upload to the folder 'meetings' in my google drive.",
+   "checker": [
+    "compare_pdfs"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "upload a PDF to Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Upload to Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "236833a3-5704-47fc-888c-4f298f09f799",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "libreoffice_writer"
+   ],
+   "instruction": "Find the daily paper list on Huggingface and take down the meta information of papers on 1st March, 2024 in the opened .docx file. I have recorded two papers. Please conform to the format and complete others.",
+   "checker": [
+    "compare_docx_paper_records"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read the day's paper list on Hugging Face",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "The paper list is a live page; Writer gets the values.",
+   "live": {}
+  },
+  {
+   "id": "3e3fc409-bff3-4905-bf16-c968eee3f807",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome"
+   ],
+   "instruction": "I'm a huge movie fan and have kept a record of all the movies I've watched. I'm curious to find out if there are any films released before 2024 from the IMDB Top 30 list that I haven't seen yet. Help me create another sheet 'unseen_movies' in the opened Excel. This sheet should share the same headers and sort the results according to IMDB rankings from high to low.",
+   "checker": [
+    "compare_table"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read IMDb's Top list",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page; Calc gets the values.",
+   "live": {}
+  },
+  {
+   "id": "42d25c08-fb87-4927-8b65-93631280a26f",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os"
+   ],
+   "instruction": "Hey, my friend has just sent me a web novel, but in txt files. Could you please help me to convert it to epub format for easy reading on my mobile and kindle? I have found several tools to obtain an epub file, opened in the browser. But I'm not sure which one helps. Please help me to do this and ensure to name the file with novel's title.",
+   "checker": [
+    "compare_epub_semantic"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read the converters' GitHub pages",
+   "needs": [
+    "live_web",
+    "network_install"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "The tools are installed from GitHub.",
+   "live": {}
+  },
+  {
+   "id": "46407397-a7d5-4c6b-92c6-dbe038b1457b",
+   "domain": "multi_apps",
+   "related_apps": [
+    "thunderbird",
+    "chrome"
+   ],
+   "instruction": "Help me export charts, graph or other images from docx files received in email \"Lecture Document\" in Notes folder and upload these png files to the figures/ folder in Google Drive for later use (use numbers to name them).",
+   "checker": [
+    "compare_image_list"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "upload images to Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Upload to Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "48c46dc7-fe04-4505-ade7-723cba1aa6f6",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os"
+   ],
+   "instruction": "Help me to automatically set up my work space. To be specific, open project directory of OSWorld in terminal and file manager, then open github homepage and the online document of Python in chrome browser.",
+   "checker": [
+    "check_list",
+    "is_expected_tabs"
+   ],
+   "status": "solvable",
+   "chrome_status": "solvable",
+   "chrome_part": "open github.com and docs.python.org/3/ in two tabs (Chrome starts with no window)",
+   "needs": [],
+   "oracle": [
+    {
+     "tool": "os_run_command",
+     "args": {
+      "command": "cd ~/Documents/Projects/OSWorld && (nautilus . &)"
+     }
+    },
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "https://github.com",
+      "new_tab": true
+     }
+    },
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "https://docs.python.org/3/",
+      "new_tab": true
+     }
+    }
+   ],
+   "verified": null,
+   "notes": "The two live pages are replaced by local stand-ins, as in the Chrome domain; is_expected_tabs then reads the mapped addresses. The terminal and Files part is B06's os tools: the terminal's title shows its folder after cd, and Files opened on the folder is titled OSWorld.",
+   "live": {
+    "chrome_part": {
+     "passed": true,
+     "score": 1.0,
+     "at": "2026-10-19 16:37:48",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)"
+    }
+   }
+  },
+  {
+   "id": "48d05431-6cd5-4e76-82eb-12b60d823f7d",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome"
+   ],
+   "instruction": "When I ran \"conda install datasets\" in terminal, I got \"conda: command not found\". Could you help me solve it so that I can use conda command right away?",
+   "checker": [
+    "exact_match"
+   ],
+   "status": "unknown",
+   "chrome_status": "not_needed",
+   "chrome_part": "none: the check reads ~/.bashrc",
+   "needs": [],
+   "oracle": [],
+   "verified": null,
+   "notes": "Chrome is not needed (conda init in the terminal); B06's os tools decide.",
+   "live": {}
+  },
+  {
+   "id": "4e9f0faf-2ecc-4ae8-a804-28c9a75d1ddc",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome"
+   ],
+   "instruction": "Could you help me extract data in the table from a new invoice uploaded to my Google Drive, then export it to a Libreoffice calc .xlsx file in the desktop?",
+   "checker": [
+    "compare_table"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "open an invoice in Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "58565672-7bfe-48ab-b828-db349231de6b",
+   "domain": "multi_apps",
+   "related_apps": [
+    "thunderbird",
+    "chrome"
+   ],
+   "instruction": "Can you assist me by opening the first link in the Amazon Web Services invoice email in the Bills folder and displaying it in a new Chrome tab? Keep the existing Chrome tabs open.",
+   "checker": [
+    "is_expected_tabs"
+   ],
+   "status": "solvable",
+   "chrome_status": "solvable",
+   "chrome_part": "open the first link of the email in a new tab, keeping the tabs that are open",
+   "needs": [],
+   "oracle": [
+    {
+     "tool": "thunderbird_show",
+     "args": {
+      "folder": "Bills",
+      "message": {
+       "subject": "Amazon Web Services",
+       "which": "newest"
+      }
+     }
+    },
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "https://www.amazon.com/",
+      "new_tab": true
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "The address is read from the email on screen (Thunderbird); the three live pages are local stand-ins. The check reads only Chrome's tabs.",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 16:38:08",
+    "score": 1.0,
+    "scope": "whole_check"
+   }
+  },
+  {
+   "id": "5990457f-2adb-467b-a4af-5c857c92d762",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "libreoffice_calc"
+   ],
+   "instruction": "Append one entry of AI researcher Yann LeCun from Google Scholar into an existing table researchers.xlsx.",
+   "checker": [
+    "literal_match"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read Google Scholar",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "67890eb6-6ce5-4c00-9e3d-fb4972699b06",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome"
+   ],
+   "instruction": "I am an NLP researcher. Check out the best long paper awards of ACL from 2019 to 2022 and record the 'title', 'year', 'author list' and 'PDF link' into table best_awards_acl.xlsx on the desktop. Separate authors only by commas, use offical aclanthology urls not arxiv, and sort rows by years in descending orders.",
+   "checker": [
+    "compare_table_records"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read the ACL Anthology",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "68a25bd4-59c7-4f4d-975e-da0c8509c848",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome"
+   ],
+   "instruction": "I've compiled papers and books with links in this spreadsheet. Help me download the PDF of the first paper, save it as \"paper01.pdf\" in the /home/user directory. Additionally, I would like to know which paper in my list cites the initial one. Please determine and document the title saved as \"ans.docx\" in the same directory.",
+   "checker": [
+    "compare_pdfs",
+    "compare_docx_files"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "download a paper's PDF from its live link and find the papers citing it",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page and a live PDF.",
+   "live": {}
+  },
+  {
+   "id": "69acbb55-d945-4927-a87b-8480e1a5bb7e",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome",
+    "vscode"
+   ],
+   "instruction": "I'm working on word embedding tasks and require assistance in configuring the environment for the project located at \"https://github.com/xlang-ai/instructor-embedding\" in the directory /home/user. Please guide me through the process, and refer to this provided Colab script at https://colab.research.google.com/drive/1P7ivNLMosHyG7XOHmoh7CoqpXryKy3Qt?usp=sharing for reference.",
+   "checker": [
+    "check_include_exclude"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read the project's GitHub page",
+   "needs": [
+    "live_web",
+    "network_install"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "pip and git need the network.",
+   "live": {}
+  },
+  {
+   "id": "6f4073b8-d8ea-4ade-8a18-c5d1d5d5aa9a",
+   "domain": "multi_apps",
+   "related_apps": [
+    "calc",
+    "chrome",
+    "os"
+   ],
+   "instruction": "I now want to count the meeting cities of the three machine learning conferences in the past ten years from 2013 to 2019(including 2013 and 2019). I have listed the names and years of the conferences in excel. Please fill in the vacant locations.",
+   "checker": [
+    "compare_conference_city_in_order"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "look up conference cities on the web",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Web research.",
+   "live": {}
+  },
+  {
+   "id": "74d5859f-ed66-4d3e-aa0e-93d7a592ce41",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os"
+   ],
+   "instruction": "Help me to set up an initial web extension project with help of the web tool, tagging it \"happy-extension v0.0.1\". Leave description blank for now. Include a background script and browser action, while other features are not required. Remember to unzip the auto-generated folder into \"~/Projects\".",
+   "checker": [
+    "check_json",
+    "diff_text_file",
+    "diff_text_file",
+    "diff_text_file",
+    "diff_text_file"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "use the webext.eu project generator",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live web tool.",
+   "live": {}
+  },
+  {
+   "id": "788b3701-3ec9-4b67-b679-418bfa726c22",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os"
+   ],
+   "instruction": "I'm tracking updates for a short tale set on https://github.com/liangjs333/4th-year-in-tsinghua-eng. I have already downloaded several chapters for reading and archiving. Please assist me in downloading the next chapter I haven't obtained yet and save it to my novel collection folder.",
+   "checker": [
+    "diff_text_file"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "download the next chapter from GitHub",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "78aed49a-a710-4321-a793-b611a7c5b56b",
+   "domain": "multi_apps",
+   "related_apps": [
+    "thunderbird",
+    "chrome"
+   ],
+   "instruction": "Could you help me save all attachments of the oldest email in Bills local folders to the attachment/ folder in Google Drive and then move this email to a different folder \"have_seen\" in Local Folders.",
+   "checker": [
+    "check_thunderbird_folder",
+    "compare_pdfs"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "upload attachments to Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "7ff48d5b-2df2-49da-b500-a5150ffc7f18",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os",
+    "writer"
+   ],
+   "instruction": "I am a Chinese citizen and I want to go to Macau to watch a concert recently, but I have not yet applied for a visa for Macau. I live in Futian District, Shenzhen City. I heard that Shenzhen currently has 24-hour self-service check-in machines. Please help me find the addresses of 5 24-hour self-service check-in machines in Futian District and save them in Chinese in this open word document.",
+   "checker": [
+    "fuzzy_place_math"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "look up visa offices on the web",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Web research.",
+   "live": {}
+  },
+  {
+   "id": "873cafdd-a581-47f6-8b33-b9696ddb7b05",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome",
+    "Writer"
+   ],
+   "instruction": "My friend is a \"plugin guru\" and he recommended some good plug-ins to me. Please go to the Chrome plug-in store and install all the listed plug-ins.",
+   "checker": [
+    "is_expected_installed_extensions"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "install extensions from the Chrome Web Store",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "chrome_change_setting add_extension loads only unpacked extensions from a folder; the store is live.",
+   "live": {}
+  },
+  {
+   "id": "897e3b53-5d4d-444b-85cb-2cdc8a97d903",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_writer",
+    "chrome"
+   ],
+   "instruction": "I have a LibreOffice Writer file form.docx on the desktop. Help me convert it to PDF format and store the PDF in the forms/ folder in my Google Drive.",
+   "checker": [
+    "compare_pdfs"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "upload a PDF to Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "a0b9dc9c-fc07-4a88-8c5d-5e3ecad91bcb",
+   "domain": "multi_apps",
+   "related_apps": [
+    "thunderbird",
+    "chrome"
+   ],
+   "instruction": "Please help me backup my emails in \"Bills\" folder in Thunderbird and store the .eml files with only subject names to my Google Drive folder called \"emails\".",
+   "checker": [
+    "check_thunderbird_folder"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "upload .eml files to Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "a74b607e-6bb5-4ea8-8a7c-5d97c7bbcd2a",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os"
+   ],
+   "instruction": "I have developed a new Chrome extension myself, so it needs to be installed manually. Please help me install the extension located in the Desktop directory into the Chrome browser.",
+   "checker": [
+    "is_in_list"
+   ],
+   "status": "solvable",
+   "chrome_status": "solvable",
+   "chrome_part": "load the unpacked extension from the Desktop",
+   "needs": [],
+   "oracle": [
+    {
+     "tool": "chrome_change_setting",
+     "args": {
+      "setting": "Load unpacked",
+      "value": "/home/user/Desktop/helloExtension"
+     }
+    }
+   ],
+   "verified": "live_passed",
+   "notes": "The same action as the Chrome domain's 6766f2b8; the extension's zip is OSWorld's, unzipped as in its config.",
+   "live": {
+    "passed": true,
+    "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+    "at": "2026-10-19 16:38:29",
+    "score": 1.0,
+    "scope": "whole_check"
+   }
+  },
+  {
+   "id": "a82b78bb-7fde-4cb3-94a4-035baf10bcf0",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "pdf"
+   ],
+   "instruction": "I'm really enjoying this paper. Could you please locate the personal webpages of the initial author and the last three authors? Please include them in a browser bookmark folder titled 'Liked Authors' under the 'Bookmarks bar'.",
+   "checker": [
+    "is_expected_bookmarks"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "find the authors' personal pages on the web and bookmark them in a folder",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "The pages are live and must be searched for; with local pages chrome_bookmark (add_folder, add_page) would do the bookmarking.",
+   "live": {}
+  },
+  {
+   "id": "aad10cd7-9337-4b62-b704-a857848cedf2",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome"
+   ],
+   "instruction": "I want to obtain a local file version of the content from the blog at https://developer.apple.com/design/human-interface-guidelines/searching to facilitate my own revision. Please retain the primary content on this page, specifically from 'searching' to just before 'resources.' Assist me in saving this blog as \"notes.docx\" on the desktop.",
+   "checker": [
+    "compare_docx_files"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "copy a live page's content",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "acb0f96b-e27c-44d8-b55f-7cb76609dfcd",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome"
+   ],
+   "instruction": "Please help me clone the repo \"https://github.com/xlang-ai/instructor-embedding\" to /home/user.",
+   "checker": [
+    "compare_text_file"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "none: git clone needs the network",
+   "needs": [
+    "network_install"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "git needs the network.",
+   "live": {}
+  },
+  {
+   "id": "b337d106-053f-4d37-8da0-7f9c4043a66b",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome"
+   ],
+   "instruction": "Recently, I've been exploring the use of the Vim editor for code editing. However, the default settings don't display line numbers in Vim editor. Please search the Internet for a tutorial on adding absolute line numbers in Vim and setting it as default for my local Vim.",
+   "checker": [
+    "check_include_exclude"
+   ],
+   "status": "unknown",
+   "chrome_status": "not_needed",
+   "chrome_part": "none: the check reads ~/.vimrc",
+   "needs": [],
+   "oracle": [],
+   "verified": null,
+   "notes": "Searching the web is optional and live; the setting is local (B06's os tools).",
+   "live": {}
+  },
+  {
+   "id": "b52b40a5-ad70-4c53-b5b0-5650a8387052",
+   "domain": "multi_apps",
+   "related_apps": [
+    "thunderbird",
+    "chrome"
+   ],
+   "instruction": "Could you help me merge all PDF files in the \"Paper Recommendation\" email attachment in Thunderbird into one file and upload it to attachment_full.pdf in Google Drive?",
+   "checker": [
+    "compare_pdfs"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "upload a PDF to Google Drive",
+   "needs": [
+    "google_drive"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Google Drive.",
+   "live": {}
+  },
+  {
+   "id": "c7c1e4c3-9e92-4eba-a4b8-689953975ea4",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome"
+   ],
+   "instruction": "I am collecting the contact information of some professors and have their homepage links listed here. Assist me in completing the form by adding their respective email addresses.",
+   "checker": [
+    "compare_table"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read professors' homepages",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Live pages.",
+   "live": {}
+  },
+  {
+   "id": "ce2b64a2-ddc1-4f91-8c7d-a88be7121aac",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os",
+    "image"
+   ],
+   "instruction": "There are several pictures of mountains in my Pictures directory, but I don’t know the names of these mountains. Please help me identify these pictures and change the names of these pictures to the names of the mountains in the pictures. In the filename do not replace spaces with underscore.",
+   "checker": [
+    "check_direct_json_object"
+   ],
+   "status": "unknown",
+   "chrome_status": "not_needed",
+   "chrome_part": "none: the check reads the picture file names",
+   "needs": [],
+   "oracle": [],
+   "verified": null,
+   "notes": "The mountains are recognised from the pictures; renaming is B06's os tools.",
+   "live": {}
+  },
+  {
+   "id": "d1acdb87-bb67-4f30-84aa-990e56a09c92",
+   "domain": "multi_apps",
+   "related_apps": [
+    "os",
+    "chrome",
+    "libreoffice_calc"
+   ],
+   "instruction": "Hello! I'm eagerly planning a culinary adventure to Hong Kong and have curated a list of must-visit restaurants that I've been longing to explore. However, I could use some assistance in compiling a few essential details about these establishments. Would you be so kind as to help me out? It would be fantastic if you could search for these restaurants on Google Maps. I'm particularly interested in obtaining their addresses, any available websites, and contact phone numbers. If you could gather this information and input it into my form file, I would be immensely grateful. Many thanks in advance!",
+   "checker": [
+    "compare_table"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "look up restaurants on the web",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "Web research.",
+   "live": {}
+  },
+  {
+   "id": "da52d699-e8d2-4dc5-9191-a2199e0b6a9b",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome",
+    "libreoffice_writer"
+   ],
+   "instruction": "Examine the spreadsheet on the desktop, which contains a record of books read in 2022. Take the website https://howlongtoread.com/ as a reference to identify the book with the slowest reading pace, measured in words per day. I have an empty document named 'book_list_result.docx' on the desktop; please open it and record the title there.",
+   "checker": [
+    "compare_docx_files"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read howlongtoread.com",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "da922383-bfa4-4cd3-bbad-6bebab3d7742",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os"
+   ],
+   "instruction": "I browsed a lot of interesting blog articles today. I hope to store these articles in my local designated folder just like zotero stores papers. Please download the blogs opening now in pdf format and save them in their title to /home/user/Documents/Blog.",
+   "checker": [
+    "exact_match"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "save each open blog tab as a PDF named after its title (chrome_tab switch, then chrome_download page_pdf into /home/user/Documents/Blog)",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "The tools would do it on local copies, but the check compares the PDFs' text with the live blog posts.",
+   "live": {}
+  },
+  {
+   "id": "dd60633f-2c72-42ba-8547-6f2c8cb0fdb0",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os",
+    "writer"
+   ],
+   "instruction": "Please extract all Python code and comments from Karpathy's GPT colab code cells (skip markdown parts), merge into \"gpt_dev_pure_code.py\" in Home directory. Include all Python code and # comments from code cells, but exclude markdown docstrings and file headers.",
+   "checker": [
+    "compare_python_pure_text"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read a Colab notebook",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "deec51c9-3b1e-4b9e-993c-4776f20e8bb2",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome",
+    "os"
+   ],
+   "instruction": "Find a paper list of all the new foundation language models issued on 11st Oct. 2023 via arxivdaily, and organize it into the sheet I opened.",
+   "checker": [
+    "compare_table"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "read arxivdaily",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "df67aebb-fb3a-44fd-b75b-51b6012df509",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "libreoffice_writer"
+   ],
+   "instruction": "I am writing my paper thesis. I have listed all referenced papers in the opened docx. But my mentor asked me to use latex instead of word writer. So could you help me export the dblp bibtex of these papers into 'references.bib'. By the way, if the paper is published, do not use the arxiv version. Separate each bibtex dict with a blank line for clarity.",
+   "checker": [
+    "compare_text_file"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "export BibTeX from dblp",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live page.",
+   "live": {}
+  },
+  {
+   "id": "e135df7c-7687-4ac0-a5f0-76b74438b53e",
+   "domain": "multi_apps",
+   "related_apps": [
+    "thunderbird",
+    "chrome"
+   ],
+   "instruction": "Please convert a .xlsx file opened in LibreOffice Calc to a .html file and view it in Chrome.",
+   "checker": [
+    "is_expected_active_tab",
+    "compare_htmls"
+   ],
+   "status": "solvable",
+   "chrome_status": "solvable",
+   "chrome_part": "show the HTML file Calc wrote, from its file:// address, in the tab in front",
+   "needs": [],
+   "oracle": [
+    {
+     "tool": "calc_save",
+     "args": {
+      "document": "annual-enterprise-survey-2021-financial-year-provisional.xlsx",
+      "save_as": "/home/user/Desktop/annual-enterprise-survey-2021-financial-year-provisional.html",
+      "format": "html"
+     }
+    },
+    {
+     "tool": "chrome_open_url",
+     "args": {
+      "url": "file:///home/user/Desktop/annual-enterprise-survey-2021-financial-year-provisional.html",
+      "new_tab": true
+     }
+    }
+   ],
+   "verified": null,
+   "notes": "Calc's part is B03's calc_save with format html; the check also compares the HTML with OSWorld's gold (compare_htmls), which is Calc's part. The three live tabs are local stand-ins.",
+   "live": {
+    "chrome_part": {
+     "passed": true,
+     "score": 1.0,
+     "at": "2026-10-19 16:38:48",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)"
+    }
+   }
+  },
+  {
+   "id": "e1fc0df3-c8b9-4ee7-864c-d0b590d3aa56",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "libreoffice",
+    "os"
+   ],
+   "instruction": "Install LanguageTool extension for my LibreOffice",
+   "checker": [
+    "check_list",
+    "check_list"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "download the LanguageTool extension for LibreOffice",
+   "needs": [
+    "live_web",
+    "network_install"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live download.",
+   "live": {}
+  },
+  {
+   "id": "e2392362-125e-4f76-a2ee-524b183a3412",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os",
+    "vscode"
+   ],
+   "instruction": "I recently started using the famous personal academic homepage template from academicpages.github.io to build my own personal homepage, and I have cloned it to my local ~/Code/Website folder. According to an online tutorial, I can configure my name and contact information in the _config.yaml file. However, I am not familiar with the YAML file format. Please help me find the sections related to the name and contact information in this file and change them to \"Test Account\" and \"Test@gmail.com\".",
+   "checker": [
+    "check_json"
+   ],
+   "status": "unknown",
+   "chrome_status": "not_needed",
+   "chrome_part": "none: the check reads _config.yml",
+   "needs": [],
+   "oracle": [],
+   "verified": null,
+   "notes": "An edit of a local file (B06's vscode tools).",
+   "live": {}
+  },
+  {
+   "id": "f8369178-fafe-40c2-adc4-b9b08a125456",
+   "domain": "multi_apps",
+   "related_apps": [
+    "chrome",
+    "os"
+   ],
+   "instruction": "Help me to install Orchis theme from gnome-look.org and change to it for my GNOME desktop.",
+   "checker": [
+    "check_list"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "download a theme from gnome-look.org",
+   "needs": [
+    "live_web",
+    "network_install"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "A live download.",
+   "live": {}
+  },
+  {
+   "id": "f8cfa149-d1c1-4215-8dac-4a0932bad3c2",
+   "domain": "multi_apps",
+   "related_apps": [
+    "libreoffice_calc",
+    "chrome"
+   ],
+   "instruction": "Could you help me copy the data in Cell B6 in this Libreoffice Calc file and search it in the Chrome browser.",
+   "checker": [
+    "is_expected_search_query"
+   ],
+   "status": "excluded_network",
+   "chrome_status": "excluded_network",
+   "chrome_part": "search the cell's text with Google from the address bar",
+   "needs": [
+    "live_web"
+   ],
+   "oracle": [],
+   "verified": null,
+   "notes": "The check wants Google's results page for the text; chrome_open_url takes addresses only, though https://www.google.com/search?q=<text> as an address would satisfy the check. The page is live.",
+   "live": {}
+  }
+ ],
+ "summary_multi_apps": {
+  "tasks": 42,
+  "excluded_network": 34,
+  "solvable_by_oracle": 4,
+  "unknown_chrome_not_needed": 4,
+  "live_passed": 2,
+  "chrome_part_live_passed": 4,
+  "plain": "OSWorld's multi_apps tasks that list Chrome: whole-task status (B04's judgement of every part; unknown when Chrome plays no part in the check and another owner's tools decide). live_passed: the task's whole OSWorld check reads only Chrome and passed live; chrome_part_live_passed adds the tasks whose Chrome part passed OSWorld's Chrome checker while the other apps' part was not run."
+ },
+ "site_ports": {
+  "plain": "OSWorld's 26 live-web Chrome tasks cannot run here (D5: local pages only), so eleven of them are ported to the world's own sites: the same kind of request on Halcyra, Tarnwick, Quoralis or Fernlow Commons, checked by the same OSWorld metric function on what Chrome shows, or by the site's own records where OSWorld read a cart. Every check reads the page as well as the address (loop 3): an address the site does not honour fails. Each port says what changed. They measure the browsing tools (click, fill_form, scroll), which the settings tasks do not use.",
+  "method": "tests/test_chrome_site_ports_live.py (opt in with CUW_B04_LIVE=1): the four sites from their seeds behind B09's router in B04's container, Chrome 130 opened on the port's start page, the oracle through core.py, then OSWorld's getters and metrics from OSWorld's venv, or /__state for site_check. The check is also taken on the start page with no tool call and, for a port of more than one step, before its last step: both must fail. The page condition alone (check_url_and_content_include on the body text) must fail on the start page and pass at the end. tests/test_chrome_vm_live.py (CUW_LIVE_SLOT) does the same on a B09 VM, scored through the world's own OSWorld driver (scoring/osworld.py).",
+  "ports": [
+   {
+    "id": "web:travel/oneway-flight-search",
+    "ported_from": "f79439ad-3ee8-4f99-a518-0eb60e5652b0",
+    "site": "travel",
+    "instruction": "On Halcyra, search for a one-way flight from Seattle to Boston on November 10, 2026 for Rosa Quint.",
+    "change": "Dublin to Vienna for 2 adults on the 10th of next month becomes Seattle to Boston for one named traveller on a fixed date (the site keeps its own clock); the same check reads the search from the address.",
+    "start_url": "http://travel.test/",
+    "oracle": [
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Trip type",
+         "value": "One way"
+        },
+        {
+         "field": "From",
+         "value": "Seattle (SEA)"
+        },
+        {
+         "field": "To",
+         "value": "Boston (BOS)"
+        },
+        {
+         "field": "Depart",
+         "value": "2026-11-10"
+        },
+        {
+         "field": "Traveller",
+         "value": "Rosa Quint"
+        }
+       ],
+       "submit": "Search flights"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "check_direct_json_object",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_tab_url_parse",
+       "goto_prefix": "http://",
+       "parse_keys": [
+        "trip_type",
+        "from",
+        "to",
+        "depart",
+        "traveller"
+       ]
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": {
+         "trip_type": "oneway",
+         "from": "SEA",
+         "to": "BOS",
+         "depart": "2026-11-10",
+         "traveller": "rosa.quint"
+        }
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "Choose your outbound flight",
+         "Seattle (SEA) to Boston (BOS), Tue, Nov 10, 2026. Traveller: Rosa Quint."
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Search for a one way flight from Dublin to Vienna on 10th next month for 2 adults.",
+    "osworld_checker": [
+     "check_direct_json_object"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": null
+     },
+     "at": "2026-10-20 00:12:13",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://travel.test/flights/results?trip_type=oneway&from=SEA&to=BOS&depart=2026-11-10&return=&traveller=rosa.quint&trip=&leg=out"
+    },
+    "verified": "live_passed",
+    "page_check": "the results page shows the searched route, date and traveller"
+   },
+   {
+    "id": "web:travel/filtered-flight-search",
+    "ported_from": "6c4c23a1-42a4-43cc-9db1-2f86ff3738cc",
+    "site": "travel",
+    "instruction": "Find nonstop flights from Portland to Denver on December 8, 2026 for Dana Okafor, and show only the fares that are within the travel policy.",
+    "change": "'only those that can be bought with miles' becomes Halcyra's 'In policy fares only' filter, plus Nonstop; OSWorld reads the result page's header classes, ours reads the same facts from the address.",
+    "start_url": "http://travel.test/",
+    "oracle": [
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Trip type",
+         "value": "One way"
+        },
+        {
+         "field": "From",
+         "value": "Portland (PDX)"
+        },
+        {
+         "field": "To",
+         "value": "Denver (DEN)"
+        },
+        {
+         "field": "Depart",
+         "value": "2026-12-08"
+        },
+        {
+         "field": "Traveller",
+         "value": "Dana Okafor"
+        }
+       ],
+       "submit": "Search flights"
+      }
+     },
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Nonstop",
+         "value": "on"
+        },
+        {
+         "field": "In policy fares only",
+         "value": "on"
+        }
+       ],
+       "submit": "Apply filters"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "check_direct_json_object",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_tab_url_parse",
+       "goto_prefix": "http://",
+       "parse_keys": [
+        "from",
+        "to",
+        "depart",
+        "traveller",
+        "stops",
+        "policy"
+       ]
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": {
+         "from": "PDX",
+         "to": "DEN",
+         "depart": "2026-12-08",
+         "traveller": "dana.okafor",
+         "stops": "0",
+         "policy": "in"
+        }
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "Portland (PDX) to Denver (DEN), Tue, Dec 8, 2026. Traveller: Dana Okafor."
+        ],
+        "body_must_exclude": [
+         "Out of policy",
+         "· 1 stop ·"
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Find flights from Seattle to New York on 5th next month and only show those that can be purchased with miles.",
+    "osworld_checker": [
+     "check_direct_json_object"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": 0.0
+     },
+     "at": "2026-10-20 00:12:51",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://travel.test/flights/results?from=PDX&to=DEN&depart=2026-12-08&return=&traveller=dana.okafor&trip_type=oneway&trip=&leg=out&stops=0&max=&policy=in&sort=price"
+    },
+    "verified": "live_passed",
+    "page_check": "the shown list has the route and no fare marked Out of policy and no one-stop flight, so the filters took effect on the page"
+   },
+   {
+    "id": "web:travel/hotel-search-sorted",
+    "ported_from": "b7895e80-f4d1-4648-bee0-4eb45a6f1fa8",
+    "site": "travel",
+    "instruction": "Find a hotel in Denver near Summit Hall for 2 guests from December 8 to 10, 2026, for Dana Okafor, with the lowest price first. Stay on the results page.",
+    "change": "New York City next weekend for 2 adults becomes Denver near a landmark on fixed dates; OSWorld reads the page by XPath, ours reads the city, dates, guests and sort order from the address.",
+    "start_url": "http://travel.test/hotels",
+    "oracle": [
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "City",
+         "value": "Denver, CO"
+        },
+        {
+         "field": "Near",
+         "value": "Summit Hall (Denver)"
+        },
+        {
+         "field": "Check-in",
+         "value": "2026-12-08"
+        },
+        {
+         "field": "Check-out",
+         "value": "2026-12-10"
+        },
+        {
+         "field": "Guests per room",
+         "value": "2"
+        },
+        {
+         "field": "Guest",
+         "value": "Dana Okafor"
+        }
+       ],
+       "submit": "Search hotels"
+      }
+     },
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Sort by",
+         "value": "Lowest price"
+        }
+       ],
+       "submit": "Apply filters"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "check_direct_json_object",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_tab_url_parse",
+       "goto_prefix": "http://",
+       "parse_keys": [
+        "city",
+        "check_in",
+        "check_out",
+        "guests",
+        "sort"
+       ]
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": {
+         "city": "Denver",
+         "check_in": "2026-12-08",
+         "check_out": "2026-12-10",
+         "guests": "2",
+         "sort": "price"
+        }
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "Hotels in Denver",
+         "Dec 8, 2026 to Dec 10, 2026, 2 nights, 1 room. Guest: Dana Okafor."
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Find a Hotel in New York City with lowest price possible for 2 adults next weekend. Sort the search results by price and stay on the results page.",
+    "osworld_checker": [
+     "check_direct_json_object",
+     "check_direct_json_object",
+     "check_direct_json_object",
+     "check_direct_json_object"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": 1.0
+     },
+     "at": "2026-10-20 00:13:26",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://travel.test/hotels/results?city=Denver&near=51&check_in=2026-12-08&check_out=2026-12-10&rooms=1&guests=2&traveller=dana.okafor&trip=&max_rate=&stars=&distance=&sort=price"
+    },
+    "verified": "live_passed",
+    "page_check": "the results page shows the city, the dates, the room and the guest"
+   },
+   {
+    "id": "web:travel/open-fare-rules",
+    "ported_from": "c1fa57f3-c3db-4596-8f09-020701085416",
+    "site": "travel",
+    "instruction": "Open the fare rules page on Halcyra.",
+    "change": "United's baggage fee calculator page becomes Halcyra's fare rules page (bags, changes and refunds per fare); the same address pattern check.",
+    "start_url": "http://travel.test/",
+    "oracle": [
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Fare rules"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "is_expected_url_pattern_match",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_url_from_accessTree",
+       "goto_prefix": "http://"
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": [
+         "travel\\.test/fare-rules(/.*)?$"
+        ]
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "What each fare class includes, on every airline Halcyra sells."
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Open the baggage fee calculator in United Airlines website.",
+    "osworld_checker": [
+     "is_expected_url_pattern_match"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": null
+     },
+     "at": "2026-10-20 00:13:47",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://travel.test/fare-rules"
+    },
+    "verified": "live_passed",
+    "page_check": "the fare rules page itself is on screen, not an error page at that address"
+   },
+   {
+    "id": "web:supplier/filtered-listing",
+    "ported_from": "2888b4e6-5b47-4b57-8bf5-c73827890774",
+    "site": "supplier",
+    "instruction": "On Tarnwick, show the Velmora Seating task chairs under $400 that are in stock.",
+    "change": "Men's large short-sleeve shirts at 50% off or more on Macy's becomes a category, brand, price and stock filter on the supplier's listing; the same check reads the filters from the address.",
+    "start_url": "http://supplier.test/catalog",
+    "oracle": [
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Task chairs"
+      }
+     },
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Velmora Seating",
+         "value": "on"
+        },
+        {
+         "field": "Max $",
+         "value": "400"
+        },
+        {
+         "field": "In stock only",
+         "value": "on"
+        }
+       ],
+       "submit": "Apply filters"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "is_expected_url_pattern_match",
+      "check_direct_json_object",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_url_from_accessTree",
+       "goto_prefix": "http://"
+      },
+      {
+       "type": "active_tab_url_parse",
+       "goto_prefix": "http://",
+       "parse_keys": [
+        "brand",
+        "max",
+        "instock"
+       ]
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": [
+         "supplier\\.test/c/task-chairs\\?"
+        ]
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "expected": {
+         "brand": "velmora",
+         "max": "400",
+         "instock": "1"
+        }
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "Task chairs",
+         "Brand: Velmora Seating",
+         "Price 0 to 400"
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Show me all men's large-size short-sleeve shirts with a discount of 50% or more.",
+    "osworld_checker": [
+     "check_direct_json_object"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": 0.0
+     },
+     "at": "2026-10-20 00:14:21",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://supplier.test/c/task-chairs?brand=velmora&min=&max=400&instock=1&sort=relevance&view=grid"
+    },
+    "verified": "live_passed",
+    "page_check": "the listing shows the applied filter chips for the brand and the price"
+   },
+   {
+    "id": "web:supplier/search-sorted",
+    "ported_from": "cabb3bae-cccb-41bd-9f5d-0f3a9fecd825",
+    "site": "supplier",
+    "instruction": "Search Tarnwick for coffee and sort the results by lowest price.",
+    "change": "Spider-Man toys for kids sorted by lowest price becomes a product search sorted by price; OSWorld checks address words and page text, ours the search words and sort order in the address.",
+    "start_url": "http://supplier.test/",
+    "oracle": [
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Search products",
+         "value": "coffee"
+        }
+       ],
+       "submit": "Search"
+      }
+     },
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Sort by",
+         "value": "Price: low to high"
+        }
+       ]
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "is_expected_url_pattern_match",
+      "check_direct_json_object",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_url_from_accessTree",
+       "goto_prefix": "http://"
+      },
+      {
+       "type": "active_tab_url_parse",
+       "goto_prefix": "http://",
+       "parse_keys": [
+        "q",
+        "sort"
+       ]
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": [
+         "supplier\\.test/search\\?"
+        ]
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "expected": {
+         "q": "coffee",
+         "sort": "price_asc"
+        }
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "Search results for “coffee”"
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Browse spider-man toys for kids and sort by lowest price.",
+    "osworld_checker": [
+     "check_url_and_content_include",
+     "check_url_and_content_include"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": 1.0
+     },
+     "at": "2026-10-20 00:14:55",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://supplier.test/search?dept=&q=coffee&sort=price_asc&per=24"
+    },
+    "verified": "live_passed",
+    "page_check": "the search results page for the words is on screen"
+   },
+   {
+    "id": "web:supplier/compare-three",
+    "ported_from": "f5d96daf-83a8-4c86-9686-bada31fc66ab",
+    "site": "supplier",
+    "instruction": "Compare the Arc Mesh Task Chair in Graphite, Slate Blue and Ash Gray side by side.",
+    "change": "Three iPhone models on a phone site become three colours of one chair on the supplier's comparison page; OSWorld reads the models from the address, ours the comparison page and the three names on it, with no other product.",
+    "start_url": "http://supplier.test/",
+    "oracle": [
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Search products",
+         "value": "Arc Mesh Task Chair"
+        }
+       ],
+       "submit": "Search"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Compare",
+       "near": "Arc Mesh Task Chair, Graphite"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Compare",
+       "near": "Arc Mesh Task Chair, Slate Blue"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Compare",
+       "near": "Arc Mesh Task Chair, Ash Gray"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Compare now"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "is_expected_url_pattern_match",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_url_from_accessTree",
+       "goto_prefix": "http://"
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": [
+         "supplier\\.test/compare/?$"
+        ]
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [
+         "/compare"
+        ],
+        "body_must_include": [
+         "Arc Mesh Task Chair, Graphite",
+         "Arc Mesh Task Chair, Slate Blue",
+         "Arc Mesh Task Chair, Ash Gray"
+        ],
+        "body_must_exclude": [
+         "Arc Mesh Task Chair, Moss Green"
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Compare iPhone 15 Pro Max with iPhone 14 Pro Max and iPhone 13 Pro Max",
+    "osworld_checker": [
+     "check_direct_json_object"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": 0.0
+     },
+     "at": "2026-10-20 00:15:29",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://supplier.test/compare"
+    },
+    "verified": "live_passed",
+    "page_check": "the comparison page shows the three chosen colours and no other"
+   },
+   {
+    "id": "web:supplier/saved-list-to-cart",
+    "ported_from": "121ba48f-9e17-48ce-9bc6-a4fb17a7ebba",
+    "site": "supplier",
+    "instruction": "Open the saved list Monthly breakroom restock on Tarnwick and add all of its items to the cart.",
+    "change": "All of Dota 2's DLC into the Steam cart becomes every item of a saved list into the supplier's cart; OSWorld reads the cart page, ours reads the cart from the site's own records (site_state), compared with the list's items.",
+    "start_url": "http://supplier.test/",
+    "oracle": [
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Saved lists"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Monthly breakroom restock"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Add all to cart"
+      }
+     }
+    ],
+    "site_check": {
+     "by": "ours",
+     "kind": "site_state",
+     "site": "supplier",
+     "query": "/cart",
+     "rule": "the cart's SKUs equal the SKUs of the saved list named Monthly breakroom restock (from /lists)",
+     "list": "Monthly breakroom restock"
+    },
+    "osworld_instruction": "Find Dota 2 game and add all DLC to cart.",
+    "osworld_checker": [
+     "is_added_to_steam_cart"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "at": "2026-10-20 00:15:32",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://supplier.test/cart"
+    },
+    "verified": "live_passed",
+    "page_check": "the site's own cart records, not the address"
+   },
+   {
+    "id": "web:crm/filtered-deals",
+    "ported_from": "82279c77-8fc6-46f6-9622-3ba96f61b477",
+    "site": "crm",
+    "instruction": "In Quoralis, show the open deals in the Willamette Valley territory worth at least $50,000.",
+    "change": "Electric cars up to $50,000 within 50 miles of a ZIP code becomes open deals by territory and minimum amount in the CRM's deal list; the same check reads the filters from the address.",
+    "start_url": "http://crm.test/deals",
+    "oracle": [
+     {
+      "tool": "chrome_fill_form",
+      "args": {
+       "fields": [
+        {
+         "field": "Stage",
+         "value": "All open stages"
+        },
+        {
+         "field": "Territory",
+         "value": "Willamette Valley"
+        },
+        {
+         "field": "Min amount",
+         "value": "50000"
+        }
+       ],
+       "submit": "Apply"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "check_direct_json_object",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_tab_url_parse",
+       "goto_prefix": "http://",
+       "parse_keys": [
+        "stage",
+        "territory",
+        "min"
+       ]
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": {
+         "stage": "open",
+         "territory": "Willamette Valley",
+         "min": "50000"
+        }
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "Showing 1 to 11 of 11 deals",
+         "Riverbend Labs, furniture package"
+        ],
+        "body_must_exclude": [
+         "Sparrow Brewing Co., HQ refresh"
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Find electric cars with a maximum price of $50,000 within 50 miles of 10001.",
+    "osworld_checker": [
+     "check_direct_json_object"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": null
+     },
+     "at": "2026-10-20 00:15:55",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://crm.test/deals?q=&stage=open&owner=&territory=Willamette+Valley&type=&close_from=&close_to=&min=50000"
+    },
+    "verified": "live_passed",
+    "page_check": "the deal list shows exactly the open Willamette Valley deals of $50,000 or more in the seed, and no closed deal"
+   },
+   {
+    "id": "web:intranet/find-policy-page",
+    "ported_from": "f3b19d1e-2d48-44e9-b4e1-defcae1a0197",
+    "site": "intranet",
+    "instruction": "Find the intranet's policy page about working from home.",
+    "change": "A ticket site's FAQ page about ticket delivery becomes the intranet wiki's page about working from home; the same address pattern check.",
+    "start_url": "http://intranet.test/",
+    "oracle": [
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Policies",
+       "occurrence": 1
+      }
+     },
+     {
+      "tool": "chrome_scroll",
+      "args": {
+       "to": "text",
+       "text": "Working from home"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Working from home"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "is_expected_url_pattern_match",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_url_from_accessTree",
+       "goto_prefix": "http://"
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": [
+         "intranet\\.test/wiki/remote-work$"
+        ]
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "Hybrid working: which days, what we expect.",
+         "Studio staff work in the studio on Tuesdays, Wednesdays and Thursdays"
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Find the FAQ page about ticket delivery.",
+    "osworld_checker": [
+     "is_expected_url_pattern_match"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": 0.0
+     },
+     "at": "2026-10-20 00:16:28",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://intranet.test/wiki/remote-work"
+    },
+    "verified": "live_passed",
+    "page_check": "the working from home page itself is on screen (its body, not its summary in the wiki list)"
+   },
+   {
+    "id": "web:intranet/policy-section",
+    "ported_from": "b070486d-e161-459b-aa2b-ef442d973b92",
+    "site": "intranet",
+    "instruction": "Show the hotels section of the company's travel policy.",
+    "change": "The side effects section of a drug's page becomes the Hotels section of the intranet's travel policy page; the same address pattern check (page and section).",
+    "start_url": "http://intranet.test/",
+    "oracle": [
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Policies",
+       "occurrence": 1
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Travel policy"
+      }
+     },
+     {
+      "tool": "chrome_click",
+      "args": {
+       "target": "Hotels"
+      }
+     }
+    ],
+    "evaluator": {
+     "conj": "and",
+     "func": [
+      "is_expected_url_pattern_match",
+      "check_url_and_content_include"
+     ],
+     "result": [
+      {
+       "type": "active_url_from_accessTree",
+       "goto_prefix": "http://"
+      },
+      {
+       "type": "active_tab_url_and_body_text",
+       "goto_prefix": "http://"
+      }
+     ],
+     "expected": [
+      {
+       "type": "rule",
+       "rules": {
+        "expected": [
+         "intranet\\.test/wiki/travel-policy#hotels$"
+        ]
+       }
+      },
+      {
+       "type": "rule",
+       "rules": {
+        "url_must_include": [],
+        "body_must_include": [
+         "How to book business travel, what class to fly and which hotels are in policy."
+        ]
+       }
+      }
+     ]
+    },
+    "osworld_instruction": "Show side effects of Tamiflu.",
+    "osworld_checker": [
+     "is_expected_url_pattern_match",
+     "is_expected_url_pattern_match",
+     "is_expected_url_pattern_match"
+    ],
+    "live": {
+     "passed": true,
+     "score": 1.0,
+     "score_without_oracle": 0.0,
+     "score_without_last_step": 0.0,
+     "page_part": {
+      "end": 1.0,
+      "start": 0.0,
+      "without_last_step": 1.0
+     },
+     "at": "2026-10-20 00:16:59",
+     "chrome": "Chrome for Testing 130.0.6723.58 (the VM's Google Chrome version)",
+     "final_url": "http://intranet.test/wiki/travel-policy#hotels"
+    },
+    "verified": "live_passed",
+    "page_check": "the travel policy page is on screen (the address carries the section)"
+   }
+  ],
+  "summary": {
+   "ports": 11,
+   "of_excluded_network": 26,
+   "live_passed": 11,
+   "start_page_fails": 11,
+   "sites": {
+    "travel": 4,
+    "supplier": 4,
+    "crm": 1,
+    "intranet": 2
+   },
+   "vm": {
+    "where": "a fresh ComputerUseWorld VM (slot 22, disk cuw, Google Chrome 130.0.6723.58), the four sites and Chrome started by the setup executor (VMSession.reset), every tool call through /run_python, each check scored through the world's own OSWorld driver (scoring/osworld.py run_driver, the slot's DevTools port from vm_ports)",
+    "test": "tests/test_chrome_vm_live.py (CUW_LIVE_SLOT=22 CUW_LIVE_OWNER=b04): 14 passed",
+    "at": "2026-10-20",
+    "live_passed": 11,
+    "start_page_fails": 11,
+    "without_last_step_fails": 8,
+    "autofill_profile_enabled": false
+   },
+   "multi_step": 8,
+   "without_last_step_fails": 8,
+   "page_conditions": 10,
+   "page_condition_start_fails": 10
+  }
+ },
+ "tool_use": {
+  "plain": "Calls of each chrome tool across every oracle in this file (the Chrome tasks, their generic settings oracles, the multi_apps tasks and the site ports). A tool with 0 has no measured task behind it.",
+  "calls": {
+   "chrome_open_url": 10,
+   "chrome_click": 21,
+   "chrome_fill_form": 11,
+   "chrome_tab": 1,
+   "chrome_scroll": 1,
+   "chrome_download": 2,
+   "chrome_bookmark": 2,
+   "chrome_change_setting": 12
+  },
+  "unused": []
+ }
+}

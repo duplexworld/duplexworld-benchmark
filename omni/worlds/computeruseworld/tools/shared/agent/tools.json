@@ -1,0 +1,70 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "focus_window",
+   "description": "Bring one open window to the front of the shared screen, as clicking it in the taskbar would. This runs in the background: the call only queues the switch, and the window is in front only when a result for this call arrives with status completed. Only the window in front is visible on the shared screen. Nothing inside any window changes, and your app actions work whether or not their window is in front. If you name an app with several windows open, its main window that was in front most recently comes forward. Returns not_found if no open window matches, and ambiguous if part of a title matches more than one window; then name more of its title.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "window": {
+      "type": "string",
+      "description": "The window as the screen shows it: its title or part of it, as in its title bar, or the app's name, for example Calc, Thunderbird or Terminal."
+     }
+    },
+    "required": [
+     "window"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "open_file",
+   "description": "Open a file in the app this desktop opens it with, as double-clicking it in the file manager would, for example a spreadsheet you downloaded or an attachment you saved. This runs in the background: the call only queues the opening, and the file is open only when a result for this call arrives with status completed. The file opens in its own window, named by the file, which comes to the front; nothing in the file changes. If the file is already open, its window comes to the front. Returns not_found if there is no file at that path, and bad_argument if no app of this desktop opens that kind of file.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file's full path, as the file manager or the app that saved it shows it, for example /home/user/Downloads/orders.xlsx."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "explore_files",
+   "description": "Look through the computer's folders with a read-only shell. The output is the command's own text, as the shell prints it (about 4000 characters at most). Allowed: pwd, cd, ls, find, stat, file, du, wc, basename, dirname and realpath, and a pipe into grep, sort, head, tail, wc, uniq or cut that names no file. A cd stays in effect for your later calls, starting from /home/user; nothing is opened or changed. Anything else is refused with an error that names the allowed commands. This runs in the background: the call only queues the command, and the output is there only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "One command line, for example ls -la Pictures, cd Pictures, pwd or find . -iname '*pita*'. A folder may be given in full or relative to the current folder."
+     }
+    },
+    "required": [
+     "command"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "cancel_pending",
+   "description": "Cancel your actions that have not started yet. Takes effect immediately and returns right away. Actions that have already started cannot be stopped: they are listed as already applied and their changes stay. Nothing is undone. Returns the lists of cancelled and already applied actions.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": false,
+   "returns_image": false
+  }
+ ]
+}

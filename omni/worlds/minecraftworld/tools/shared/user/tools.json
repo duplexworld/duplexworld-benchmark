@@ -1,0 +1,282 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "select_item",
+   "description": "Hold an item: pick it from your hotbar, or take it out of your bag.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "item"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "mine",
+   "description": "Break blocks of this kind from the rock wall on your right, or pick the flowers behind you, with whatever you are holding, and pick up what drops. Say how many; you keep going until you have broken that many or one does not break.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "block": {
+      "type": "string",
+      "description": "e.g. oak log, stone, iron ore, coal ore, sand, poppy, cornflower"
+     },
+     "count": {
+      "type": "integer",
+      "description": "how many, default 1"
+     }
+    },
+    "required": [
+     "block"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "craft",
+   "description": "Make an item from what you carry (at the crafting table if it needs one). Say how many of the item you want; you craft as many batches as that takes.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer",
+      "description": "how many of the item you want, e.g. 11 fences"
+     }
+    },
+    "required": [
+     "item"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "smelt",
+   "description": "Smelt items in the furnace with fuel you carry (it takes about ten seconds each).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "type": "string",
+      "description": "what to smelt or what you want out, e.g. iron ore, glass"
+     },
+     "times": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "item"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "place",
+   "description": "Place one block on the build plot at a cell (col, row) counted from the gold marker block: col to your right, row away from you; height 0 is on the ground, 1 is on top of that.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "block": {
+      "type": "string"
+     },
+     "col": {
+      "type": "integer"
+     },
+     "row": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "block",
+     "col",
+     "row"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "place_line",
+   "description": "Place a straight line of the same block on the build plot, from one cell to another (both ends included), at one height.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "block": {
+      "type": "string"
+     },
+     "col1": {
+      "type": "integer"
+     },
+     "row1": {
+      "type": "integer"
+     },
+     "col2": {
+      "type": "integer"
+     },
+     "row2": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "block",
+     "col1",
+     "row1",
+     "col2",
+     "row2"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "break_block",
+   "description": "Break a block you placed on the build plot at a cell (col, row, height) and pick it back up (e.g. to swap a fence for a gate).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "col": {
+      "type": "integer"
+     },
+     "row": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "col",
+     "row"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "feed_sheep",
+   "description": "Hold out wheat to the sheep and feed them.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shear_sheep",
+   "description": "Shear the sheep with the shears you hold and pick up the wool.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "dye_sheep",
+   "description": "Use a dye on a sheep to colour its wool.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "color": {
+      "type": "string",
+      "description": "e.g. red, blue"
+     }
+    },
+    "required": [
+     "color"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "walk_to",
+   "description": "Walk over to a place: the rock wall, the flowers, the crafting table, the furnace, the build plot or the sheep.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "place": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "place"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "turn",
+   "description": "Turn where you stand: left, right or around.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "direction": {
+      "type": "string",
+      "enum": [
+       "left",
+       "right",
+       "around"
+      ]
+     }
+    },
+    "required": [
+     "direction"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "step_inside",
+   "description": "Walk into what you have built on the plot and stand inside it.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "attack",
+   "description": "Turn to the nearest mob of that kind (within about 24 blocks), walk up to it and hit it with what you hold until it dies.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "mob": {
+      "type": "string",
+      "description": "zombie, skeleton, spider, creeper, or any"
+     }
+    },
+    "required": [
+     "mob"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

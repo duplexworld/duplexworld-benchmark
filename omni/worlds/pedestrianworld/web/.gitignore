@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.blend1
+review/**/*.mp4
+test-results/
+playwright-report/
+__pycache__/
+_worktrees/

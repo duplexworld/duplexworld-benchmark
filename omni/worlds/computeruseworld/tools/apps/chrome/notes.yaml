@@ -1,0 +1,47 @@
+#chrome tool notes for docs/TOOLS.md
+modelled_on: >-
+  Chrome DevTools MCP (navigate_page, new_page, select_page, close_page, click, fill, fill_form, wait_for) and
+  Playwright MCP (browser_navigate, browser_click, browser_fill_form, browser_select_option, browser_tabs,
+  browser_navigate_back, browser_file_upload), reshaped for a screen-share: targets are named the way the screen
+  shows them (a link's words, a field's label, a tab's title) instead of snapshot uids, and results are receipts, so
+  the agent reads pages from the video. Chrome's own settings, history, bookmarks and extensions pages, driven over
+  the same DevTools connection, cover OSWorld's browser-settings tasks. Eight tools. Measured on OSWorld's offline
+  Chrome tasks and on eleven of its live-web tasks ported to the world's own sites (coverage_chrome.json site_ports).
+tools:
+  chrome_open_url: Chrome DevTools MCP navigate_page and new_page; Playwright MCP browser_navigate
+  chrome_click: Chrome DevTools MCP click and handle_dialog; Playwright MCP browser_click and browser_handle_dialog, by visible words instead of a snapshot uid
+  chrome_fill_form: Chrome DevTools MCP fill_form and upload_file; Playwright MCP browser_fill_form, browser_select_option and browser_file_upload, by label
+  chrome_tab: Chrome DevTools MCP list_pages, select_page and close_page; Playwright MCP browser_tabs and browser_navigate_back
+  chrome_scroll: Playwright MCP browser_press_key (PageDown, End) and Chrome's Find in page
+  chrome_download: Chrome's Save link as, Print to PDF (CDP Page.printToPDF) and Create shortcut; Playwright MCP reports a
+    download's file name, this tool names the file only when the agent chose it (the site's name is on screen in
+    Chrome's download bubble); Chrome's DevTools download path, which never shows a Save dialog or Chrome 130's
+    block on plain-HTTP downloads, with files already in the folder kept (a taken name gets (1), as in Chrome)
+  chrome_bookmark: Chrome's bookmark manager (chrome.bookmarks API on chrome://bookmarks)
+  chrome_change_setting: Chrome's Settings, History and Extensions pages (settingsPrivate, history and developerPrivate APIs); OSWorld's Chrome settings tasks.
+    A setting is named by its words on Chrome's Settings page (Send a Do Not Track request, On startup, Font size); the
+    same settings can also be reached the generic way, chrome_open_url chrome://settings then chrome_click, measured live
+    on five OSWorld settings tasks (coverage_chrome.json generic_oracle)
+  chrome_properties: "Chrome's tab strip and page info (title and URL of each tab) and Settings, Downloads (the download folder); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings Chrome's window to the front (the "front" column of docs/TOOLS.md), measured on a cuw VM
+    with a Files window in front (tests/test_chrome_vm_live.py). "never": the tool acts over Chrome's DevTools
+    connection behind the other window, which stays in front.
+  chrome_open_url: >-
+    always: Chrome comes to the front showing the page, as when a link is opened from another app
+  chrome_click: >-
+    never, except when the click answers a page's own dialog box (an alert or a confirm), whose buttons are pressed
+    as keys after Chrome is raised
+  chrome_fill_form: never
+  chrome_tab: >-
+    sometimes: switch and reopen_closed bring Chrome to the front; back, forward, reload and close never
+  chrome_scroll: never
+  chrome_download: never
+  chrome_bookmark: >-
+    always: Chrome comes to the front while its bookmark manager works in a background tab, which is closed again
+    and is not left in the recently closed tabs
+  chrome_change_setting: >-
+    always: Chrome's Settings (or History, or Extensions) page opens in a tab in front, and stays open there showing
+    the change; "Download location" and "Load unpacked" also open Chrome's folder chooser
+  chrome_properties: never

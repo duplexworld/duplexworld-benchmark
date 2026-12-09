@@ -1,0 +1,373 @@
+/* Copied from NYC World, commit 9030633 (tag N10-review-fixes), web/src/style.css; unchanged. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #efd6bd; font-family: system-ui, sans-serif; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+
+/* Settings menu (src/ui/settings-menu.js): cream glass card in the late-afternoon palette. */
+.wm-settings {
+  --wm-ink: #4b3a2e; --wm-soft: #8a6f58; --wm-cream: rgba(255, 248, 236, 0.84);
+  --wm-edge: rgba(255, 255, 255, 0.75); --wm-ochre: #c08a52; --wm-grass: #86ab5c;
+  --wm-shadow: 0 18px 40px rgba(92, 60, 34, 0.22), 0 2px 6px rgba(92, 60, 34, 0.10);
+  position: fixed; top: 16px; right: 16px; z-index: 10; color: var(--wm-ink);
+  font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wm-btn {
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  color: #a8643f; background: var(--wm-cream); border: 1px solid var(--wm-edge); cursor: pointer;
+  box-shadow: 0 6px 18px rgba(92, 60, 34, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.wm-btn[aria-expanded="true"] { color: var(--wm-ochre); }
+.wm-btn:focus-visible, .wm-panel button:focus-visible { outline: 2px solid var(--wm-ochre); outline-offset: 2px; }
+.wm-panel {
+  position: absolute; top: 54px; right: 0; box-sizing: border-box;
+  width: 272px; max-width: calc(100vw - 32px); max-height: calc(100vh - 86px); overflow: auto;
+  padding: 14px 14px 12px; border-radius: 18px; transform-origin: top right;
+  background: var(--wm-cream); border: 1px solid var(--wm-edge); box-shadow: var(--wm-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+}
+.wm-panel[hidden] { display: none; }
+.wm-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 8px; }
+.wm-head h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: 0.01em; }
+.wm-readout { font-size: 12px; color: var(--wm-soft); font-variant-numeric: tabular-nums; }
+.wm-readout::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+  vertical-align: 1px; background: var(--wm-grass); box-shadow: 0 0 0 3px rgba(134, 171, 92, 0.2);
+}
+.wm-section { padding: 10px 2px 4px; border-top: 1px solid rgba(138, 111, 88, 0.16); }
+.wm-section:first-of-type { border-top: 0; }
+.wm-section h3 {
+  margin: 0 0 7px; font-size: 11px; font-weight: 650; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--wm-soft);
+}
+.wm-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px;
+  border-radius: 12px; background: rgba(192, 138, 82, 0.14); }
+.wm-seg button {
+  font: inherit; font-size: 13px; color: var(--wm-soft); padding: 7px 8px; border: 0; border-radius: 9px;
+  background: transparent; cursor: pointer; transition: background 160ms, color 160ms, box-shadow 160ms;
+}
+.wm-seg button:hover { color: var(--wm-ink); background: rgba(255, 252, 245, 0.5); }
+.wm-seg button[aria-pressed="true"] {
+  color: var(--wm-ink); font-weight: 600; background: #fffaf1;
+  box-shadow: 0 1px 3px rgba(92, 60, 34, 0.18), inset 0 0 0 1px rgba(192, 138, 82, 0.35);
+}
+.wm-layers { list-style: none; margin: 0; padding: 0; }
+.wm-layers li {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px;
+  padding: 6px 6px; margin: 0 -6px; border-radius: 10px; transition: background 160ms;
+}
+.wm-layers li:hover { background: rgba(255, 252, 245, 0.6); }
+.wm-name { text-transform: capitalize; }
+.wm-layers li.wm-quiet { margin-bottom: 6px; background: rgba(255, 250, 240, 0.55); box-shadow: inset 0 0 0 1px rgba(192, 138, 82, 0.22); }
+.wm-layers li.wm-quiet .wm-name { font-weight: 600; text-transform: none; }
+.wm-hint { font-size: 11px; color: var(--wm-soft); }
+.wm-switch {
+  position: relative; width: 38px; height: 22px; padding: 0; border: 0; border-radius: 11px; cursor: pointer;
+  background: rgba(122, 82, 56, 0.22); transition: background 200ms;
+  box-shadow: inset 0 1px 2px rgba(92, 60, 34, 0.18);
+}
+.wm-switch[aria-checked="true"] { background: var(--wm-grass); }
+.wm-knob {
+  position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fffaf1;
+  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.30); transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.wm-switch[aria-checked="true"] .wm-knob { transform: translateX(16px); }
+.wm-settings[aria-busy="true"] .wm-switch { cursor: progress; }
+/* Sound section (ticket 14): a volume slider in the same warm tones as the switches. */
+.wm-volume-row { grid-template-columns: auto 1fr !important; }
+.wm-volume {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin: 0; border-radius: 3px; cursor: pointer;
+  background: linear-gradient(to right, var(--wm-grass) var(--fill, 80%), rgba(122, 82, 56, 0.22) var(--fill, 80%));
+  box-shadow: inset 0 1px 2px rgba(92, 60, 34, 0.18);
+}
+.wm-volume::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fffaf1;
+  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.30), inset 0 0 0 1px rgba(192, 138, 82, 0.35);
+}
+.wm-volume::-moz-range-thumb {
+  width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fffaf1;
+  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.30), inset 0 0 0 1px rgba(192, 138, 82, 0.35);
+}
+.wm-volume:disabled, .wm-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Busy streets (ticket W06): people and traffic sliders, the number beside the name. */
+.wm-layers li.wm-slider-row { grid-template-columns: auto 1fr auto; row-gap: 7px; padding-bottom: 9px; }
+.wm-slider-row .wm-hint { grid-column: 2; grid-row: 1; justify-self: start; }
+.wm-slider-row .wm-busy { grid-column: 1 / -1; }
+.wm-slider-row[data-key="traffic"] .wm-busy { --wm-grass: var(--wm-ochre); }
+.wm-value {
+  grid-column: 3; grid-row: 1; display: inline-block; min-width: 3.4em; text-align: right;
+  font-weight: 650; font-variant-numeric: tabular-nums; color: var(--wm-ink);
+}
+
+/* Camera switch (src/ui/camera-switch.js): the same cream glass as the settings menu. */
+.wm-camera {
+  --wm-ink: #4b3a2e; --wm-soft: #8a6f58; --wm-cream: rgba(255, 248, 236, 0.84); --wm-ochre: #c08a52;
+  /* centred by margins, not a transform: the entrance animation (anime.js) owns the transform */
+  position: fixed; left: 0; right: 0; bottom: 18px; z-index: 10; display: flex; gap: 2px; padding: 4px;
+  width: max-content; margin: 0 auto; border-radius: 16px; background: var(--wm-cream);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 10px 28px rgba(92, 60, 34, 0.20), 0 2px 6px rgba(92, 60, 34, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+  font: 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wm-camera-glow {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 12px; background: #fffaf1;
+  box-shadow: 0 1px 3px rgba(92, 60, 34, 0.18), inset 0 0 0 1px rgba(192, 138, 82, 0.35); pointer-events: none;
+}
+.wm-camera button {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 12px;
+  font: inherit; color: var(--wm-soft); background: transparent; border: 0; border-radius: 12px; cursor: pointer;
+  transition: color 160ms;
+}
+.wm-camera button:hover:not(:disabled) { color: var(--wm-ink); }
+.wm-camera button[aria-pressed="true"] { color: var(--wm-ink); font-weight: 600; }
+.wm-camera button[aria-pressed="true"] svg { color: #a8643f; }
+.wm-camera button:disabled { opacity: 0.45; cursor: not-allowed; }
+.wm-camera button:focus-visible { outline: 2px solid var(--wm-ochre); outline-offset: 2px; }
+
+/* W12: what the controls do in the chosen camera, just over the pill */
+.wm-camera-hint {
+  position: fixed; left: 16px; right: 16px; bottom: 64px; z-index: 9; text-align: center; pointer-events: none;
+  font: 11.5px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fffaf1; letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(60, 40, 24, 0.75), 0 0 8px rgba(60, 40, 24, 0.35);
+}
+@media (max-width: 820px) { .wm-camera-hint { display: none; } }
+/* C10: in the car's views (src/real/layers/car.js) the camera bar, its help and the page's title make way for the
+   windscreen, the big screen and the wheel; the car's own help takes the title's place and the map's credit stays */
+body.wm-car-view .wm-camera, body.wm-car-view .wm-camera-hint, body.wm-car-view [data-testid="title"] { display: none !important; }
+
+/* Replay panel (src/ui/replay-panel.js, ticket 10): the settings menu's cream glass, top left. */
+.wm-replay {
+  --wm-ink: #4b3a2e; --wm-soft: #8a6f58; --wm-cream: rgba(255, 248, 236, 0.86); --wm-ochre: #c08a52;
+  --wm-grass: #86ab5c; --wm-trail: #d9774c; --wm-trail2: #5f9fb0;
+  position: fixed; top: 16px; left: 16px; z-index: 10; box-sizing: border-box;
+  width: 318px; max-width: calc(100vw - 92px); padding: 12px 13px 11px; border-radius: 18px;
+  color: var(--wm-ink); background: var(--wm-cream); border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 18px 40px rgba(92, 60, 34, 0.22), 0 2px 6px rgba(92, 60, 34, 0.10);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transform-origin: top left;
+}
+.wm-replay-head { display: flex; align-items: center; gap: 7px; margin: 0 1px 8px; }
+.wm-replay-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  color: #a8643f; background: #fffaf1; box-shadow: inset 0 0 0 1px rgba(192, 138, 82, 0.35); }
+.wm-replay-head h2 { margin: 0; font-size: 15px; font-weight: 650; }
+.wm-replay-sub { font-size: 11.5px; color: var(--wm-soft); }
+.wm-replay-pick {
+  -webkit-appearance: none; appearance: none; width: 100%; margin: 0 0 8px; padding: 7px 28px 7px 10px;
+  font: inherit; font-size: 12.5px; color: var(--wm-ink); border: 0; border-radius: 11px; cursor: pointer;
+  background: rgba(192, 138, 82, 0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238a6f58' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  text-overflow: ellipsis;
+}
+.wm-replay-pick:hover { background-color: rgba(192, 138, 82, 0.22); }
+.wm-replay-card { padding: 0 2px 2px; }
+.wm-replay-title { margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.wm-replay-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.wm-chip { padding: 2px 8px; border-radius: 9px; font-size: 11px; color: var(--wm-soft); background: rgba(255, 252, 245, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(192, 138, 82, 0.28); white-space: nowrap; }
+.wm-chip-good { color: #4c7032; background: rgba(134, 171, 92, 0.18); box-shadow: inset 0 0 0 1px rgba(134, 171, 92, 0.45); }
+.wm-chip-bad { color: #9a4330; background: rgba(208, 85, 63, 0.12); box-shadow: inset 0 0 0 1px rgba(208, 85, 63, 0.38); }
+.wm-chip-model { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.wm-replay-controls { display: flex; align-items: center; gap: 10px; }
+.wm-replay-play {
+  flex: none; width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%;
+  cursor: pointer; color: #fffaf1; background: linear-gradient(180deg, #d98a5c, #b9673f);
+  box-shadow: 0 4px 10px rgba(168, 100, 63, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.wm-replay-play[aria-pressed="true"] { background: linear-gradient(180deg, #9cbc72, #78a052); box-shadow: 0 4px 10px rgba(110, 150, 70, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.wm-replay-track { position: relative; flex: 1; height: 22px; display: flex; align-items: center; }
+.wm-replay-marks { position: absolute; left: 8px; right: 8px; top: 15px; height: 6px; pointer-events: none; }
+.wm-mark { position: absolute; top: 0; width: 2px; height: 5px; margin-left: -1px; border-radius: 1px; background: rgba(168, 100, 63, 0.45); }
+.wm-mark-blocked { background: #d0553f; height: 6px; }
+.wm-mark-stop { background: var(--wm-trail2); width: 3px; height: 7px; top: -1px; }
+.wm-replay-scrub {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin: 0; border-radius: 3px; cursor: pointer;
+  background: linear-gradient(to right, var(--wm-trail) var(--fill, 0%), rgba(122, 82, 56, 0.2) var(--fill, 0%));
+  box-shadow: inset 0 1px 2px rgba(92, 60, 34, 0.18);
+}
+.wm-replay-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fffaf1;
+  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.30), inset 0 0 0 1px rgba(192, 138, 82, 0.45);
+}
+.wm-replay-scrub::-moz-range-thumb {
+  width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fffaf1;
+  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.30), inset 0 0 0 1px rgba(192, 138, 82, 0.45);
+}
+.wm-replay-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 2px; }
+.wm-replay-time { font-size: 12px; color: var(--wm-soft); font-variant-numeric: tabular-nums; }
+.wm-replay-speed { width: 138px; }
+.wm-replay-speed button { padding: 5px 6px; font-size: 12px; }
+.wm-replay-pace { display: flex; justify-content: space-between; gap: 8px; margin: 3px 1px 0; font-size: 11px; color: var(--wm-soft); }
+.wm-replay-length { font-weight: 600; color: var(--wm-ink); font-variant-numeric: tabular-nums; }
+.wm-replay-caption {
+  margin: 8px 0 0; padding: 7px 9px; min-height: 18px; border-radius: 10px; font-size: 12.5px;
+  background: rgba(255, 252, 245, 0.7); box-shadow: inset 0 0 0 1px rgba(192, 138, 82, 0.2);
+}
+.wm-replay-caption::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%;
+  vertical-align: 1px; background: var(--wm-ochre); }
+.wm-replay-caption[data-kind="walk"]::before { background: var(--wm-trail); }
+.wm-replay-caption[data-kind="blocked"]::before, .wm-replay-caption[data-kind="refused"]::before { background: #d0553f; }
+.wm-replay-caption[data-kind="turn"]::before, .wm-replay-caption[data-kind="cross"]::before { background: var(--wm-grass); }
+.wm-replay-legend { display: flex; flex-wrap: wrap; gap: 4px 11px; margin: 8px 2px 0; font-size: 11px; color: var(--wm-soft); }
+.wm-key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
+.wm-key-goal i { background: radial-gradient(circle, #fff3cf 0 30%, #ffc76e 70%); box-shadow: 0 0 6px #ffc76e; }
+.wm-key-errand i { background: radial-gradient(circle, #effcf8 0 30%, #8fd6c8 70%); box-shadow: 0 0 6px #8fd6c8; }
+.wm-key-closed i { border-radius: 2px; background: repeating-linear-gradient(90deg, #d0553f 0 3px, #f6eddc 3px 6px); }
+.wm-key-trail i { height: 4px; width: 14px; border-radius: 2px; vertical-align: 2px; background: var(--wm-trail); }
+.wm-replay button:focus-visible, .wm-replay select:focus-visible, .wm-replay input:focus-visible { outline: 2px solid var(--wm-ochre); outline-offset: 2px; }
+
+/* Replay transcript and subtitles (ticket W05). The walker speaks in the trail's terracotta, the
+   AI copilot in the staff tags' indigo with its mint edge. */
+.wm-replay { max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
+.wm-replay-transcript { margin: 8px 0 0; }
+.wm-replay-transcript[hidden] { display: none; }
+.wm-replay-ttoggle {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 4px 4px 2px; border: 0; background: none;
+  font: inherit; font-size: 12px; font-weight: 650; color: var(--wm-ink); cursor: pointer; text-align: left;
+}
+.wm-replay-tcount { flex: 1; font-weight: 400; color: var(--wm-soft); font-size: 11.5px; }
+.wm-replay-ttoggle i { display: grid; place-items: center; color: var(--wm-soft); transition: transform 240ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.wm-replay-ttoggle[aria-expanded="false"] i { transform: rotate(180deg); }
+.wm-replay-lines {
+  list-style: none; margin: 4px 0 0; padding: 4px; max-height: 168px; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 12px; background: rgba(255, 252, 245, 0.62); box-shadow: inset 0 0 0 1px rgba(192, 138, 82, 0.2);
+  scrollbar-width: thin; scrollbar-color: rgba(168, 100, 63, 0.35) transparent;
+}
+.wm-replay-lines[hidden] { display: none; }
+.wm-line {
+  display: grid; grid-template-columns: auto 1fr; gap: 1px 7px; padding: 5px 7px; border-radius: 9px; cursor: pointer;
+  font-size: 12px; line-height: 1.35; color: var(--wm-soft); transition: background 160ms, color 160ms;
+}
+.wm-line:hover { background: rgba(192, 138, 82, 0.12); color: var(--wm-ink); }
+.wm-line[aria-current="true"] { color: var(--wm-ink); background: #fffaf1; box-shadow: 0 1px 3px rgba(92, 60, 34, 0.14), inset 3px 0 0 var(--wm-line-tone); }
+.wm-line:focus-visible { outline: 2px solid var(--wm-ochre); outline-offset: 1px; }
+.wm-line-user { --wm-line-tone: #c2683f; }
+.wm-line-agent { --wm-line-tone: #4d4f8f; }
+.wm-line-who { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--wm-line-tone); }
+.wm-line-at { justify-self: end; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--wm-soft); }
+.wm-line-text { grid-column: 1 / -1; }
+.wm-subtitle {
+  position: fixed; left: 0; right: 0; bottom: 72px; z-index: 12; box-sizing: border-box; margin: 0 auto;
+  width: max-content; max-width: min(640px, max(300px, calc(100vw - 720px)));
+  display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wm-subtitle[hidden] { display: none; }
+.wm-sub-line {
+  margin: 0; padding: 8px 14px 9px; border-radius: 14px; color: #3f3027; text-align: center; text-wrap: balance;
+  background: rgba(255, 248, 236, 0.9); border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 10px 26px rgba(92, 60, 34, 0.22), 0 2px 5px rgba(92, 60, 34, 0.10);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+}
+.wm-sub-who {
+  display: inline-block; margin-right: 8px; padding: 1px 8px 2px; border-radius: 8px; vertical-align: 1px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #fffaf1;
+}
+.wm-sub-user .wm-sub-who { background: linear-gradient(180deg, #d98a5c, #b9673f); }
+.wm-sub-agent .wm-sub-who { background: #3f4178; box-shadow: inset 0 0 0 1px #8fe0c8; color: #dff8ef; }
+@media (max-width: 820px) {
+  .wm-subtitle { bottom: 70px; max-width: calc(100vw - 32px); font-size: 14px; }
+}
+
+/* Minimap card (src/ui/minimap-card.js, ticket 11): the benchmark's 2D walk map, bottom right,
+   in the replay panel's cream glass. The map inside keeps its own look (src/vendor/walkmap/). */
+.wm-minimap {
+  --wm-ink: #4b3a2e; --wm-soft: #8a6f58; --wm-cream: rgba(255, 248, 236, 0.86); --wm-ochre: #c08a52;
+  --mm-walked: #c2552b; --mm-leg2: #4f93a8; --mm-optimal: #3f9a4a; --mm-dest: #2e8b40; --mm-closed: #d0553f;
+  position: fixed; right: 16px; bottom: 16px; z-index: 10; box-sizing: border-box;
+  width: 318px; max-width: calc(100vw - 32px); padding: 9px 10px 9px; border-radius: 18px;
+  color: var(--wm-ink); background: var(--wm-cream); border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 18px 40px rgba(92, 60, 34, 0.22), 0 2px 6px rgba(92, 60, 34, 0.10);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transform-origin: bottom right;
+}
+.wm-minimap-head { display: flex; align-items: center; gap: 7px; margin: 0 1px; }
+.wm-minimap-icon { width: 24px; height: 24px; }
+.wm-minimap-head h2 { margin: 0; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.wm-minimap-sub { flex: 1; min-width: 0; font-size: 11.5px; color: var(--wm-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-minimap-toggle {
+  flex: none; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%;
+  color: var(--wm-soft); background: rgba(192, 138, 82, 0.14); cursor: pointer; transition: background 160ms, color 160ms;
+}
+.wm-minimap-toggle:hover { color: var(--wm-ink); background: rgba(192, 138, 82, 0.24); }
+.wm-minimap-toggle svg { transition: transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.wm-minimap-toggle[aria-expanded="false"] svg { transform: rotate(180deg); }
+.wm-minimap-toggle:focus-visible { outline: 2px solid var(--wm-ochre); outline-offset: 2px; }
+.wm-minimap-body { margin-top: 8px; }
+.wm-minimap-body[hidden] { display: none; }
+.wm-minimap-map {
+  display: flex; flex-direction: column; height: 186px; border-radius: 12px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(192, 138, 82, 0.28), 0 1px 3px rgba(92, 60, 34, 0.12);
+}
+.wm-minimap-map .wm-root { height: 100%; }
+/* The renderer paints only with its colour tokens, so the world retints it here without touching
+   its code: the light theme's cool greys warmed toward the island's cream and sand, and the
+   walked line in the 3D trail's terracotta (leg 2 in its blue), so the two views read as one. */
+.wm-minimap .wm-minimap-map .wm-root.wm-light {
+  --ground: #f7eedf; --beyond: #e9dcc6; --block: #eee2cf;
+  --bldg: #e4d3b9; --bldg-2: #d9c4a5; --bldg-3: #ccb592; --bldg-lit: #f6dfae;
+  --bldg-line: #f7eedf; --bldg-shadow: #8f7556; --bldg-hi: #fffaf0;
+  --roof: #eadcc4; --roof-line: #c6ae8d; --roof-glass: #bcd0d4; --roof-accent: #d2b483;
+  --roof-plant: #d7c6aa; --roof-well: #cdbb9f; --roof-tank: #a8845c; --roof-tank-sh: #bba486;
+  --road: #fffaf1; --road-major: #fffaf1; --road-casing: #e4d2b6; --road-text: #9a8670;
+  --water: #cfe3e2; --water-2: #b9d7d8; --water-line: #9fc4c6;
+  --park: #d6e3b4; --park-2: #c9dba3; --struct: #e6d8c0; --struct-line: #d3c1a3; --struct-text: #9a8a74;
+  --label: #4b3a2e; --label-dim: #8a6f58; --halo: #fffaf1;
+  --route: var(--mm-walked); --leg2: var(--mm-leg2); --optimal: var(--mm-optimal); --dest: var(--mm-dest);
+  --closed: var(--mm-closed);
+}
+.wm-minimap-legend { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 7px 2px 0; font-size: 11px; color: var(--wm-soft); }
+.wm-minimap-key i { display: inline-block; width: 12px; height: 4px; margin-right: 5px; border-radius: 2px; vertical-align: 2px; }
+.wm-minimap-key-walked i { background: var(--mm-walked); }
+.wm-minimap-key-leg2 i { background: var(--mm-leg2); }
+.wm-minimap-key-optimal i { background: repeating-linear-gradient(90deg, var(--mm-optimal) 0 4px, transparent 4px 7px); }
+.wm-minimap-key-dest i { width: 9px; height: 9px; border-radius: 50%; vertical-align: -1px; background: var(--mm-dest); }
+.wm-minimap-key-closed i { background: repeating-linear-gradient(90deg, var(--mm-closed) 0 3px, #f6eddc 3px 6px); }
+.wm-minimap.wm-minimap-folded { width: auto; padding: 6px 7px 6px 8px; }
+.wm-minimap.wm-minimap-folded .wm-minimap-sub { display: none; }
+/* the camera switch sits at the bottom centre; on a narrow screen the card rises above it */
+@media (max-width: 820px) { .wm-minimap { bottom: 74px; } }
+
+/* Building info card (src/ui/info-card.js, ticket W08): the settings menu's cream glass, bottom left. */
+.wm-info {
+  --wm-ink: #4b3a2e; --wm-soft: #8a6f58; --wm-cream: rgba(255, 248, 236, 0.86); --wm-ochre: #c08a52;
+  position: fixed; left: 16px; bottom: 18px; z-index: 11; box-sizing: border-box;
+  width: 300px; max-width: calc(100vw - 32px); padding: 12px 13px 10px; border-radius: 18px;
+  color: var(--wm-ink); background: var(--wm-cream); border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 18px 40px rgba(92, 60, 34, 0.22), 0 2px 6px rgba(92, 60, 34, 0.10);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transform-origin: bottom left;
+}
+.wm-info[hidden] { display: none; }
+.wm-info-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-bottom: 8px; }
+.wm-info-icon { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 250, 241, 0.9), 0 2px 6px rgba(92, 60, 34, 0.25); }
+.wm-info-title { min-width: 0; }
+.wm-info-name { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.wm-info-kind { font-size: 11.5px; color: var(--wm-soft); letter-spacing: 0.02em; }
+.wm-info-close {
+  align-self: start; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  color: var(--wm-soft); background: rgba(255, 252, 245, 0.7); cursor: pointer;
+}
+.wm-info-close:hover { color: var(--wm-ink); background: #fffaf1; }
+.wm-info-close:focus-visible { outline: 2px solid var(--wm-ochre); outline-offset: 2px; }
+.wm-info-rows {
+  display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; padding: 8px 2px 2px;
+  border-top: 1px solid rgba(138, 111, 88, 0.16);
+}
+.wm-info-rows dt { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wm-soft); padding-top: 1px; }
+.wm-info-rows dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* W12: Go inside, on a domain building's card */
+.wm-info-go {
+  display: block; width: 100%; margin-top: 10px; padding: 8px 12px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 13px; font-weight: 650; color: #fffaf1; background: var(--wm-ochre); cursor: pointer;
+  box-shadow: 0 2px 6px rgba(92, 60, 34, 0.25);
+}
+.wm-info-go[hidden] { display: none; }
+.wm-info-go:hover { filter: brightness(1.06); }
+.wm-info-go:focus-visible { outline: 2px solid var(--wm-ink); outline-offset: 2px; }
+@media (max-width: 820px) { .wm-info { bottom: 74px; } }
+/* First person: a small dot marks the centre of the view, where a click picks a building */
+.wm-centre-dot {
+  position: fixed; left: 50%; top: 50%; z-index: 9; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: #fff6e6; box-shadow: 0 0 0 1.5px rgba(75, 58, 46, 0.75), 0 0 6px rgba(75, 58, 46, 0.35); pointer-events: none;
+}
+.wm-centre-dot[hidden] { display: none; }

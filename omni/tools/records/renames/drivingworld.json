@@ -1,0 +1,11 @@
+{
+ "world": "drivingworld",
+ "task_ids": {},
+ "files": {},
+ "tokens": {
+  "assets/sounds/set50_seeded": "assets/sounds/seeded_radio",
+  "assets/sounds/set50": "assets/sounds/cue_clips",
+  "assets/sounds/c75_light": "assets/sounds/lights_radio",
+  "assets/sounds/c75_speed": "assets/sounds/roadwork_radio"
+ }
+}

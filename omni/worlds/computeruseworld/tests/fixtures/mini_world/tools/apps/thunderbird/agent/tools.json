@@ -1,0 +1,145 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "thunderbird_send_message",
+   "description": "Fixture: write and send a new message. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "to": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The addresses."
+     },
+     "subject": {
+      "type": "string",
+      "description": "The subject line."
+     },
+     "body": {
+      "type": "string",
+      "description": "The message text."
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Files to attach, as full paths."
+     }
+    },
+    "required": [
+     "to",
+     "subject",
+     "body"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_reply",
+   "description": "Fixture: reply to a message. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "The message as shown in the message list: its subject."
+     },
+     "body": {
+      "type": "string",
+      "description": "The reply text."
+     }
+    },
+    "required": [
+     "message",
+     "body"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_move_message",
+   "description": "Fixture: move a message to a folder. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "The message as shown in the message list: its subject."
+     },
+     "folder": {
+      "type": "string",
+      "description": "The folder's name as shown."
+     }
+    },
+    "required": [
+     "message",
+     "folder"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_save_attachment",
+   "description": "Fixture: save a message's attachment to a folder. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "The message as shown in the message list: its subject."
+     },
+     "attachment": {
+      "type": "string",
+      "description": "The attachment's file name."
+     },
+     "folder": {
+      "type": "string",
+      "description": "A full folder path."
+     }
+    },
+    "required": [
+     "message",
+     "attachment",
+     "folder"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_create_filter",
+   "description": "Fixture: create a message filter. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "The filter's name."
+     },
+     "from_contains": {
+      "type": "string",
+      "description": "Text the sender contains."
+     },
+     "move_to": {
+      "type": "string",
+      "description": "The folder to move matches to."
+     }
+    },
+    "required": [
+     "name",
+     "from_contains",
+     "move_to"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

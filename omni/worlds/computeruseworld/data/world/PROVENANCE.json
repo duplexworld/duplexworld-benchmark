@@ -1,0 +1,17 @@
+{
+ "note": "Files copied unchanged from SheetsWorld by scripts/make_port_world_data.py (read only there).",
+ "copies": {
+  "data/world/rules.json": {
+   "from": "worlds/sheetsworld/data/world/rules.json",
+   "sha256": "a0624ad1aceba3a16baf8df18508503fad0f834440ad60953ee0279051aa7197"
+  },
+  "data/world/vm_notes.json": {
+   "from": "worlds/sheetsworld/data/world/vm_notes.json",
+   "sha256": "af3cd9c1a3777cf1a713d600faa81de58d384e2877dd1e2232ee9fb83f35e517"
+  },
+  "data/world/diagnostics.py": {
+   "from": "worlds/sheetsworld/src/build/diagnostics.py",
+   "sha256": "2720707656f66108a6752abb42129f1c0e141fe0e131aaf96ae65a38ee962226"
+  }
+ }
+}

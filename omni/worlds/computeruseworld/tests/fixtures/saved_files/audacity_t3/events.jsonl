@@ -1,0 +1,4 @@
+{"seq": 200, "tick": 95, "t_mono": 18.802602572366595, "kind": "user_plan_request_counted", "session_gen": null, "payload": {"n": 1, "t": 18.802602572366595, "line_id": "L2", "rule": "words", "share": 0.6}}
+{"seq": 342, "tick": 192, "t_mono": 38.20215648971498, "kind": "user_plan_request_counted", "session_gen": null, "payload": {"n": 2, "t": 38.20215648971498, "line_id": "L3", "rule": "words", "share": 1.0}}
+{"seq": 472, "tick": 283, "t_mono": 56.40192589350045, "kind": "user_plan_request_counted", "session_gen": null, "payload": {"n": 3, "t": 56.40192589350045, "line_id": "L4", "rule": "words", "share": 1.0}}
+{"seq": 581, "tick": 368, "t_mono": 73.40294818673283, "kind": "user_plan_stage_reported", "session_gen": null, "payload": {"stage": "ST3", "stage_number": 3, "t": 73.40294818673283, "cue": "exported", "t_last_work": 67.95844474155456}}

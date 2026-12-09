@@ -1,0 +1,104 @@
+{
+  "kenney:car-kit": {
+    "name": "Car Kit, restyled for NYC traffic",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/car-kit",
+    "licence": "CC0-1.0"
+  },
+  "vroid:avatarsample-d": {
+    "name": "AvatarSample D, restyled as the walker and crowd figures",
+    "author": "VRoid Project (pixiv)",
+    "url": "https://opengameart.org/content/vroid-studio-cc0-models",
+    "licence": "CC0-1.0"
+  },
+  "vroid:avatarsample-e": {
+    "name": "AvatarSample E, restyled as a crowd figure",
+    "author": "VRoid Project (pixiv)",
+    "url": "https://opengameart.org/content/vroid-studio-cc0-models",
+    "licence": "CC0-1.0"
+  },
+  "vroid:avatarsample-f": {
+    "name": "AvatarSample F, restyled as a crowd figure",
+    "author": "VRoid Project (pixiv)",
+    "url": "https://opengameart.org/content/vroid-studio-cc0-models",
+    "licence": "CC0-1.0"
+  },
+  "vroid:avatarsample-g": {
+    "name": "AvatarSample G, restyled as a crowd figure",
+    "author": "VRoid Project (pixiv)",
+    "url": "https://opengameart.org/content/vroid-studio-cc0-models",
+    "licence": "CC0-1.0"
+  },
+  "vroid:base-male": {
+    "name": "Base_Male, restyled as crowd figures",
+    "author": "VRoid Project (pixiv)",
+    "url": "https://opengameart.org/content/vroid-studio-cc0-models",
+    "licence": "CC0-1.0"
+  },
+  "vroid:hairsample-male": {
+    "name": "HairSample_Male, used by crowd figures",
+    "author": "VRoid Project (pixiv)",
+    "url": "https://opengameart.org/content/vroid-studio-cc0-models",
+    "licence": "CC0-1.0"
+  },
+  "quaternius:universal-animation-library": {
+    "name": "Universal Animation Library, Standard",
+    "author": "Quaternius",
+    "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+    "licence": "CC0-1.0"
+  },
+  "procedural:props": {
+    "name": "Street and building dressing props",
+    "author": "NYC World",
+    "url": "",
+    "licence": "original"
+  },
+  "kenney:cube-pets": {
+    "name": "Cube Pets 1.0, dog model",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/cube-pets",
+    "licence": "CC0-1.0"
+  },
+  "procedural:crowd-accessories": {
+    "name": "Crowd accessories and anime eyes",
+    "author": "NYC World",
+    "url": "",
+    "licence": "original"
+  },
+  "procedural:vehicles-bus": {
+    "name": "NYC city bus",
+    "author": "NYC World",
+    "url": "",
+    "licence": "original"
+  },
+  "procedural:street-furniture": {
+    "name": "Street furniture and signs",
+    "author": "NYC World",
+    "url": "",
+    "licence": "original"
+  },
+  "procedural:real-kit": {
+    "name": "OSM Midtown task doors, closure barriers, kiosks and stop signs",
+    "author": "NYC World",
+    "url": "",
+    "licence": "original"
+  },
+  "pdsounds:american-police-siren-i": {
+    "name": "American police siren in Washington DC, cut and looped as the ambulance siren (web/assets/sounds/siren/)",
+    "author": "lezer (PDSounds), via Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:American_police_siren_i.ogg",
+    "licence": "public-domain"
+  },
+  "makehuman:system-assets": {
+    "name": "MakeHuman system assets (body proxies, skins, clothes, shoes, hair, eyebrows, eyes), the crowd's people (2026-11-09, web/public/models/people/crowd-people.glb)",
+    "author": "MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier)",
+    "url": "http://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+    "licence": "CC0-1.0"
+  },
+  "makehuman:base-mesh": {
+    "name": "MakeHuman base mesh hm08, default skeleton and weights, macro targets (2026-11-09, the crowd's people)",
+    "author": "MakeHuman team",
+    "url": "https://github.com/makehumancommunity/makehuman",
+    "licence": "CC0-1.0"
+  }
+}

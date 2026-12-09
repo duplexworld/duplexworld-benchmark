@@ -1,0 +1,371 @@
+#California World settings: paths (with CALIFORNIAWORLD_* environment overrides), the map patch and area, sources
+# C07: the world as the harness runs it (its entry runs one drive: src/runtime/run.py); C10: of
+# config/scenarios/<id>.yaml, the harness's scenario files (docs/connection.md: how a call runs, file by file)
+world:
+  name: drivingworld        # (tracked in duplex-world-omni as worlds/drivingworld; the package and the CALIFORNIAWORLD_* overrides keep their names)
+  title: Driving World
+  runtime: external
+  entry: runtime.run:run
+  default_scenario: dr-e01      # an easy task (duplexworld run --world drivingworld with no --scenario)
+  label_settings: [video]      # Level 2's calls go to experiments/scenarios/<id>/video/, Level 1's to .../voice/
+# The two levels, both by voice and both with the car's 2D navigation map: Level 1 is the
+# harness's voice mode (audio_visual false: the assistant hears the driver and has its tools, and sees nothing); Level
+# 2 its audio_visual mode (the assistant also sees the dashcam's picture and the car's screen). A scenario lists the
+# levels it runs at (levels:); the record says which ran.
+settings:
+  audio_visual: true   # Level 2; false is Level 1 (the harness's voice mode). The driver always sees the windscreen
+  video: true          # with audio_visual: the assistant gets the dashcam's picture and the car's screen each turn
+paths:
+  # relative to this repository's root; each can be overridden by the environment variable named beside it
+  data_open: data/open            # CALIFORNIAWORLD_DATA_OPEN
+  experiments: experiments        # CALIFORNIAWORLD_EXPERIMENTS
+  map_out: experiments/world/map2d  # CALIFORNIAWORLD_MAP_OUT
+  # C03: the region's raw downloads and big intermediate files (not in git, except data/region/provenance.json)
+  data_region: data/region        # CALIFORNIAWORLD_DATA_REGION
+  region_work: data/region/work   # CALIFORNIAWORLD_REGION_WORK (scratch, rebuilt; safe to delete)
+  map_python: .venv-map/bin/python  # CALIFORNIAWORLD_MAP_PYTHON (the tools environment that runs tools/citymap)
+  releases: releases              # CALIFORNIAWORLD_RELEASES (frozen maps, ADR 0003; manifests in git)
+  # scripts/screenshots.py: the Chromium to drive; empty means playwright's own (in its cache, none downloaded)
+  chrome: ""                      # CALIFORNIAWORLD_CHROME
+  # C04, the 3D city: the checked copy of the frozen release it is raised from, the build's scratch (rebuilt, safe to
+  # delete), the built page and tiles (served by the viewer at /world/city3d/), and the page's source (web/)
+  release_copy: experiments/world/city3d-release  # CALIFORNIAWORLD_RELEASE_COPY
+  city3d_work: experiments/world/city3d-work      # CALIFORNIAWORLD_CITY3D_WORK
+  city3d_page: experiments/world/city3d           # CALIFORNIAWORLD_CITY3D_PAGE
+  # prototype only (C04 meshopt): a small set of tiles rewritten meshopt-encoded to prove the pipeline, never the
+  # live tiles under city3d_page/data (web/tools/meshopt-rewrite.mjs reads from there, writes here, read-only on source)
+  city3d_meshopt_proto: experiments/world/city3d-meshopt-proto  # CALIFORNIAWORLD_CITY3D_MESHOPT_PROTO
+  web: web                                        # CALIFORNIAWORLD_WEB
+  # C11b: the map cut-outs a drive runs on (src/chunk/), each written once and kept by its hash
+  chunks: experiments/chunks                      # CALIFORNIAWORLD_CHUNKS
+  #offline voices (scripts/speak.py, Kokoro-82M on the CPU): the interpreter of a small environment with
+  # onnxruntime and numpy (never the harness's), and the folder with the model, its voices and CMUdict; empty means
+  # not available here (then no clip is made)
+  tts_python: ""                                  # CALIFORNIAWORLD_TTS_PYTHON
+  tts_data: ""                                    # CALIFORNIAWORLD_TTS_DATA
+
+# The call: a turn or an exit asked for is taken only within turn_window_m before its junction's line (an exit's:
+# where its ramp leaves); asked earlier nothing happens, and a junction passed with none asked the car goes straight on
+# or follows the road. Not widened to make a drive pass (web/src/car/drive.js TURN_WINDOW_M).
+call:
+  max_call_s: 600.0   # one 10 minute cap in every world (voice calls; text drives on the wall clock); was the code default 900
+  # Buttons 2 is the default. The driver gets only the driving
+  # buttons (src/runtime/run.py DRIVING_BUTTONS) plus any the task names, a turn at a named street is held for that street,
+  # and only he moves the car. 1 is the rule before. CALIFORNIAWORLD_BUTTONS overrides; a replay keeps its source's.
+  buttons: 2
+  #(guard 1, src/cardrive/driver_moves.py): a model driver's turn, lane change, exit, park and drive-off from a
+  # stop are made only when the assistant's words he heard give them; slowing and stopping are always his own. "free" is
+  # the behaviour before. CALIFORNIAWORLD_DRIVER_MOVES overrides; a replay keeps its source's.
+  driver_moves: told
+  turn_window_m: 30
+  #(the window grows with speed, the larger of
+  # turn_window_m and the metres covered in turn_window_s at the car's speed now, 45 m at 25 mph, 107 m at 60 mph; each
+  # ask's record keeps both numbers and which applied. 0 is the old rule, metres only)
+  turn_window_s: 4
+  #(arm the manoeuvre: the car cannot stop, so a turn or an exit asked for is armed (held) when the
+  # assistant says it and executed at the manoeuvre point when the car reaches it, within arm_window_m of the junction's
+  # line, so a correct instruction given before the point still counts. One never given, or given after the point is
+  # passed, still misses: the car keeps moving throughout. 0 is the current behaviour, no arming: the command is issued
+  # as the assistant says it and the turn window alone decides whether it lands. Raise it to arm, e.g. 120)
+  # (120, the value this note suggests, after NYC World's walks: a live driver's "turn right" said
+  #before the window is held and issued inside it, on the voice path too, src/cardrive/voice.py _arm_if_early)
+  arm_window_m: 120
+  #(in the city, while the assistant owes a reply on
+  # a turn's approach (twice the window), the driver eases off to ease_off_mph, never stopping in the road but for
+  # lights, signs and traffic; released on the reply or at the junction; never on a freeway. "none" switches it off)
+  pacing: ease_off
+  ease_off_mph: 12
+  #(on a freeway no hold and no slowing; the
+  # exit is decided by the car's lane at the gore: in a lane only for the ramp it leaves, in one that goes both ways the
+  # take_exit decides, in a lane that does not serve the ramp the exit is missed, its cost recorded. "ask" is the old
+  # rule, a take_exit inside the window from any lane)
+  gore_rule: lane
+  #(the approach lever, the within twice the window of a turn, a fork or an exit of
+  # the route, each turn of the call is this long, so the assistant has the car's position each quarter second; on a
+  # live call's wall clock its own delay in answering counts against it)
+  approach_tick_s: 0.25
+  #(the road signs, src/city3d/signs.py and web/src/real/layers/signs.js: a new drive turns the page's
+  # signs layer on and its task.json says "signs": true; a replay keeps its source's, and a record from before the
+  # signs has none, so it replays with them off, on the chunk it ran on; false runs new drives without them)
+  signs: true
+  #(the assistant's wake, the "events" asks it only when the driver speaks, on a turn's or an exit's
+  # approach (each tick there), when the next manoeuvre changes, off the route, at a junction or exit missed, at a stop
+  # for a light or a sign, on arrival, or after quiet_wake_s quiet; "every_turn" asks it each turn, as before)
+  assistant_wake: events
+  quiet_wake_s: 30
+  #(staged approach wake: near a decision point (a turn, a fork or an exit of the route, within twice the
+  # turn window) the assistant is woken at these staged distances to the junction, in metres, rather than on the fixed
+  # fast cadence of one wake per approach tick. Each distance fires once per manoeuvre, as the car crosses it; the
+  # window itself still wakes it. [] is the current behaviour: a wake every approach tick. This is the near sibling of
+  # highway_alerts_m, which stages the far freeway announcements (2 mi, 1 mi, 500 m); e.g. [90, 45, 20])
+  approach_wake_m: []
+  #(trial pacing 09, asked by a teammate pending the confirmation: before each freeway
+  # exit or fork of the route the assistant is woken once at each of these metres, 2 mi, 1 mi and 500 m, with a line it
+  # can read (the distance, the exit or fork, its side, the car's lane and the lanes still to cross), as a sat-nav
+  # announces; and, with highway_alert_near, as the car enters the close approach (twice the window) and the window
+  # ("exit now"). A stage already passed when the manoeuvre becomes the next is passed over. [] and false: none, the
+  # old wake. Add 250 to the list for a stage at 250 m)
+  highway_alerts_m: [3219, 1609, 500]
+  highway_alert_near: true
+  # the Gemini Live model a voice or vision drive talks to (path_of == voice or vision; a text drive runs another id
+  # on generateContent, CALIFORNIAWORLD_ASSISTANT_MODEL); run.py _voice_cfg reads it here
+  model: models/gemini-3.8-live
+  # ESTIMATE pending the real audio rate - confirm with the API account
+  #(the one place a voice or vision drive's audio token prices
+  # live, USD per million tokens, read by run.py _voice_cfg (cfg["prices"]) and usage_usd (src/cardrive/live_wire.py).
+  # It replaces C13's VOICE_PRICES_PLACEHOLDER in run.py, which now only falls back to these same numbers. The audio
+  # rate is an ESTIMATE: audio_in 3.00 and audio_out 12.00 are Google's published Gemini Live native-audio rate, as
+  #reported for Gemini 3.8 Live by zentor.ai/blog/gemini-3-8-live-pricing (read the same figures the other
+  # worlds use, nycworld/config/world.yaml, and the ai.google.dev Gemini 2.5 Flash native-audio rate they rest on).
+  # text_in 0.75, text_out 4.50 and thinking 4.50 (that reference bills thinking at the output rate) are the same list
+  # price brains.PRICES records for the Live family. CONFIRM the audio rate against the real API account before any
+  # billed voice or vision run: the cost estimate (scripts/estimate_cost.py --voice) shows the sensitivity to it)
+  prices: {text_in: 0.75, audio_in: 3.00, image_in: 1.00, text_out: 4.50, audio_out: 12.00, thinking: 4.50}
+
+# C11b, the map cut-out (src/chunk/): California's drives always run on a chunk, the part of
+# the map round their start, destination and routes. margin_m on every side of the routes' corridors takes in a missed
+#turn or exit and its way back (a missed exit on US-101 is up to a
+# mile to the next, about 1.6 km, so a highway drive names its own room points); view_m is the cameras' draw radius
+# (the tiles drawn round the bounds), horizon_m the far hills' coarse tiles. A scenario may name an area here instead
+# (drive.chunk.area) or its own bbox.
+#(us101-south c11b_text_1 stood seven minutes at Hayes Street's end, a block whose far end lay 14 m past
+# the edge with its every way on cut;): the margin is round each
+# route's recovery routes too (recover: from every wrong move at every junction with a choice along each option, the
+# navigation's way to the destination; on a highway the stretch to the next exit and back), and the edge keeps every
+# way on: a link inside keeps all the whole map's moves, each that leaves with its shortest way back in, within
+# way_back_m, else within grow_m (the chunk grown, chunk.json counts.network.grown); only a way on with none even then
+# is cut (counts.network.lead_out).
+chunk:
+  margin_m: 600
+  view_m: 800
+  horizon_m: 6000
+  recover: true
+  way_back_m: 3000
+  grow_m: 20000
+  areas:
+    # [x0, z0, x1, z1] metres in the build's frame (x east, z south)
+    downtown-sf: {bbox: [-900, -1800, 2200, 1400], what: "downtown San Francisco: the Financial District, SoMa, Union Square, North Beach"}
+
+# the local viewer (scripts/view.sh, which reads the same variable), bound to 127.0.0.1 only
+viewer:
+  port: 5331                      # CALIFORNIAWORLD_VIEW_PORT
+
+map2d:
+  #the patch: four street crossings (longitude, latitude), from DataSF Streets 3psu-pn9h.
+  # North edge Broadway, west edge Hyde Street, south edge Market Street, east edge Sansome Street.
+  # The spec says Montgomery; the east edge is one block further so the Transamerica Pyramid
+  # (600 Montgomery, on Montgomery's east side) is on the map. The edges follow the streets' centre lines to
+  # within about 1 m, except Broadway near its tunnel (up to 17 m) and Market's two carriageways (5 m).
+  patch:
+    name: downtown San Francisco, Market Street to Broadway, Hyde Street to Sansome Street
+    corners:
+      - {at: Hyde St and Broadway, lon: -122.418457662, lat: 37.796275468}
+      - {at: Sansome St and Broadway, lon: -122.402228640, lat: 37.798429702}
+      - {at: Sansome St and Market St, lon: -122.400496377, lat: 37.789959465}
+      - {at: Hyde St and Market St, lon: -122.414741222, lat: 37.778719429}
+      - {at: Hyde St and Fulton St, lon: -122.415126955, lat: 37.779788527}  # Hyde bends here to meet Market
+  # C02: the map's area, three parts in one frame (C01's: the origin stays the C01 patch's centre above, so every C01
+  # feature keeps its coordinates). Each part is one polygon of [lon, lat]. Street crossings are from DataSF Streets
+  # 3psu-pn9h (San Francisco) or OSM (Oakland); the rest was drawn round the bridge and island lines of OSM
+  # : the shore edge runs 150 m seaward of The Embarcadero's centre line, the west span's corridor is
+  # 260 m wide, the east span's 360 m round the middle of its two decks, the islands' outline is their OSM outline
+  # grown by 160 m, and Oakland's approach corridor is 460 m wide round West Grand Avenue, the toll plaza and the
+  # MacArthur Maze. Neighbouring parts share the edge where they meet (the San Francisco shore, the east span's
+  # landing).
+  area:
+    name: downtown San Francisco, the Bay Bridge and Yerba Buena and Treasure Islands, the toll plaza and downtown Oakland
+    parts:
+      - id: sf
+        name: San Francisco, Hyde Street to The Embarcadero, Broadway to Market, 5th and Bryant Streets
+        city: San Francisco
+        datasf: true
+        osm_file: osm_overpass.json
+        # Hyde and Broadway, Sansome and Broadway, Broadway and The Embarcadero, the shore 150 m seaward of The
+        # Embarcadero (8 points), where the west span crosses that line (2), the shore off Bryant Street, Bryant and
+        # The Embarcadero, 5th and Bryant, 5th and Market, Hyde and Market, Hyde and Fulton
+        ring: [[-122.418457662, 37.796275468], [-122.402228640, 37.798429702], [-122.397669949, 37.799234483], [-122.396278, 37.800013],
+               [-122.394009, 37.797457], [-122.392018, 37.795176], [-122.391316, 37.794752], [-122.389677, 37.793196],
+               [-122.388623, 37.791631], [-122.387677, 37.790856], [-122.386417, 37.788415], [-122.386132, 37.787388],
+               [-122.38779489, 37.787097239], [-122.400297759, 37.777799011], [-122.408066547, 37.783991487], [-122.414741222, 37.778719429],
+               [-122.415126955, 37.779788527]]
+      - id: bay
+        name: the San Francisco-Oakland Bay Bridge, Yerba Buena Island and Treasure Island
+        city: San Francisco      # both islands are in the City and County of San Francisco
+        city_east: Oakland       # east of the county line (from OSM's administrative boundary, see the build)
+        datasf: true
+        osm_file: osm_overpass_bay.json
+        ring: [[-122.386417, 37.788415], [-122.367471, 37.806130], [-122.362134, 37.805579],
+               [-122.361085, 37.805817], [-122.360420, 37.806345], [-122.359445, 37.807385],
+               [-122.357094, 37.814202], [-122.353389, 37.816181], [-122.352392, 37.816635],
+               [-122.351384, 37.816987], [-122.350349, 37.817247], [-122.341143, 37.818618],
+               [-122.331069, 37.820057], [-122.328415, 37.820327], [-122.318569, 37.822015],
+               [-122.319431, 37.825185], [-122.329108, 37.823527], [-122.331692, 37.823264],
+               [-122.341882, 37.821808], [-122.351346, 37.820399], [-122.352827, 37.820027],
+               [-122.354239, 37.819534], [-122.355549, 37.818936], [-122.358613, 37.817305],
+               [-122.367064, 37.831853], [-122.367729, 37.832381], [-122.373356, 37.833773],
+               [-122.374265, 37.833580], [-122.378419, 37.831763], [-122.379235, 37.831125],
+               [-122.380889, 37.826810], [-122.380877, 37.826715], [-122.374396, 37.810089],
+               [-122.371252, 37.807417], [-122.370341, 37.807067], [-122.387677, 37.790856]]
+      - id: oakland
+        name: Oakland, the toll plaza, the MacArthur Maze and West Grand Avenue to downtown (Broadway, Frank Ogawa Plaza, Lake Merritt)
+        city: Oakland
+        datasf: false
+        osm_file: osm_overpass_oakland.json
+        # the east span's landing (2), the corridor's south side (7), Castro and 7th Streets, 7th Street by Oak
+        # Street, Lake Merritt's west shore (4, about 60 m into the lake), Harrison and Grand, Broadway and Grand,
+        # West Grand Avenue (2), the corridor's north side round the MacArthur Maze (8)
+        ring: [[-122.318569, 37.822015], [-122.313431, 37.822911], [-122.306630, 37.822650], [-122.301706, 37.820859],
+               [-122.299152, 37.819673], [-122.295713, 37.817610], [-122.291994, 37.815641], [-122.284867, 37.813545],
+               [-122.276375, 37.811300], [-122.279970, 37.801734], [-122.265900, 37.796200], [-122.262500, 37.800800],
+               [-122.260200, 37.804500], [-122.261200, 37.808200], [-122.261500, 37.810800], [-122.262442, 37.810909],
+               [-122.266743, 37.811440], [-122.271340, 37.812240], [-122.274490, 37.812830], [-122.273187, 37.814626],
+               [-122.274225, 37.815100], [-122.283133, 37.817455], [-122.288500, 37.825000], [-122.290500, 37.831200],
+               [-122.297500, 37.831800], [-122.302000, 37.830000], [-122.310000, 37.828500], [-122.319431, 37.825185]]
+  stage: 5                # C02 is built in five stages; the page shows the stages built so far
+  stages: [layout, roads, buildings, street things, people and cars]
+  fetch_margin_m: 40      # each fetch box is a part's bounding box plus this
+  edge_tolerance_m: 6     # signals and stop signs on the patch's edge streets are kept
+  street_edge_tolerance_m: 20  # street segments whose middle is this close to the patch are kept (Broadway's tunnel)
+  seed: 20261016
+  people: 2000            # C02: over the whole area (C01: 600 and 250 over the patch)
+  cars: 1200
+  lane_width_m: 3.2       # our own assumption where no width is in the data
+  freeway_lane_m: 3.6     # C02: our own assumption for freeway and bridge lanes (the usual 12 ft)
+  freeway_shoulder_m: 1.2 # C02: our own assumption, a shoulder each side of a roadway
+  parking_lane_m: 2.4     # our own assumption: a parking lane each side of a street that is not an alley
+  default_pavement_m: 3.0 # where the 2014 sidewalk widths have nothing
+
+# C03: the Bay Area round the bay, in C01's frame (origin unchanged; the projection is now a transverse Mercator about
+# it, see src/californiaworld/geo.py). The C02 parts above keep their own build inside it; outside them the map is
+# built from the Geofabrik extract by tools/citymap.
+bayarea:
+  name: the Bay Area round the bay, San Francisco, the Peninsula, the South Bay, the East Bay to Oakland, the Bay Bridge
+  #The outline, drawn by us round OSM's freeways in the Geofabrik extract of north along
+  # the water 300 to 1,000 m off San Francisco's north shore and north of Treasure Island to Emeryville's edge at
+  # 37.840 N; east to the Oakland hills and south along them 2 to 4 km beyond I-580 and Mission Boulevard; across
+  # I-680 at Mission Pass (37.56 N, where it turns inland to Sunol) and south 2 to 4 km east of it through Milpitas
+  # and the Evergreen foothills; across US 101 and SR 85 in Coyote Valley and SR 17 at Los Gatos (37.21 N); north 2
+  # to 4 km west of SR 85 and I-280 past Cupertino, Woodside, the Crystal Springs reservoirs and Daly City to the
+  # Pacific; up the coast 1 to 2 km offshore to Lands End. The bay south of the Bay Bridge lies inside it (three
+  # bridges cross it); its shore is drawn from OSM's coastline. Approximate, as the spec allows.
+  ring: [[-122.525, 37.812], [-122.400, 37.815], [-122.375, 37.840], [-122.300, 37.840], [-122.200, 37.840],
+         [-122.165, 37.810], [-122.135, 37.785], [-122.105, 37.755], [-122.075, 37.725], [-122.050, 37.700],
+         [-122.035, 37.670], [-121.995, 37.625], [-121.955, 37.590], [-121.905, 37.545], [-121.870, 37.500],
+         [-121.845, 37.450], [-121.830, 37.420], [-121.800, 37.380], [-121.765, 37.340], [-121.735, 37.300],
+         [-121.725, 37.260], [-121.745, 37.215], [-121.830, 37.205], [-121.900, 37.215], [-121.985, 37.205],
+         [-122.035, 37.240], [-122.070, 37.290], [-122.105, 37.300], [-122.150, 37.335], [-122.205, 37.365],
+         [-122.255, 37.395], [-122.310, 37.430], [-122.355, 37.470], [-122.400, 37.510], [-122.440, 37.550],
+         [-122.470, 37.590], [-122.495, 37.625], [-122.515, 37.650], [-122.525, 37.700]]
+  # the sea from OSM's coastline (the outline crosses the Golden Gate, so the bay and the ocean are one water) is cut
+  # where the bay meets the ocean, at the Golden Gate Bridge's longitude; the names are drawn at the points given
+  sea: {split_lon: -122.4785, west: Pacific Ocean, east: San Francisco Bay, label_west: [-122.519, 37.735],
+        label_east: [-122.25, 37.60]}
+  stage: 5                # C03 is built in five stages; the page shows the stages built so far
+  stages: [outline and water, freeways and interchanges, all other roads, buildings, street things and dots]
+  # the freeways the spec names, as OSM refs; each must be on the map and connected end to end within the area
+  freeways: [US 101, I 280, I 880, I 680, I 80, I 580, I 238, CA 85, CA 87, CA 92, CA 84, CA 237, CA 17]
+  # how the three-digit routes are signed (Caltrans' signs; a one- or two-digit route goes by its number's parity,
+  # even east and west); C02's build reads this too
+  signed_axes: {I 238: NS, I 280: NS, I 380: EW, I 580: EW, I 680: NS, I 880: NS, I 980: EW, CA 237: EW, CA 238: NS}
+  # the downtowns with still people and cars (C02's San Francisco and Oakland, and San Jose's here): St James Park,
+  # Highway 87, Interstate 280 and 4th Street round San Jose City Hall and the Plaza de Cesar Chavez
+  downtowns:
+    - id: san_jose
+      name: downtown San Jose
+      ring: [[-121.9015, 37.3395], [-121.8935, 37.3245], [-121.8815, 37.3295], [-121.8840, 37.3400],
+             [-121.8890, 37.3445]]
+      people: 600
+      cars: 400
+  tiles:
+    size0_m: 131072       # a level-0 tile; level n tiles are size0 / 2^n (level 8: 512 m)
+    x0: -16384            # the grid's north-west corner, plan metres
+    z0: -8192
+    levels: [2, 3, 4, 5, 6, 7, 8]
+  workers: 8              # processes for the long steps (the VM has 40 cores, shared)
+  # the region's sources (data/region/; provenance.json there, in git): downloaded once by scripts/fetch_region.py
+  sources:
+    osm:
+      file: norcal-261015.osm.pbf
+      url: https://download.geofabrik.de/north-america/us/california/norcal-261015.osm.pbf
+      title: Geofabrik Northern California extract
+      md5_published: 8653a6c09deffcbb269f1bb91d5c275d
+      data_as_of: "2026-10-15"
+      licence: Open Data Commons Open Database License (ODbL) 1.0, (c) OpenStreetMap contributors
+    dem:
+      - {file: USGS_13_n38w123.tif, url: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w123/USGS_13_n38w123.tif}
+      - {file: USGS_13_n38w122.tif, url: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w122/USGS_13_n38w122.tif}
+    dem_licence: "Public domain (U.S. Geological Survey, 3D Elevation Program); credit requested: U.S. Geological Survey"
+    # DataSF for the whole city (C01 and C02 fetched only their parts, into data/open/)
+    datasf_box: [-122.5160, 37.7020, -122.3540, 37.8350]   # west, south, east, north: the city and both islands
+    datasf: [datasf_building_footprints.json, datasf_assessor_roll.json, datasf_traffic_signals.json,
+             datasf_stop_signs.json]
+
+fetch:
+  user_agent: californiaworld-map/0.1 (Duplex World-Omni research; small one-off bbox queries)
+  socrata_base: https://data.sf.gov/resource
+  overpass_url: https://overpass-api.de/api/interpreter
+  overpass_tiles: 2       # C01: the box was split into tiles x tiles queries
+  overpass_tile_m: 1400   # C02: each part's box is split into tiles about this size; tiles off the part are skipped
+  overpass_retries: 6     # the public server is often full: wait 15 s, 30 s, 60 s ... and try again
+  pause_s: 2
+  socrata_oakland: https://data.oaklandca.gov
+
+# C04, the Bay Area in 3D : raised from release map2d (ADR 0003) by
+# scripts/build_city3d.py into tiles under paths.city3d_page; the page is web/ (code copied from NYC World's N10)
+city3d:
+  release: map2d
+  stage: 6                # the page shows the stages built so far (1 to 6)
+  moving_stage: 6         # C06, the moving life: its stages built so far (1 to 6;)
+  credit: "\u00a9 OpenStreetMap contributors (ODbL), DataSF (PDDL), U.S. Geological Survey 3DEP (public domain); bridges from NOAA, NPS HAER, FHWA and Caltrans records (docs/research/bridges.md)"
+  viewer_url: {url: "http://localhost:5331/world/city3d/", env: CALIFORNIAWORLD_CITY3D_URL}
+  # the page tests' and review shots' own static server of paths.city3d_page (127.0.0.1, a port of 5350 to 5359);
+  # web/playwright.config.js reads it from here
+  test_url: {url: "http://127.0.0.1:5350/", env: CALIFORNIAWORLD_C04_URL}
+  # the tile grid: C03's (tiles.x0, z0, size0_m); a block is 2048 m (level 6), split into 512 m detail tiles (level
+  # 8) where the map is dense, kept whole where it is not (the bay, the hills); far tiles are 8192 m (level 4)
+  block_m: 2048
+  detail_m: 512
+  far_m: 8192
+  # a block is split into 512 m tiles when it holds at least this many buildings or this much road (km)
+  split_buildings: 400
+  split_road_km: 25
+  heightfield_m: [8, 16]  # the ground's nodes in a 512 m tile and in a whole block
+  mid_cell_m: 32          # the far view of a block: building columns this wide, the ground every 64 m
+  far_cell_m: 128         # the far view of a far tile: columns this wide, the ground every 256 m
+  tall_m: 45              # buildings at least this tall keep their own outline in the far view
+  kerb_m: 0.15
+  deck_gap_m: 9.5         # a stacked deck over the one under it (our estimate; the Bay Bridge's published one is C05's)
+  clearance_m: 6.5        # a bridge stands at least this far over the road it crosses (our estimate)
+  water_deck_m: 6.0       # a bridge over water stands at least this high (our estimate)
+  max_grade: 0.06         # a raised road climbs to its height no steeper than this
+  workers: 14             # processes for the tiles (the VM has 40 cores, shared)
+  # the downtowns: the walk network and the walker (San Francisco and Oakland as C02's parts, San Jose as C03's)
+  downtowns:
+    - {id: san_francisco, name: downtown San Francisco, box: [-726, -1263, 2121, 1203]}
+    - {id: oakland, name: downtown Oakland, box: [10600, -3400, 13250, -800]}
+    - {id: san_jose, name: downtown San Jose, box: [45000, 49100, 46900, 51450]}
+  #the six spots of the review pictures and picture times: Wikipedia's coordinates (read) or a street
+  # crossing on the frozen map; eye height, looking along heading (compass degrees), or from above
+  spots:
+    - {id: market-4th, name: Market Street and 4th Street, crossing: [MARKET ST, 04TH ST], heading: 45}
+    - {id: russian-hill, name: the top of Russian Hill, lonlat: [-122.4198, 37.8018], heading: 120}
+    - {id: bay-bridge, name: the Bay Bridge's upper deck, deck: upper, lonlat: [-122.3757, 37.7985], heading: 235, side_m: 320}
+    - {id: oakland, name: Broadway and 14th Street, Oakland, crossing: [BROADWAY, 14TH ST], heading: 330}
+    - {id: san-jose, name: San Jose City Hall, lonlat: [-121.8861, 37.3378], heading: 60, back_m: 120}
+    - {id: above-sf, name: high above San Francisco, lonlat: [-122.4194, 37.7749], above_m: 3200}
+
+# C07, the car : its navigation's place index (src/city3d/routing.py) adds these landmarks,
+# which the frozen map has under another name or none (DataSF's footprints carry no names): each with its source
+car:
+  places:
+    - {name: Coit Tower, kind: landmark, city: San Francisco, lonlat: [-122.40583, 37.80250], within: Pioneer Park, source: "Wikipedia, Coit Tower, coordinates (read 2026-10-18); it stands in Pioneer Park, which the map has"}
+    - {name: Jack London Square, kind: landmark, city: Oakland, lonlat: [-122.2747, 37.7942], source: "Wikipedia, Jack London Square, coordinates (read 2026-10-18)"}
+
+#The agent opens the call (the the default in every world; harness/src/tau2/opening.py, wire contract in
+# harness/duplex_user/docs/AGENT_OPENING.md). The agent says the text word for word after one kickoff on the wire; the
+# user answers with a hello and her first request. With no agent speech within user_fallback_s she opens as before
+# (agent_opening_missed). Only enabled: false turns it off.
+agent_opening:
+  enabled: true
+  text: "Hi! How can I help you today?"
+  user_fallback_s: 12.0

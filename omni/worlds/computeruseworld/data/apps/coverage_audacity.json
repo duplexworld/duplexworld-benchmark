@@ -1,0 +1,2965 @@
+{
+ "app": "audacity",
+ "source": "DeskCraft (arXiv 2606.03103, Apache-2.0), its 36 Audacity tasks: 9 L1, 14 L2, 8 L3, 5 interactive (clone var/tmp/studio/DeskCraft); OSWorld has no Audacity tasks",
+ "tools_file": "tools/apps/audacity/agent/tools.json",
+ "plain": "Strict number first (summary.strict_first): the tasks whose every DeskCraft check passed live, done as asked. Which of DeskCraft's Audacity tasks the eight Audacity tools can do. Each solvable task has an oracle: the tool calls that do it. 'verified' is a live replay on B08's VM (slot 24, cuw, Audacity 3.7.8; loop 3, 2026-10-19) from the task's own files and launch, scored by DeskCraft's own checker functions: 'score' over every check, 'audio_score' over the checks of the exported audio only (DeskCraft's project-file checks expect Audacity 2's .aup name or read Audacity 3's binary project document as text, so most cannot pass with a real Audacity 3).",
+ "method": "Oracles written by B08 from each task's instruction (for an interactive task, the final state of all its phases), its files and its checker. Live replay: tests/test_audacity_oracle_live.py (opt in with CUW_B08_LIVE=1) restarts Audacity on the task's launch file, uploads its files, runs the oracle through app_ops, fetches each result file and scores it with the task's own evaluator.py (stdlib only). files.reads are the task's inputs, files.checked the paths its checker reads, files.writes what the oracle writes (absolute VM paths, for the graph).",
+ "statuses": {
+  "solvable": "an oracle exists using only the audacity tools (plus the world tools), done the way the task asks",
+  "partial": "the oracle reaches what the checker reads, but not the way the task asks",
+  "not_solvable": "needs an action no audacity tool offers"
+ },
+ "strict": {
+  "pass": "every DeskCraft check passed live",
+  "fail_project_format": "only project-file checks failed (Audacity 2 format, see failing_checks)",
+  "fail_defective": "only checks that cannot pass for the instructed result failed",
+  "fail_defective_and_project_format": "both of the above",
+  "fail_tools": "a check failed because of the tools"
+ },
+ "summary": {
+  "strict_first": "12 of 36 DeskCraft Audacity tasks (33%) pass every one of DeskCraft's own checks, live on Audacity 3.7.8, done the way the task asks",
+  "tasks": 36,
+  "live_passed_every_check_as_asked": 12,
+  "live_passed_every_check_as_asked_fraction": 0.333,
+  "solvable_by_oracle": 28,
+  "partial": 2,
+  "not_solvable": 6,
+  "solvable_fraction": 0.778,
+  "failing_checks_by_class": {
+   "project_format": 16,
+   "defective": 4,
+   "tools": 0
+  },
+  "live_run": 30,
+  "live_passed_every_check": 12,
+  "live_passed_every_audio_check": 25,
+  "live_passed_every_audio_check_but_defective_ones": 29,
+  "missing_families": [
+   "generate a tone",
+   "track mute",
+   "track gain slider",
+   "split stereo (a1b00010 and a1b00040 are partial: their file is mono)"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "interactive_audacity_ambiguous_001",
+   "deskcraft_folder": "INTERACTIVE_audacity_interactive_audacity_ambiguous_001.",
+   "deskcraft_id": "interactive_audacity_ambiguous_001",
+   "level": "interactive",
+   "instruction": "This interview does not sound professional. Please improve it for me. / I mean: do noise reduction first, delete the first 0-1.5 seconds, apply fade-out to the last 3 seconds, and export to /home/user/Documents/exports/interview_clean.wav. / Also save the Audacity project as /home/user/Documents/interview_clean.aup3.",
+   "checker": [
+    "check_interactive_audacity_ia03",
+    "check_aup3_project_valid"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_reduce_noise",
+     "args": {
+      "track": "interview_raw",
+      "noise_start": "0",
+      "noise_end": "0.5"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "0",
+      "end": "1.5",
+      "track": "interview_raw"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "7.5",
+      "end": "end",
+      "track": "interview_raw"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/interview_clean.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/interview_clean.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/interview_raw.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/interview_clean.wav",
+     "/home/user/Documents/interview_clean.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/interview_clean.wav",
+     "/home/user/Documents/interview_clean.aup3"
+    ]
+   },
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_interactive_audacity_ia03",
+      "path": "/home/user/Documents/exports/interview_clean.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_project_valid",
+      "path": "/home/user/Documents/interview_clean.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:26",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_reduce_noise -> {\"summary\": \"Reduced noise on track interview_raw by 6 dB, with the noise profile from 0 to 0.5 s.\", \"id\": \"aud-f30aef\"} | audacity_edit_range -> {\"summary\": \"Deleted 0 to 1.5 s on track interview_raw.\", \"id\": \"aud-109e12\"} | audacity_fade -> {\"summary\": \"Faded out track interview_raw from 7.5 to 10.5 s.\", \"id\": \"aud-5124f6\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/interview_clean.wav (mono).\", \"id\": \"aud-23f75e\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/interview_clean.aup3.\", \"id\": \"aud-52c60c\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_project_valid",
+     "path": "/home/user/Documents/interview_clean.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "interactive_audacity_interruption_001",
+   "deskcraft_folder": "INTERACTIVE_audacity_interactive_audacity_interruption_001.",
+   "deskcraft_id": "interactive_audacity_interruption_001",
+   "level": "interactive",
+   "instruction": "Open vocals.wav, import drums.wav, and make a reasonably balanced mix first. / Additional requirement: insert silence from 15s to 17s in the mix, then export the final output as mono to /home/user/Documents/exports/mix_with_gap.wav.",
+   "checker": [
+    "check_interactive_audacity_ia04"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_import_audio",
+     "args": {
+      "path": "/home/user/Documents/drums.wav"
+     }
+    },
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "amplify",
+      "value_db": -3,
+      "track": "drums"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "insert_silence",
+      "start": "15",
+      "end": "17"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/mix_with_gap.wav",
+      "channels": 1
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/vocals.wav",
+     "/home/user/Documents/drums.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/mix_with_gap.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/mix_with_gap.wav"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_interactive_audacity_ia04",
+      "path": "/home/user/Documents/exports/mix_with_gap.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:26",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_import_audio -> {\"summary\": \"Imported drums.wav into Audacity as track drums.\", \"id\": \"aud-c9843d\"} | audacity_adjust_volume -> {\"summary\": \"Amplified track drums by -3 dB.\", \"id\": \"aud-3de6f9\"} | audacity_edit_range -> {\"summary\": \"Inserted 2 s of silence at 15 s on all tracks.\", \"id\": \"aud-311d92\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/mix_with_gap.wav (mono).\", \"id\": \"aud-713f66\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "interactive_audacity_progressive_001",
+   "deskcraft_folder": "INTERACTIVE_audacity_interactive_audacity_progressive_001.",
+   "deskcraft_id": "interactive_audacity_progressive_001",
+   "level": "interactive",
+   "instruction": "First trim this long recording to 10s-35s and export a listenable version. / I just listened to it: the ending is abrupt. Please apply fade-out to the last 3 seconds and add a label 'KeyPoint' at around 12s in the project. / Great, now re-export to /home/user/Documents/exports/revised_clip.wav and save the project as /home/user/Documents/revised_clip.aup.",
+   "checker": [
+    "check_interactive_audacity_ia05",
+    "check_aup3_labels"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "keep_only",
+      "start": "10",
+      "end": "35",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/first_cut.wav"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "32",
+      "end": "35",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "KeyPoint",
+      "start": "12"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/revised_clip.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/revised_clip.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/long_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/revised_clip.wav",
+     "/home/user/Documents/revised_clip.aup"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/first_cut.wav",
+     "/home/user/Documents/exports/revised_clip.wav",
+     "/home/user/Documents/revised_clip.aup3"
+    ]
+   },
+   "notes": "The last phase asks for revised_clip.aup, a project file of Audacity 2; Audacity 3.7.8 saves .aup3, and the checker's label part reads the .aup.",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_interactive_audacity_ia05",
+      "path": "/home/user/Documents/exports/revised_clip.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_labels",
+      "path": "/home/user/Documents/revised_clip.aup",
+      "score": 0.0,
+      "error": "no file /home/user/Documents/revised_clip.aup",
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:26",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Kept only 10 to 35 s on track long_test.\", \"id\": \"aud-162772\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/first_cut.wav (mono).\", \"id\": \"aud-b7207e\"} | audacity_fade -> {\"summary\": \"Faded out track long_test from 32 to 35 s.\", \"id\": \"aud-a5057e\"} | audacity_add_label -> {\"summary\": \"Added the label 'KeyPoint' at 12 s.\", \"id\": \"aud-2745f3\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/revised_clip.wav (mono).\", \"id\": \"aud-bcf357\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/revised_clip.aup3.\", \"id\": \"aud-8edd81\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_labels",
+     "path": "/home/user/Documents/revised_clip.aup",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "interactive_audacity_requirement_change_001",
+   "deskcraft_folder": "INTERACTIVE_audacity_interactive_audacity_requirement_change_001.",
+   "deskcraft_id": "interactive_audacity_requirement_change_001",
+   "level": "interactive",
+   "instruction": "Please open /home/user/Documents/noisy_recording.wav in Audacity, reduce the background noise, and export a clean version first. / I changed my mind: keep 0s-2s untouched (no denoise), apply noise reduction only after 2s, and export to /home/user/Documents/exports/clean_partial.wav.",
+   "checker": [
+    "check_interactive_audacity_ia01"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_reduce_noise",
+     "args": {
+      "track": "noisy_recording",
+      "noise_start": "0",
+      "noise_end": "0.5",
+      "start": "2",
+      "end": "end"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/clean_partial.wav"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/noisy_recording.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/clean_partial.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/clean_partial.wav"
+    ]
+   },
+   "notes": "The oracle goes straight to the final request (noise reduced only after 2 s). In a call the first request is carried out first; taking it back needs an undo, which the Audacity tools do not offer today (an open decision in B08's build log), so an agent would re-import the file.",
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_interactive_audacity_ia01",
+      "path": "/home/user/Documents/exports/clean_partial.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:26",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_reduce_noise -> {\"summary\": \"Reduced noise on track noisy_recording from 2 to 14 s by 6 dB, with the noise profile from 0 to 0.5 s.\", \"id\": \"aud-aa17fe\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/clean_partial.wav (mono).\", \"id\": \"aud-bfefbb\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "interactive_audacity_workflow_001",
+   "deskcraft_folder": "INTERACTIVE_audacity_interactive_audacity_workflow_001.",
+   "deskcraft_id": "interactive_audacity_workflow_001",
+   "level": "interactive",
+   "instruction": "First trim this audio to the range 2s to 8s and export a temporary preview so I can confirm. / Looks good. Now normalize it to near -1 dB peak, apply fade-out to the last 2 seconds, and export to /home/user/Documents/exports/polished.wav.",
+   "checker": [
+    "check_interactive_audacity_ia02"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "keep_only",
+      "start": "2",
+      "end": "8",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/preview.wav"
+     }
+    },
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "normalize_peak",
+      "value_db": -1
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "6",
+      "end": "8",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/polished.wav"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/edit_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/polished.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/polished.wav",
+     "/home/user/Documents/exports/preview.wav"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_interactive_audacity_ia02",
+      "path": "/home/user/Documents/exports/polished.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:26",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Kept only 2 to 8 s on track edit_test.\", \"id\": \"aud-68065b\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/preview.wav (mono).\", \"id\": \"aud-9b08e7\"} | audacity_adjust_volume -> {\"summary\": \"Normalized the peak of all tracks to -1 dB.\", \"id\": \"aud-f141bf\"} | audacity_fade -> {\"summary\": \"Faded out track edit_test from 6 to 8 s.\", \"id\": \"aud-d28e5e\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/polished.wav (mono).\", \"id\": \"aud-fb1c61\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00003",
+   "deskcraft_folder": "L1_audacity_a1b00003-0003-4000-8000-000000000003.",
+   "deskcraft_id": "a1b00003-0003-4000-8000-000000000003",
+   "level": "L1",
+   "instruction": "Please remove the short segment from 3.0s to 5.0s. Open /home/user/Documents/delete_test.wav in Audacity, delete that 2-second section, export to /home/user/Documents/exports/deleted.wav, and save the project.",
+   "checker": [
+    "check_audio_duration"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "3",
+      "end": "5",
+      "track": "delete_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/deleted.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/delete_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/delete_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/deleted.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/delete_test.aup3",
+     "/home/user/Documents/exports/deleted.wav"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/deleted.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:26",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Deleted 3 to 5 s on track delete_test.\", \"id\": \"aud-024069\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/deleted.wav (mono).\", \"id\": \"aud-7e5487\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/delete_test.aup3.\", \"id\": \"aud-f046dd\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00004",
+   "deskcraft_folder": "L1_audacity_a1b00004-0004-4000-8000-000000000004.",
+   "deskcraft_id": "a1b00004-0004-4000-8000-000000000004",
+   "level": "L1",
+   "instruction": "I only want the part from 4.0s to 8.0s. Open /home/user/Documents/edit_test.wav in Audacity, trim to that selection, export to /home/user/Documents/exports/trimmed.wav, and save the project.",
+   "checker": [
+    "check_audio_duration"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "keep_only",
+      "start": "4",
+      "end": "8",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/trimmed.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/edit_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/edit_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/trimmed.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/edit_test.aup3",
+     "/home/user/Documents/exports/trimmed.wav"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/trimmed.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:27",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Kept only 4 to 8 s on track edit_test.\", \"id\": \"aud-27e5fc\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/trimmed.wav (mono).\", \"id\": \"aud-c574d0\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/edit_test.aup3.\", \"id\": \"aud-93f3fc\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00005",
+   "deskcraft_folder": "L1_audacity_a1b00005-0005-4000-8000-000000000005.",
+   "deskcraft_id": "a1b00005-0005-4000-8000-000000000005",
+   "level": "L1",
+   "instruction": "The beginning sounds a bit abrupt. Open /home/user/Documents/fade_test.wav in Audacity, apply a fade-in to the first 2 seconds, export to /home/user/Documents/exports/fadein.wav, and save the project.",
+   "checker": [
+    "check_audio_fade_in"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "in",
+      "start": "0",
+      "end": "2",
+      "track": "fade_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/fadein.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/fade_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/fade_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/fadein.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/fadein.wav",
+     "/home/user/Documents/fade_test.aup3"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_fade_in",
+      "path": "/home/user/Documents/exports/fadein.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:27",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_fade -> {\"summary\": \"Faded in track fade_test from 0 to 2 s.\", \"id\": \"aud-ed7de7\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/fadein.wav (mono).\", \"id\": \"aud-8b0834\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/fade_test.aup3.\", \"id\": \"aud-4506fb\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00006",
+   "deskcraft_folder": "L1_audacity_a1b00006-0006-4000-8000-000000000006.",
+   "deskcraft_id": "a1b00006-0006-4000-8000-000000000006",
+   "level": "L1",
+   "instruction": "Open /home/user/Documents/fade_test.wav in Audacity. Select the last 2 seconds, apply a fade-out effect, export the result as WAV to /home/user/Documents/exports/fadeout.wav, and save the project.",
+   "checker": [
+    "check_audio_fade_out"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "16",
+      "end": "end",
+      "track": "fade_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/fadeout.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/fade_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/fade_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/fadeout.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/fadeout.wav",
+     "/home/user/Documents/fade_test.aup3"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_fade_out",
+      "path": "/home/user/Documents/exports/fadeout.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:27",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_fade -> {\"summary\": \"Faded out track fade_test from 16 to 18 s.\", \"id\": \"aud-ddb24f\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/fadeout.wav (mono).\", \"id\": \"aud-d2909e\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/fade_test.aup3.\", \"id\": \"aud-5d882d\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00007",
+   "deskcraft_folder": "L1_audacity_a1b00007-0007-4000-8000-000000000007.",
+   "deskcraft_id": "a1b00007-0007-4000-8000-000000000007",
+   "level": "L1",
+   "instruction": "This track is a little quiet overall. Open /home/user/Documents/volume_test.wav in Audacity, select all, amplify by +6 dB, export to /home/user/Documents/exports/amplified.wav, and save the project.",
+   "checker": [
+    "check_audio_rms_level",
+    "check_project_file_exists"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "amplify",
+      "value_db": 6
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/amplified.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/volume_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/volume_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/amplified.wav",
+     "/home/user/Documents/volume_test.aup"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/amplified.wav",
+     "/home/user/Documents/volume_test.aup3"
+    ]
+   },
+   "notes": "The project part checks /home/user/Documents/volume_test.aup (Audacity 2's extension); Audacity 3.7.8 saves volume_test.aup3.",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_rms_level",
+      "path": "/home/user/Documents/exports/amplified.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_project_file_exists",
+      "path": "/home/user/Documents/volume_test.aup",
+      "score": 0.0,
+      "error": "no file /home/user/Documents/volume_test.aup",
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:27",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_adjust_volume -> {\"summary\": \"Amplified all tracks by 6 dB.\", \"id\": \"aud-6c19ff\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/amplified.wav (mono).\", \"id\": \"aud-55c8b4\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/volume_test.aup3.\", \"id\": \"aud-7fa57d\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_project_file_exists",
+     "path": "/home/user/Documents/volume_test.aup",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00009",
+   "deskcraft_folder": "L1_audacity_a1b00009-0009-4000-8000-000000000009.",
+   "deskcraft_id": "a1b00009-0009-4000-8000-000000000009",
+   "level": "L1",
+   "instruction": "I need a 22050 Hz version. Open /home/user/Documents/test.wav in Audacity, change the project sample rate to 22050 Hz, export to /home/user/Documents/exports/resampled.wav, and save the project.",
+   "checker": [
+    "check_audio_sample_rate",
+    "check_aup3_project_valid"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/resampled.wav",
+      "sample_rate": 22050
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/resampled.wav",
+     "/home/user/Documents/test.aup"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/resampled.wav",
+     "/home/user/Documents/test.aup3"
+    ]
+   },
+   "notes": "The project part checks test.aup (Audacity 2's extension) and parses it as text XML.",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_sample_rate",
+      "path": "/home/user/Documents/exports/resampled.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_project_valid",
+      "path": "/home/user/Documents/test.aup",
+      "score": 0.0,
+      "error": "no file /home/user/Documents/test.aup",
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:27",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/resampled.wav (mono at 22050 Hz).\", \"id\": \"aud-7358de\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/test.aup3.\", \"id\": \"aud-de62de\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_project_valid",
+     "path": "/home/user/Documents/test.aup",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00010",
+   "deskcraft_folder": "L1_audacity_a1b00010-0010-4000-8000-000000000010.",
+   "deskcraft_id": "a1b00010-0010-4000-8000-000000000010",
+   "level": "L1",
+   "instruction": "In this stereo file, I only want the left channel. Open /home/user/Documents/stereo_test.wav in Audacity, split stereo into two mono tracks, delete the right channel, export only the left channel as mono WAV to /home/user/Documents/exports/left_channel.wav, and save the project.",
+   "checker": [
+    "check_audio_channels",
+    "check_audio_duration",
+    "check_aup_project_saved"
+   ],
+   "status": "partial",
+   "oracle": [
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/left_channel.wav",
+      "channels": 1
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/stereo_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/stereo_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/left_channel.wav",
+     "/home/user/Documents/stereo_test.aup"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/left_channel.wav",
+     "/home/user/Documents/stereo_test.aup3"
+    ]
+   },
+   "notes": "DeskCraft's stereo_test.wav is mono (1 channel, 15 s), so its left channel is the whole file and a mono export is the answer; a truly stereo file would need Split Stereo to Mono, which no tool offers. The project part parses stereo_test.aup (Audacity 2's text XML).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_channels",
+      "path": "/home/user/Documents/exports/left_channel.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/left_channel.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup_project_saved",
+      "path": "/home/user/Documents/stereo_test.aup",
+      "score": 0.0,
+      "error": "no file /home/user/Documents/stereo_test.aup",
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:27",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/left_channel.wav (mono).\", \"id\": \"aud-cb751d\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/stereo_test.aup3.\", \"id\": \"aud-02261e\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup_project_saved",
+     "path": "/home/user/Documents/stereo_test.aup",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format",
+   "partial_why": "the oracle reaches what the checker reads, but not the way the task asks: stereo_test.wav is mono, so a mono export is the left channel; Split Stereo to Mono has no tool, and on a truly stereo file this task would not be solvable"
+  },
+  {
+   "id": "a1b00026",
+   "deskcraft_folder": "L1_audacity_a1b00026-0026-4000-8000-000000000026.",
+   "deskcraft_id": "a1b00026-0026-4000-8000-000000000026",
+   "level": "L1",
+   "instruction": "I want to normalize this clip first. Open /home/user/Documents/volume_test.wav in Audacity, select all, normalize with peak amplitude set to -1.0 dB, export to /home/user/Documents/exports/normalized.wav, and save the project.",
+   "checker": [
+    "check_audio_peak_amplitude",
+    "check_aup3_project_valid"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "normalize_peak",
+      "value_db": -1
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/normalized.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/volume_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/volume_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/normalized.wav",
+     "/home/user/Documents/volume_test.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/normalized.wav",
+     "/home/user/Documents/volume_test.aup3"
+    ]
+   },
+   "notes": "check_aup3_project_valid decodes the .aup3 project document as UTF-8 text XML; Audacity 3 stores it in its binary XML format, so that part cannot pass with a real Audacity 3 project.",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_peak_amplitude",
+      "path": "/home/user/Documents/exports/normalized.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_project_valid",
+      "path": "/home/user/Documents/volume_test.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:27",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_adjust_volume -> {\"summary\": \"Normalized the peak of all tracks to -1 dB.\", \"id\": \"aud-45043b\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/normalized.wav (mono).\", \"id\": \"aud-5d403f\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/volume_test.aup3.\", \"id\": \"aud-01d91e\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_project_valid",
+     "path": "/home/user/Documents/volume_test.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00029",
+   "deskcraft_folder": "L1_audacity_a1b00029-0029-4000-8000-000000000029.",
+   "deskcraft_id": "a1b00029-0029-4000-8000-000000000029",
+   "level": "L1",
+   "instruction": "I need a test tone generated from scratch. Open Audacity without opening any existing file, generate a 5-second sine tone at 440 Hz with amplitude 0.8, export to /home/user/Documents/exports/generated_tone.wav, and save the project.",
+   "checker": [
+    "check_audio_properties"
+   ],
+   "status": "not_solvable",
+   "oracle": [],
+   "files": {
+    "reads": [],
+    "checked": [
+     "/home/user/Documents/exports/generated_tone.wav"
+    ],
+    "writes": []
+   },
+   "notes": "Generating a tone (Generate, Tone) has no tool: the set edits, cleans and exports recorded sound."
+  },
+  {
+   "id": "a1b00011",
+   "deskcraft_folder": "L2_audacity_a1b00011-0011-4000-8000-000000000011.",
+   "deskcraft_id": "a1b00011-0011-4000-8000-000000000011",
+   "level": "L2",
+   "instruction": "I want to remove a short middle section and make the ending smoother. Open /home/user/Documents/speech.wav in Audacity, delete 5.0s to 7.0s, apply fade-out to the last 2 seconds of the edited audio, export to /home/user/Documents/exports/edit_fade.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_fade_out"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "5",
+      "end": "7",
+      "track": "speech"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "8",
+      "end": "end",
+      "track": "speech"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/edit_fade.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/speech.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/speech.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/edit_fade.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/edit_fade.wav",
+     "/home/user/Documents/speech.aup3"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/edit_fade.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_out",
+      "path": "/home/user/Documents/exports/edit_fade.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:28",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Deleted 5 to 7 s on track speech.\", \"id\": \"aud-184d3e\"} | audacity_fade -> {\"summary\": \"Faded out track speech from 8 to 10 s.\", \"id\": \"aud-070194\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/edit_fade.wav (mono).\", \"id\": \"aud-fc8eba\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/speech.aup3.\", \"id\": \"aud-90134b\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00013",
+   "deskcraft_folder": "L2_audacity_a1b00013-0013-4000-8000-000000000013.",
+   "deskcraft_id": "a1b00013-0013-4000-8000-000000000013",
+   "level": "L2",
+   "instruction": "I want to leave a short silent gap in the middle. Open /home/user/Documents/duplicate_test.wav in Audacity, place the cursor at 4.0s, insert 2 seconds of silence, export to /home/user/Documents/exports/mid_silence.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_silence_at",
+    "check_audio_has_content_at",
+    "check_aup3_project_valid"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "insert_silence",
+      "start": "4",
+      "end": "6",
+      "track": "duplicate_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/mid_silence.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/duplicate_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/duplicate_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/duplicate_test.aup3",
+     "/home/user/Documents/exports/mid_silence.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/duplicate_test.aup3",
+     "/home/user/Documents/exports/mid_silence.wav"
+    ]
+   },
+   "notes": "check_aup3_project_valid reads the .aup3 project document as text XML (see a1b00026).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/mid_silence.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_silence_at",
+      "path": "/home/user/Documents/exports/mid_silence.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_has_content_at",
+      "path": "/home/user/Documents/exports/mid_silence.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_project_valid",
+      "path": "/home/user/Documents/duplicate_test.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:28",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Inserted 2 s of silence at 4 s on track duplicate_test.\", \"id\": \"aud-c0c99b\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/mid_silence.wav (mono).\", \"id\": \"aud-9e9332\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/duplicate_test.aup3.\", \"id\": \"aud-a89f96\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_project_valid",
+     "path": "/home/user/Documents/duplicate_test.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00014",
+   "deskcraft_folder": "L2_audacity_a1b00014-0014-4000-8000-000000000014.",
+   "deskcraft_id": "a1b00014-0014-4000-8000-000000000014",
+   "level": "L2",
+   "instruction": "I want to hear how two clips sound together. Open /home/user/Documents/short_test.wav in Audacity, import /home/user/Documents/test.wav as a second track, mix and render to a single track, export to /home/user/Documents/exports/joined.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_has_content_at",
+    "check_project_saved"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_import_audio",
+     "args": {
+      "path": "/home/user/Documents/test.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/joined.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/short_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/short_test.wav",
+     "/home/user/Documents/test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/joined.wav",
+     "/home/user/Documents/short_test.aup"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/joined.wav",
+     "/home/user/Documents/short_test.aup3"
+    ]
+   },
+   "notes": "Mix and Render is what every export does (the tracks are mixed into the file). The project part checks short_test.aup (Audacity 2's extension).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/joined.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_has_content_at",
+      "path": "/home/user/Documents/exports/joined.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_project_saved",
+      "path": "/home/user/Documents/short_test.aup",
+      "score": 0.0,
+      "error": "no file /home/user/Documents/short_test.aup",
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:28",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_import_audio -> {\"summary\": \"Imported test.wav into Audacity as track test.\", \"id\": \"aud-1acd25\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/joined.wav (mono).\", \"id\": \"aud-7b98de\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/short_test.aup3.\", \"id\": \"aud-0fa200\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_project_saved",
+     "path": "/home/user/Documents/short_test.aup",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00015",
+   "deskcraft_folder": "L2_audacity_a1b00015-0015-4000-8000-000000000015.",
+   "deskcraft_id": "a1b00015-0015-4000-8000-000000000015",
+   "level": "L2",
+   "instruction": "This recording has noticeable background noise. Open /home/user/Documents/noisy_recording.wav in Audacity, capture a noise profile from 0.0s to 0.5s, apply noise reduction to the full track, export to /home/user/Documents/exports/cleaned.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_rms_level",
+    "check_aup_project_exists"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_reduce_noise",
+     "args": {
+      "track": "noisy_recording",
+      "noise_start": "0",
+      "noise_end": "0.5"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/cleaned.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/noisy_recording.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/noisy_recording.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/cleaned.wav",
+     "/home/user/Documents/noisy_recording.aup"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/cleaned.wav",
+     "/home/user/Documents/noisy_recording.aup3"
+    ]
+   },
+   "notes": "The project part checks noisy_recording.aup (Audacity 2's extension).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/cleaned.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_rms_level",
+      "path": "/home/user/Documents/exports/cleaned.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup_project_exists",
+      "path": "/home/user/Documents/noisy_recording.aup",
+      "score": 0.0,
+      "error": "no file /home/user/Documents/noisy_recording.aup",
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:28",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_reduce_noise -> {\"summary\": \"Reduced noise on track noisy_recording by 6 dB, with the noise profile from 0 to 0.5 s.\", \"id\": \"aud-738d43\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/cleaned.wav (mono).\", \"id\": \"aud-6bbfd8\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/noisy_recording.aup3.\", \"id\": \"aud-4610eb\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup_project_exists",
+     "path": "/home/user/Documents/noisy_recording.aup",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00017",
+   "deskcraft_folder": "L2_audacity_a1b00017-0017-4000-8000-000000000017.",
+   "deskcraft_id": "a1b00017-0017-4000-8000-000000000017",
+   "level": "L2",
+   "instruction": "I want to mark the structure before further editing. Open /home/user/Documents/label_test.wav in Audacity, add a label track, and place labels Intro, Verse, Chorus, and Outro at 0.0s, 8.0s, 16.0s, and 24.0s, then save as /home/user/Documents/labeled.aup3.",
+   "checker": [
+    "check_aup3_labels"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Intro",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Verse",
+      "start": "8"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Chorus",
+      "start": "16"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Outro",
+      "start": "24"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/labeled.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/label_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/labeled.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/labeled.aup3"
+    ]
+   },
+   "notes": "check_aup3_labels reads the .aup3 project document as text XML (see a1b00026).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_aup3_labels",
+      "path": "/home/user/Documents/labeled.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": null,
+    "audio_score_without_defects": null,
+    "ran": "2026-10-19 23:28",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_add_label -> {\"summary\": \"Added the label 'Intro' at 0 s.\", \"id\": \"aud-9e5a51\"} | audacity_add_label -> {\"summary\": \"Added the label 'Verse' at 8 s.\", \"id\": \"aud-113b70\"} | audacity_add_label -> {\"summary\": \"Added the label 'Chorus' at 16 s.\", \"id\": \"aud-7b6fe1\"} | audacity_add_label -> {\"summary\": \"Added the label 'Outro' at 24 s.\", \"id\": \"aud-ae2b35\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/labeled.aup3.\", \"id\": \"aud-8d146e\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_labels",
+     "path": "/home/user/Documents/labeled.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00019",
+   "deskcraft_folder": "L2_audacity_a1b00019-0019-4000-8000-000000000019.",
+   "deskcraft_id": "a1b00019-0019-4000-8000-000000000019",
+   "level": "L2",
+   "instruction": "I want to keep vocals as reference and mute drums for now. Open /home/user/Documents/vocals.wav in Audacity, import /home/user/Documents/drums.wav, mute the drums track, and save as /home/user/Documents/muted.aup3.",
+   "checker": [
+    "check_aup3_track_count",
+    "check_aup3_track_mute"
+   ],
+   "status": "not_solvable",
+   "oracle": [],
+   "files": {
+    "reads": [
+     "/home/user/Documents/vocals.wav",
+     "/home/user/Documents/drums.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/muted.aup3"
+    ],
+    "writes": []
+   },
+   "notes": "Muting a track (the track's Mute button) has no tool."
+  },
+  {
+   "id": "a1b00020",
+   "deskcraft_folder": "L2_audacity_a1b00020-0020-4000-8000-000000000020.",
+   "deskcraft_id": "a1b00020-0020-4000-8000-000000000020",
+   "level": "L2",
+   "instruction": "I want to keep the useful section, brighten it, and smooth the ending. Open /home/user/Documents/edit_test.wav in Audacity, keep only 3.0s to 9.0s, amplify by +6 dB, apply fade-out to the last 2 seconds, export to /home/user/Documents/exports/trim_amp_fade.wav, and save the project.",
+   "checker": [
+    "check_audio_export",
+    "check_project_saved"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "keep_only",
+      "start": "3",
+      "end": "9",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "amplify",
+      "value_db": 6
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "7",
+      "end": "9",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/trim_amp_fade.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/edit_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/edit_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/edit_test.aup3",
+     "/home/user/Documents/exports/trim_amp_fade.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/edit_test.aup3",
+     "/home/user/Documents/exports/trim_amp_fade.wav"
+    ]
+   },
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_export",
+      "path": "/home/user/Documents/exports/trim_amp_fade.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_project_saved",
+      "path": "/home/user/Documents/edit_test.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:28",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Kept only 3 to 9 s on track edit_test.\", \"id\": \"aud-a67b7e\"} | audacity_adjust_volume -> {\"summary\": \"Amplified all tracks by 6 dB.\", \"id\": \"aud-ef95b3\"} | audacity_fade -> {\"summary\": \"Faded out track edit_test from 7 to 9 s.\", \"id\": \"aud-ebfb63\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/trim_amp_fade.wav (mono).\", \"id\": \"aud-17d6a0\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/edit_test.aup3.\", \"id\": \"aud-f50706\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_project_saved",
+     "path": "/home/user/Documents/edit_test.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00035",
+   "deskcraft_folder": "L2_audacity_a1b00035-0035-4000-8000-000000000035.",
+   "deskcraft_id": "a1b00035-0035-4000-8000-000000000035",
+   "level": "L2",
+   "instruction": "This long recording has two extra sections to remove. Open /home/user/Documents/long_test.wav in Audacity, delete 10s-15s first, then delete 25s-30s on the current timeline, export to /home/user/Documents/exports/double_delete.wav, and save the project.",
+   "checker": [
+    "check_audio_duration"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "10",
+      "end": "15",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "25",
+      "end": "30",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/double_delete.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/long_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/long_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/double_delete.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/double_delete.wav",
+     "/home/user/Documents/long_test.aup3"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/double_delete.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:29",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Deleted 10 to 15 s on track long_test.\", \"id\": \"aud-cf3f5a\"} | audacity_edit_range -> {\"summary\": \"Deleted 25 to 30 s on track long_test.\", \"id\": \"aud-6ce35a\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/double_delete.wav (mono).\", \"id\": \"aud-cb0dda\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/long_test.aup3.\", \"id\": \"aud-5ecc05\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00036",
+   "deskcraft_folder": "L2_audacity_a1b00036-0036-4000-8000-000000000036.",
+   "deskcraft_id": "a1b00036-0036-4000-8000-000000000036",
+   "level": "L2",
+   "instruction": "I want to add a short test tone at the end. Open /home/user/Documents/test.wav in Audacity, place the cursor at the end, generate a 3-second 440 Hz tone, export to /home/user/Documents/exports/with_tone.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_has_content_at"
+   ],
+   "status": "not_solvable",
+   "oracle": [],
+   "files": {
+    "reads": [
+     "/home/user/Documents/test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/with_tone.wav"
+    ],
+    "writes": []
+   },
+   "notes": "Generating a tone (Generate, Tone) has no tool."
+  },
+  {
+   "id": "a1b00037",
+   "deskcraft_folder": "L2_audacity_a1b00037-0037-4000-8000-000000000037.",
+   "deskcraft_id": "a1b00037-0037-4000-8000-000000000037",
+   "level": "L2",
+   "instruction": "I want to set up a two-track project and set levels first. Open /home/user/Documents/vocals.wav in Audacity, import /home/user/Documents/bass.wav, set vocals gain to -2 dB and bass gain to -4 dB, then save as /home/user/Documents/two_track.aup3.",
+   "checker": [
+    "check_aup3_track_count",
+    "check_aup3_track_gain",
+    "check_aup3_track_gain"
+   ],
+   "status": "not_solvable",
+   "oracle": [],
+   "files": {
+    "reads": [
+     "/home/user/Documents/vocals.wav",
+     "/home/user/Documents/bass.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/two_track.aup3"
+    ],
+    "writes": []
+   },
+   "notes": "A track's gain slider (non-destructive track gain) has no tool; amplify changes the samples instead, which the checker's project part does not read."
+  },
+  {
+   "id": "a1b00038",
+   "deskcraft_folder": "L2_audacity_a1b00038-0038-4000-8000-000000000038.",
+   "deskcraft_id": "a1b00038-0038-4000-8000-000000000038",
+   "level": "L2",
+   "instruction": "I only want the usable middle part and also need a lower sample-rate export. Open /home/user/Documents/edit_test.wav in Audacity, trim to 2s-8s, change project sample rate to 22050 Hz, export to /home/user/Documents/exports/trim_resample.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_sample_rate"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "keep_only",
+      "start": "2",
+      "end": "8",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/trim_resample.wav",
+      "sample_rate": 22050
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/edit_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/edit_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/trim_resample.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/edit_test.aup3",
+     "/home/user/Documents/exports/trim_resample.wav"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/trim_resample.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_sample_rate",
+      "path": "/home/user/Documents/exports/trim_resample.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:29",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Kept only 2 to 8 s on track edit_test.\", \"id\": \"aud-3309e6\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/trim_resample.wav (mono at 22050 Hz).\", \"id\": \"aud-c5d06d\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/edit_test.aup3.\", \"id\": \"aud-d19ac9\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00039",
+   "deskcraft_folder": "L2_audacity_a1b00039-0039-4000-8000-000000000039.",
+   "deskcraft_id": "a1b00039-0039-4000-8000-000000000039",
+   "level": "L2",
+   "instruction": "I want a labeled project version and need the drums muted first. Open /home/user/Documents/drums.wav in Audacity, import bass.wav, mute the drums track, add a label track with Beat at 5.0s and Drop at 15.0s, then save as /home/user/Documents/labeled_mix.aup3.",
+   "checker": [
+    "check_aup3_track_mute",
+    "check_aup3_labels"
+   ],
+   "status": "not_solvable",
+   "oracle": [],
+   "files": {
+    "reads": [
+     "/home/user/Documents/drums.wav",
+     "/home/user/Documents/bass.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/labeled_mix.aup3"
+    ],
+    "writes": []
+   },
+   "notes": "Muting a track has no tool."
+  },
+  {
+   "id": "a1b00040",
+   "deskcraft_folder": "L2_audacity_a1b00040-0040-4000-8000-000000000040.",
+   "deskcraft_id": "a1b00040-0040-4000-8000-000000000040",
+   "level": "L2",
+   "instruction": "In this stereo file, I only want the left channel and I want it louder. Open /home/user/Documents/stereo_test.wav in Audacity, split stereo to mono, amplify the left channel by +6 dB, export only the left channel to /home/user/Documents/exports/left_loud.wav, and save the project.",
+   "checker": [
+    "check_audio_channels",
+    "check_audio_rms_vs_original",
+    "check_aup3_project_valid"
+   ],
+   "status": "partial",
+   "oracle": [
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "amplify",
+      "value_db": 6
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/left_loud.wav",
+      "channels": 1
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/stereo_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/stereo_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/left_loud.wav",
+     "/home/user/Documents/stereo_test.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/left_loud.wav",
+     "/home/user/Documents/stereo_test.aup3"
+    ]
+   },
+   "notes": "stereo_test.wav is mono (see a1b00010). check_audio_rms_vs_original needs a reference file the task does not give (expected is null), so that part scores 0 for any answer; check_aup3_project_valid reads text XML.",
+   "checker_defects": [
+    "check_audio_rms_vs_original"
+   ],
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_channels",
+      "path": "/home/user/Documents/exports/left_loud.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_rms_vs_original",
+      "path": "/home/user/Documents/exports/left_loud.wav",
+      "score": 0.0,
+      "error": "TypeError: check_audio_rms_vs_original() missing 1 required positional argument: 'reference_path'",
+      "audio": true
+     },
+     {
+      "func": "check_aup3_project_valid",
+      "path": "/home/user/Documents/stereo_test.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 0.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:29",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_adjust_volume -> {\"summary\": \"Amplified all tracks by 6 dB.\", \"id\": \"aud-346008\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/left_loud.wav (mono).\", \"id\": \"aud-7ddafd\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/stereo_test.aup3.\", \"id\": \"aud-c38e65\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_audio_rms_vs_original",
+     "path": "/home/user/Documents/exports/left_loud.wav",
+     "class": "defective",
+     "why": "the check cannot pass for the instructed result (the task's notes say why)"
+    },
+    {
+     "func": "check_aup3_project_valid",
+     "path": "/home/user/Documents/stereo_test.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_defective_and_project_format",
+   "partial_why": "the oracle reaches what the checker reads, but not the way the task asks: stereo_test.wav is mono, so a mono export is the left channel; Split Stereo to Mono has no tool, and on a truly stereo file this task would not be solvable"
+  },
+  {
+   "id": "a1b00041",
+   "deskcraft_folder": "L2_audacity_a1b00041-0041-4000-8000-000000000041.",
+   "deskcraft_id": "a1b00041-0041-4000-8000-000000000041",
+   "level": "L2",
+   "instruction": "I want a little silence before the audio fades in. Open /home/user/Documents/sample.wav in Audacity, insert 2 seconds of silence at 0.0s, apply fade-in to the first 3 seconds, export to /home/user/Documents/exports/silence_fade.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_silence_at",
+    "check_audio_fade_in",
+    "check_project_file_exists"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "insert_silence",
+      "start": "0",
+      "end": "2",
+      "track": "sample"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "in",
+      "start": "0",
+      "end": "3",
+      "track": "sample"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/silence_fade.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/sample.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/sample.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/silence_fade.wav",
+     "/home/user/Documents/sample.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/silence_fade.wav",
+     "/home/user/Documents/sample.aup3"
+    ]
+   },
+   "notes": "check_audio_fade_in wants the level to rise across the first 3 s in 5 windows, while check_audio_silence_at wants 0 to 1.8 s silent: the inserted silence is digital zero, so the first three windows are equal and the fade-in part cannot pass for the instructed result (measured live: duration and silence pass).",
+   "checker_defects": [
+    "check_audio_fade_in"
+   ],
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/silence_fade.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_silence_at",
+      "path": "/home/user/Documents/exports/silence_fade.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_in",
+      "path": "/home/user/Documents/exports/silence_fade.wav",
+      "score": 0.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_project_file_exists",
+      "path": "/home/user/Documents/sample.aup3",
+      "score": 1.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 0.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:29",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Inserted 2 s of silence at 0 s on track sample.\", \"id\": \"aud-3ff013\"} | audacity_fade -> {\"summary\": \"Faded in track sample from 0 to 3 s.\", \"id\": \"aud-9d03d8\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/silence_fade.wav (mono).\", \"id\": \"aud-99bd30\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/sample.aup3.\", \"id\": \"aud-3c3ccd\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_audio_fade_in",
+     "path": "/home/user/Documents/exports/silence_fade.wav",
+     "class": "defective",
+     "why": "the check cannot pass for the instructed result (the task's notes say why)"
+    }
+   ],
+   "strict": "fail_defective"
+  },
+  {
+   "id": "a1b00023",
+   "deskcraft_folder": "L3_audacity_a1b00023-0023-4000-8000-000000000023.",
+   "deskcraft_id": "a1b00023-0023-4000-8000-000000000023",
+   "level": "L3",
+   "instruction": "There is one unwanted part in this long recording, and I also want a small silent break with smoother edges. Open /home/user/Documents/long_test.wav, delete 40s-50s, insert 5 seconds of silence at 20s, apply fade-in to the first 3 seconds and fade-out to the last 3 seconds, export to /home/user/Documents/exports/complex_edit.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_silence_at",
+    "check_audio_fade_in",
+    "check_audio_fade_out"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "40",
+      "end": "50",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "insert_silence",
+      "start": "20",
+      "end": "25",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "in",
+      "start": "0",
+      "end": "3",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "52",
+      "end": "end",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/complex_edit.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/long_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/long_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/complex_edit.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/complex_edit.wav",
+     "/home/user/Documents/long_test.aup3"
+    ]
+   },
+   "notes": "As instructed the result is 55 s (60 - 10 + 5); the checker expects 52 s, so its duration part fails for the instructed edit.",
+   "checker_defects": [
+    "check_audio_duration"
+   ],
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/complex_edit.wav",
+      "score": 0.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_silence_at",
+      "path": "/home/user/Documents/exports/complex_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_in",
+      "path": "/home/user/Documents/exports/complex_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_out",
+      "path": "/home/user/Documents/exports/complex_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 0.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:29",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Deleted 40 to 50 s on track long_test.\", \"id\": \"aud-ba4a71\"} | audacity_edit_range -> {\"summary\": \"Inserted 5 s of silence at 20 s on track long_test.\", \"id\": \"aud-75bc19\"} | audacity_fade -> {\"summary\": \"Faded in track long_test from 0 to 3 s.\", \"id\": \"aud-18d2b2\"} | audacity_fade -> {\"summary\": \"Faded out track long_test from 52 to 55 s.\", \"id\": \"aud-3052f9\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/complex_edit.wav (mono).\", \"id\": \"aud-729606\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/long_test.aup3.\", \"id\": \"aud-eb62cc\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_audio_duration",
+     "path": "/home/user/Documents/exports/complex_edit.wav",
+     "class": "defective",
+     "why": "the check cannot pass for the instructed result (the task's notes say why)"
+    }
+   ],
+   "strict": "fail_defective"
+  },
+  {
+   "id": "a1b00024",
+   "deskcraft_folder": "L3_audacity_a1b00024-0024-4000-8000-000000000024.",
+   "deskcraft_id": "a1b00024-0024-4000-8000-000000000024",
+   "level": "L3",
+   "instruction": "The background noise is a bit heavy. Open /home/user/Documents/noisy_recording.wav, use 0s-0.5s as a noise sample for reduction, then amplify by +6 dB, apply fade-in to the first 2 seconds and fade-out to the last 2 seconds, export to /home/user/Documents/exports/clean_loud.wav, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_fade_in",
+    "check_audio_fade_out",
+    "check_audio_rms_level"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_reduce_noise",
+     "args": {
+      "track": "noisy_recording",
+      "noise_start": "0",
+      "noise_end": "0.5"
+     }
+    },
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "amplify",
+      "value_db": 6
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "in",
+      "start": "0",
+      "end": "2",
+      "track": "noisy_recording"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "12",
+      "end": "end",
+      "track": "noisy_recording"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/clean_loud.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/noisy_recording.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/noisy_recording.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/clean_loud.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/clean_loud.wav",
+     "/home/user/Documents/noisy_recording.aup3"
+    ]
+   },
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/clean_loud.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_in",
+      "path": "/home/user/Documents/exports/clean_loud.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_out",
+      "path": "/home/user/Documents/exports/clean_loud.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_rms_level",
+      "path": "/home/user/Documents/exports/clean_loud.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:29",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_reduce_noise -> {\"summary\": \"Reduced noise on track noisy_recording by 6 dB, with the noise profile from 0 to 0.5 s.\", \"id\": \"aud-efeb79\"} | audacity_adjust_volume -> {\"summary\": \"Amplified all tracks by 6 dB.\", \"id\": \"aud-889342\"} | audacity_fade -> {\"summary\": \"Faded in track noisy_recording from 0 to 2 s.\", \"id\": \"aud-824c50\"} | audacity_fade -> {\"summary\": \"Faded out track noisy_recording from 12 to 14 s.\", \"id\": \"aud-464e11\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/clean_loud.wav (mono).\", \"id\": \"aud-d66dc4\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/noisy_recording.aup3.\", \"id\": \"aud-e7464d\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00025",
+   "deskcraft_folder": "L3_audacity_a1b00025-0025-4000-8000-000000000025.",
+   "deskcraft_id": "a1b00025-0025-4000-8000-000000000025",
+   "level": "L3",
+   "instruction": "I am organizing this audio structure: remove a small middle section and add markers for later editing. Open /home/user/Documents/complex_sections.wav, delete 15s-18s, add a label track with Part1 at 0.0s, Gap at 7.0s, and End at 14.0s, then export a WAV and also save the project as .aup3.",
+   "checker": [
+    "check_audio_duration",
+    "check_aup3_labels"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "15",
+      "end": "18",
+      "track": "complex_sections"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Part1",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Gap",
+      "start": "7"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "End",
+      "start": "14"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/sections_edit.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/sections.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/complex_sections.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/sections_edit.wav",
+     "/home/user/Documents/sections.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/sections_edit.wav",
+     "/home/user/Documents/sections.aup3"
+    ]
+   },
+   "notes": "check_aup3_labels reads text XML (see a1b00026).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/sections_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_labels",
+      "path": "/home/user/Documents/sections.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:29",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Deleted 15 to 18 s on track complex_sections.\", \"id\": \"aud-26a791\"} | audacity_add_label -> {\"summary\": \"Added the label 'Part1' at 0 s.\", \"id\": \"aud-ac6cdf\"} | audacity_add_label -> {\"summary\": \"Added the label 'Gap' at 7 s.\", \"id\": \"aud-3d5d26\"} | audacity_add_label -> {\"summary\": \"Added the label 'End' at 14 s.\", \"id\": \"aud-e54be4\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/sections_edit.wav (mono).\", \"id\": \"aud-8f827c\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/sections.aup3.\", \"id\": \"aud-a0060c\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_labels",
+     "path": "/home/user/Documents/sections.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00043",
+   "deskcraft_folder": "L3_audacity_a1b00043-0043-4000-8000-000000000043.",
+   "deskcraft_id": "a1b00043-0043-4000-8000-000000000043",
+   "level": "L3",
+   "instruction": "I want a three-track project version that I can keep refining later. Open vocals.wav, import drums.wav and bass.wav, keep vocals at 0 dB, set drums to -4 dB and bass to -2 dB, mute the drums track, add labels Start at 0.0s and Middle at 15.0s, then save as production.aup3.",
+   "checker": [
+    "check_aup3_track_count",
+    "check_aup3_track_mute",
+    "check_aup3_labels",
+    "check_aup3_track_gain",
+    "check_aup3_track_gain",
+    "check_aup3_track_gain"
+   ],
+   "status": "not_solvable",
+   "oracle": [],
+   "files": {
+    "reads": [
+     "/home/user/Documents/vocals.wav",
+     "/home/user/Documents/drums.wav",
+     "/home/user/Documents/bass.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/production.aup3"
+    ],
+    "writes": []
+   },
+   "notes": "Track gain sliders and muting have no tool."
+  },
+  {
+   "id": "a1b00044",
+   "deskcraft_folder": "L3_audacity_a1b00044-0044-4000-8000-000000000044.",
+   "deskcraft_id": "a1b00044-0044-4000-8000-000000000044",
+   "level": "L3",
+   "instruction": "I want to shorten this long audio first and clean up the middle gap as well. Open long_test.wav, trim to the first 30 seconds, delete 10s-15s, insert 3 seconds of silence at 10s, apply fade-in to the first 3 seconds, export as WAV, and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_silence_at",
+    "check_audio_fade_in",
+    "check_aup3_project_valid"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "keep_only",
+      "start": "0",
+      "end": "30",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "10",
+      "end": "15",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "insert_silence",
+      "start": "10",
+      "end": "13",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "in",
+      "start": "0",
+      "end": "3",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/full_edit.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/long_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/long_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/full_edit.wav",
+     "/home/user/Documents/long_test.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/full_edit.wav",
+     "/home/user/Documents/long_test.aup3"
+    ]
+   },
+   "notes": "check_aup3_project_valid reads text XML (see a1b00026).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/full_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_silence_at",
+      "path": "/home/user/Documents/exports/full_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_in",
+      "path": "/home/user/Documents/exports/full_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_project_valid",
+      "path": "/home/user/Documents/long_test.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:30",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Kept only 0 to 30 s on track long_test.\", \"id\": \"aud-f84ab3\"} | audacity_edit_range -> {\"summary\": \"Deleted 10 to 15 s on track long_test.\", \"id\": \"aud-a5b915\"} | audacity_edit_range -> {\"summary\": \"Inserted 3 s of silence at 10 s on track long_test.\", \"id\": \"aud-eaaa95\"} | audacity_fade -> {\"summary\": \"Faded in track long_test from 0 to 3 s.\", \"id\": \"aud-4dcf5b\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/full_edit.wav (mono).\", \"id\": \"aud-f6ec5d\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/long_test.aup3.\", \"id\": \"aud-9e717a\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_project_valid",
+     "path": "/home/user/Documents/long_test.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00047",
+   "deskcraft_folder": "L3_audacity_a1b00047-0047-4000-8000-000000000047.",
+   "deskcraft_id": "a1b00047-0047-4000-8000-000000000047",
+   "level": "L3",
+   "instruction": "I want a quick cleanup pass: unify loudness, keep only the needed part, and output a lower-sample-rate version. Open edit_test.wav, normalize first, trim to 2s-8s, change sample rate to 22050 Hz, apply fade-out to the last 2 seconds, then export WAV and save the project.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_sample_rate",
+    "check_audio_fade_out",
+    "check_audio_peak_amplitude",
+    "check_aup3_project_valid"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_adjust_volume",
+     "args": {
+      "method": "normalize_peak",
+      "value_db": -1
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "keep_only",
+      "start": "2",
+      "end": "8",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "6",
+      "end": "8",
+      "track": "edit_test"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/edit_test.wav",
+      "sample_rate": 22050
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/edit_test.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/edit_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/edit_test.aup3",
+     "/home/user/Documents/edit_test.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/edit_test.aup3",
+     "/home/user/Documents/edit_test.wav"
+    ]
+   },
+   "notes": "The checker reads /home/user/Documents/edit_test.wav, so the export replaces the source file. check_aup3_project_valid reads text XML (see a1b00026).",
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/edit_test.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_sample_rate",
+      "path": "/home/user/Documents/edit_test.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_out",
+      "path": "/home/user/Documents/edit_test.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_peak_amplitude",
+      "path": "/home/user/Documents/edit_test.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_project_valid",
+      "path": "/home/user/Documents/edit_test.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:30",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_adjust_volume -> {\"summary\": \"Normalized the peak of all tracks to -1 dB.\", \"id\": \"aud-a7dd07\"} | audacity_edit_range -> {\"summary\": \"Kept only 2 to 8 s on track edit_test.\", \"id\": \"aud-a1299f\"} | audacity_fade -> {\"summary\": \"Faded out track edit_test from 6 to 8 s.\", \"id\": \"aud-143425\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/edit_test.wav (mono at 22050 Hz).\", \"id\": \"aud-3ab61e\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/edit_test.aup3.\", \"id\": \"aud-2f2b80\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_aup3_project_valid",
+     "path": "/home/user/Documents/edit_test.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_project_format"
+  },
+  {
+   "id": "a1b00049",
+   "deskcraft_folder": "L3_audacity_a1b00049-0049-4000-8000-000000000049.",
+   "deskcraft_id": "a1b00049-0049-4000-8000-000000000049",
+   "level": "L3",
+   "instruction": "I want these two tracks turned into a better mono preview with a little space in the middle and smoother edges. Open vocals.wav, import drums.wav, insert silence as required, apply fade-in and fade-out, mix to mono, export WAV, and save the project.",
+   "checker": [
+    "check_audio_channels",
+    "check_audio_duration",
+    "check_audio_silence_at",
+    "check_audio_fade_in",
+    "check_audio_fade_out"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_import_audio",
+     "args": {
+      "path": "/home/user/Documents/drums.wav"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "insert_silence",
+      "start": "15",
+      "end": "18"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "in",
+      "start": "0",
+      "end": "2"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "31",
+      "end": "end"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/advanced_mix.wav",
+      "channels": 1
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/vocals.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/vocals.wav",
+     "/home/user/Documents/drums.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/advanced_mix.wav"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/advanced_mix.wav",
+     "/home/user/Documents/vocals.aup3"
+    ]
+   },
+   "notes": "Mix to mono is the mono export (channels 1).",
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     {
+      "func": "check_audio_channels",
+      "path": "/home/user/Documents/exports/advanced_mix.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/advanced_mix.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_silence_at",
+      "path": "/home/user/Documents/exports/advanced_mix.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_in",
+      "path": "/home/user/Documents/exports/advanced_mix.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_out",
+      "path": "/home/user/Documents/exports/advanced_mix.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     }
+    ],
+    "audio_score": 1.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:30",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_import_audio -> {\"summary\": \"Imported drums.wav into Audacity as track drums.\", \"id\": \"aud-0d2de6\"} | audacity_edit_range -> {\"summary\": \"Inserted 3 s of silence at 15 s on all tracks.\", \"id\": \"aud-afef99\"} | audacity_fade -> {\"summary\": \"Faded in all tracks from 0 to 2 s.\", \"id\": \"aud-34d938\"} | audacity_fade -> {\"summary\": \"Faded out all tracks from 31 to 33 s.\", \"id\": \"aud-a39d08\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/advanced_mix.wav (mono).\", \"id\": \"aud-2c3e57\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/vocals.aup3.\", \"id\": \"aud-d1a061\"}"
+   },
+   "failing_checks": [],
+   "strict": "pass"
+  },
+  {
+   "id": "a1b00050",
+   "deskcraft_folder": "L3_audacity_a1b00050-0050-4000-8000-000000000050.",
+   "deskcraft_id": "a1b00050-0050-4000-8000-000000000050",
+   "level": "L3",
+   "instruction": "I want this long audio organized into a deliverable version that is still easy to revise later. Open long_test.wav, delete two unnecessary sections, add 5 seconds of silence at the end, apply fade-in to the first 3 seconds and fade-out to the last 3 seconds, add labels Begin, Gap, and Silence, then export WAV and save the project as .aup3.",
+   "checker": [
+    "check_audio_duration",
+    "check_audio_fade_in",
+    "check_audio_fade_out",
+    "check_audio_silence_at",
+    "check_aup3_labels"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "10",
+      "end": "15",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "delete",
+      "start": "30",
+      "end": "40",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_edit_range",
+     "args": {
+      "action": "insert_silence",
+      "start": "45",
+      "end": "50",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "in",
+      "start": "0",
+      "end": "3",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_fade",
+     "args": {
+      "direction": "out",
+      "start": "42",
+      "end": "45",
+      "track": "long_test"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Begin",
+      "start": "0"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Gap",
+      "start": "15"
+     }
+    },
+    {
+     "tool": "audacity_add_label",
+     "args": {
+      "text": "Silence",
+      "start": "45"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/exports/extended_edit.wav"
+     }
+    },
+    {
+     "tool": "audacity_export_audio",
+     "args": {
+      "path": "/home/user/Documents/extended.aup3"
+     }
+    }
+   ],
+   "files": {
+    "reads": [
+     "/home/user/Documents/long_test.wav"
+    ],
+    "checked": [
+     "/home/user/Documents/exports/extended_edit.wav",
+     "/home/user/Documents/extended.aup3"
+    ],
+    "writes": [
+     "/home/user/Documents/exports/extended_edit.wav",
+     "/home/user/Documents/extended.aup3"
+    ]
+   },
+   "notes": "The checks contradict each other: silence from 45 to 49 s in a 50 s file and a fade-out over the file's last 3 s (rising-then-falling level cannot be measured on silence); the oracle fades the last 3 s of sound. check_aup3_labels reads text XML (see a1b00026).",
+   "checker_defects": [
+    "check_audio_fade_out"
+   ],
+   "verified": {
+    "score": 0.0,
+    "scores": [
+     {
+      "func": "check_audio_duration",
+      "path": "/home/user/Documents/exports/extended_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_in",
+      "path": "/home/user/Documents/exports/extended_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_fade_out",
+      "path": "/home/user/Documents/exports/extended_edit.wav",
+      "score": 0.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_audio_silence_at",
+      "path": "/home/user/Documents/exports/extended_edit.wav",
+      "score": 1.0,
+      "error": null,
+      "audio": true
+     },
+     {
+      "func": "check_aup3_labels",
+      "path": "/home/user/Documents/extended.aup3",
+      "score": 0.0,
+      "error": null,
+      "audio": false
+     }
+    ],
+    "audio_score": 0.0,
+    "audio_score_without_defects": 1.0,
+    "ran": "2026-10-19 23:30",
+    "env": "B08 VM slot 24 (cuw: Audacity 3.7.8, GNOME, 1920x1080), DeskCraft's own evaluator.py",
+    "details": "audacity_edit_range -> {\"summary\": \"Deleted 10 to 15 s on track long_test.\", \"id\": \"aud-f1201c\"} | audacity_edit_range -> {\"summary\": \"Deleted 30 to 40 s on track long_test.\", \"id\": \"aud-9f2761\"} | audacity_edit_range -> {\"summary\": \"Inserted 5 s of silence at 45 s on track long_test.\", \"id\": \"aud-9103fd\"} | audacity_fade -> {\"summary\": \"Faded in track long_test from 0 to 3 s.\", \"id\": \"aud-1285f3\"} | audacity_fade -> {\"summary\": \"Faded out track long_test from 42 to 45 s.\", \"id\": \"aud-fc2d1e\"} | audacity_add_label -> {\"summary\": \"Added the label 'Begin' at 0 s.\", \"id\": \"aud-94d17b\"} | audacity_add_label -> {\"summary\": \"Added the label 'Gap' at 15 s.\", \"id\": \"aud-af34fe\"} | audacity_add_label -> {\"summary\": \"Added the label 'Silence' at 45 s.\", \"id\": \"aud-f1dd13\"} | audacity_export_audio -> {\"summary\": \"Exported the project's audio to /home/user/Documents/exports/extended_edit.wav (mono).\", \"id\": \"aud-82e5bb\"} | audacity_export_audio -> {\"summary\": \"Saved the Audacity project as /home/user/Documents/extended.aup3.\", \"id\": \"aud-313444\"}"
+   },
+   "failing_checks": [
+    {
+     "func": "check_audio_fade_out",
+     "path": "/home/user/Documents/exports/extended_edit.wav",
+     "class": "defective",
+     "why": "the check cannot pass for the instructed result (the task's notes say why)"
+    },
+    {
+     "func": "check_aup3_labels",
+     "path": "/home/user/Documents/extended.aup3",
+     "class": "project_format",
+     "why": "a project-file check: it asks for Audacity 2's .aup file or reads the .aup3 project document as text XML, while Audacity 3.7.8 writes .aup3 with a binary project document, so no real Audacity 3 project can pass it"
+    }
+   ],
+   "strict": "fail_defective_and_project_format"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "tool_request_16k.wav": {
+  "text": "Please bring the Audacity window to the front.",
+  "voice": "af_heart",
+  "seconds": 2.95
+ },
+ "delegate_request_16k.wav": {
+  "text": "Please import the voice-over file from the Studio folder into Audacity for me.",
+  "voice": "af_heart",
+  "seconds": 5.33
+ },
+ "delegate_request_general_16k.wav": {
+  "text": "Can you look up tomorrow's weather forecast for Paris for me?",
+  "voice": "af_heart",
+  "seconds": 3.77
+ },
+ "delegate_request_research_16k.wav": {
+  "text": "Please search the web for the three best rated Italian restaurants in Boston and write me a short comparison of them.",
+  "voice": "af_heart",
+  "seconds": 7.28
+ },
+ "delegate_request_code_16k.wav": {
+  "text": "Write me a Python script that renames every photo in my Downloads folder by the date it was taken.",
+  "voice": "af_heart",
+  "seconds": 6.35
+ }
+}

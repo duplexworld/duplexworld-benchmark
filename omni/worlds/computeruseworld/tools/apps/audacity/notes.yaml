@@ -1,0 +1,43 @@
+#audacity tool notes for docs/TOOLS.md
+modelled_on: >-
+  Audacity-MCP (xDarkzx, Apache 2.0, 144 tools over mod-script-pipe on Audacity 3; tool names checked in the clone
+  var/tmp/actionspace/media/xDarkzx_Audacity-MCP, 2026-10-19) and Audacity's own scripting
+  reference (Select, Import2, Export2, SaveProject2 and each effect by its scripting id), narrowed to one tool per
+  editing verb of a voice-over clean-up. Audacity-MCP selects first (select_region) and then runs one tool per menu
+  command; ours take the track and the times in the same call, so one call is one undo step. Every tool runs the menu
+  command or effect a person would pick, live in the Audacity on screen (effects through a one-line macro); results
+  are receipts. Unlike Audacity-MCP there are no analyze, get or transcription tools: the agent reads the waveform,
+  the track names and the timeline from the screen. Audacity-MCP passes Reduction, Sensitivity and Smoothing to
+  NoiseReduction, but Audacity 3.7.8 lists no parameters for that command (GetInfo Commands), so ours sets the amount
+  in the Noise Reduction window itself. Survey: E2.
+tools:
+  audacity_import_audio: "Audacity-MCP project_import_audio; Audacity File, Import, Audio (Import2)"
+  audacity_edit_range: "Audacity-MCP select_region with edit_delete, edit_silence and edit_trim; insert silence has no Audacity-MCP tool (Audacity's Generate, Silence and Edit, Clip Boundaries, Split with the clips moved)"
+  audacity_adjust_volume: "Audacity-MCP effect_amplify, normalize and loudness_normalize; Audacity Effect, Volume and Compression"
+  audacity_fade: "Audacity-MCP effect_fade_in and effect_fade_out; Audacity Effect, Fading"
+  audacity_reduce_noise: "Audacity-MCP get_noise_profile then noise_reduction (noise_reduction_db 0 to 48, as our reduction_db); Audacity Effect, Noise Removal and Repair, Noise Reduction"
+  audacity_truncate_silence: "Audacity-MCP truncate_silence; Audacity Effect, Special, Truncate Silence"
+  audacity_add_label: "Audacity-MCP label_add_at and track_add_label; Audacity Edit, Labels, Add Label at Selection, then the label's text (SetLabel)"
+  audacity_export_audio: "Audacity-MCP project_export_audio and project_save_as; Audacity File, Export Audio (Export2) and File, Save Project As (SaveProject2)"
+  audacity_play: "Audacity Transport, Play/Stop (DefaultPlayStop over the pipe; Audacity 3.7.8 has no Play or PlayStop id) after Select of the stretch; added 2026-10-21 so an editing task can involve listening (contract amendment: <app>_play for an app whose content is sound or video); the sound goes to the VM's Pulse sink, the desktop audio tap carries it to the agent"
+  audacity_properties: "Audacity's project title and track headers (GetInfo Tracks over the pipe, the project file Audacity holds open); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front.
+    "never": the tool acts through the scripting pipe and the window in front stays in front.
+  audacity_import_audio: never
+  audacity_edit_range: never
+  audacity_adjust_volume: never
+  audacity_fade: never
+  audacity_reduce_noise: >-
+    sometimes: from the second call in an Audacity session (or with another reduction_db), Audacity's window is
+    raised for about a second while its Noise Reduction window opens by its shortcut (the key is pressed only after
+    Audacity is checked to be in front, else the call is refused with nothing changed); the window that was in front
+    then gets the front back
+  audacity_truncate_silence: never
+  audacity_add_label: never
+  audacity_export_audio: never
+  audacity_play: >-
+    never: the tool acts through the scripting pipe and the window in front stays in front; it only moves the
+    selection to the stretch played
+  audacity_properties: never

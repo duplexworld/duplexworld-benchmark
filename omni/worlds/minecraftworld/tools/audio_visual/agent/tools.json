@@ -1,0 +1,28 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "zoom",
+   "description": "A close-up read of part of the latest frame of the player's screen, for slots too small to read.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "region": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[x0,y0,x1,y1] as fractions of the frame from the top left."
+     }
+    },
+    "required": [
+     "region"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

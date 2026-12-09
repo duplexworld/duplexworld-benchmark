@@ -1,0 +1,1036 @@
+{
+"catalog": {
+"commands": {
+"AdjustableFade": {
+"curve": "double",
+"gain0": "double",
+"gain1": "double",
+"preset": [
+"None",
+"LinearIn",
+"LinearOut",
+"ExponentialIn",
+"ExponentialOut",
+"LogarithmicIn",
+"LogarithmicOut",
+"RoundedIn",
+"RoundedOut",
+"CosineIn",
+"CosineOut",
+"SCurveIn",
+"SCurveOut"
+],
+"type": [
+"Up",
+"Down",
+"SCurveUp",
+"SCurveDown"
+],
+"units": [
+"Percent",
+"dB"
+]
+},
+"Amplify": {
+"AllowClipping": "bool",
+"Ratio": "float"
+},
+"AutoDuck": {
+"DuckAmountDb": "double",
+"InnerFadeDownLen": "double",
+"InnerFadeUpLen": "double",
+"MaximumPause": "double",
+"OuterFadeDownLen": "double",
+"OuterFadeUpLen": "double",
+"ThresholdDb": "double"
+},
+"BassAndTreble": {
+"Bass": "double",
+"Gain": "double",
+"Link Sliders": "bool",
+"Treble": "double"
+},
+"BeatFinder": {
+"thresval": "int"
+},
+"ChangePitch": {
+"Percentage": "double",
+"SBSMS": "bool"
+},
+"ChangeSpeed": {
+"Percentage": "double"
+},
+"ChangeTempo": {
+"Percentage": "double",
+"SBSMS": "bool"
+},
+"Chirp": {
+"EndAmp": "double",
+"EndFreq": "double",
+"Interpolation": [
+"Linear",
+"Logarithmic"
+],
+"StartAmp": "double",
+"StartFreq": "double",
+"Waveform": [
+"Sine",
+"Square",
+"Sawtooth",
+"Square, no alias"
+]
+},
+"ClickRemoval": {
+"Threshold": "int",
+"Width": "int"
+},
+"ClipFix": {
+"gain": "double",
+"threshold": "double"
+},
+"CompareAudio": {
+"Threshold": "float"
+},
+"Compressor": {
+"AttackTime": "double",
+"NoiseFloor": "double",
+"Normalize": "bool",
+"Ratio": "double",
+"ReleaseTime": "double",
+"Threshold": "double",
+"UsePeak": "bool"
+},
+"CrossfadeClips": {},
+"CrossfadeTracks": {
+"curve": "double",
+"direction": [
+"Automatic",
+"OutIn",
+"InOut"
+],
+"type": [
+"ConstantGain",
+"ConstantPower1",
+"ConstantPower2",
+"CustomCurve"
+]
+},
+"Delay": {
+"constrain": [
+"Yes",
+"No"
+],
+"delay": "double",
+"delay-type": [
+"Regular",
+"BouncingBall",
+"ReverseBouncingBall"
+],
+"dgain": "double",
+"number": "int",
+"pitch-type": [
+"PitchTempo",
+"LQPitchShift"
+],
+"shift": "double"
+},
+"Distortion": {
+"DC Block": "bool",
+"Noise Floor": "double",
+"Parameter 1": "double",
+"Parameter 2": "double",
+"Repeats": "int",
+"Threshold dB": "double",
+"Type": [
+"Hard Clipping",
+"Soft Clipping",
+"Soft Overdrive",
+"Medium Overdrive",
+"Hard Overdrive",
+"Cubic Curve (odd harmonics)",
+"Even Harmonics",
+"Expand and Compress",
+"Leveller",
+"Rectifier Distortion",
+"Hard Limiter 1413"
+]
+},
+"Drag": {
+"FromX": "double",
+"FromY": "double",
+"Id": "int",
+"RelativeTo": [
+"Panel",
+"App",
+"Track0",
+"Track1"
+],
+"ToX": "double",
+"ToY": "double",
+"Window": "string"
+},
+"DtmfTones": {
+"Amplitude": "double",
+"Duty Cycle": "double",
+"Sequence": "string"
+},
+"Echo": {
+"Decay": "float",
+"Delay": "float"
+},
+"Export2": {
+"Filename": "string",
+"NumChannels": "int"
+},
+"FadeIn": {},
+"FadeOut": {},
+"FilterCurve": {
+"FilterLength": "size_t",
+"InterpolateLin": "bool",
+"InterpolationMethod": [
+"B-spline",
+"Cosine",
+"Cubic"
+],
+"f0": "double",
+"v0": "double"
+},
+"FindClipping": {
+"Duty Cycle End": "int",
+"Duty Cycle Start": "int"
+},
+"GetInfo": {
+"Format": [
+"JSON",
+"LISP",
+"Brief"
+],
+"Type": [
+"Commands",
+"Menus",
+"Preferences",
+"Tracks",
+"Clips",
+"Envelopes",
+"Labels",
+"Boxes"
+]
+},
+"GetPreference": {
+"Name": "string"
+},
+"GraphicEq": {
+"FilterLength": "size_t",
+"InterpolateLin": "bool",
+"InterpolationMethod": [
+"B-spline",
+"Cosine",
+"Cubic"
+],
+"f0": "double",
+"v0": "double"
+},
+"Help": {
+"Command": "string",
+"Format": [
+"JSON",
+"LISP",
+"Brief"
+]
+},
+"High-passFilter": {
+"frequency": "double",
+"rolloff": [
+"dB6",
+"dB12",
+"dB24",
+"dB36",
+"dB48"
+]
+},
+"Import2": {
+"Filename": "string"
+},
+"Invert": {},
+"Limiter": {
+"gain-L": "double",
+"gain-R": "double",
+"hold": "double",
+"makeup": [
+"No",
+"Yes"
+],
+"thresh": "double",
+"type": [
+"SoftLimit",
+"HardLimit",
+"SoftClip",
+"HardClip"
+]
+},
+"LoudnessNormalization": {
+"DualMono": "bool",
+"LUFSLevel": "double",
+"NormalizeTo": "int",
+"RMSLevel": "double",
+"StereoIndependent": "bool"
+},
+"Low-passFilter": {
+"frequency": "double",
+"rolloff": [
+"dB6",
+"dB12",
+"dB24",
+"dB36",
+"dB48"
+]
+},
+"Message": {
+"Text": "string"
+},
+"Noise": {
+"Amplitude": "double",
+"Type": [
+"White",
+"Pink",
+"Brownian"
+]
+},
+"NoiseGate": {
+"attack": "double",
+"gate-freq": "double",
+"level-reduction": "double",
+"low-cut": [
+"No",
+"10Hz",
+"20Hz"
+],
+"mode": [
+"Gate",
+"Analyze"
+],
+"stereo-link": [
+"LinkStereo",
+"DoNotLink"
+],
+"threshold": "double"
+},
+"NoiseReduction": {},
+"Normalize": {
+"ApplyGain": "bool",
+"PeakLevel": "double",
+"RemoveDcOffset": "bool",
+"StereoIndependent": "bool"
+},
+"NotchFilter": {
+"frequency": "double",
+"q": "double"
+},
+"NyquistPlug-inInstaller": {
+"files": "string",
+"overwrite": [
+"Disallow",
+"Allow"
+]
+},
+"NyquistPrompt": {
+"Command": "string",
+"Parameters": "string",
+"Version": "int"
+},
+"OpenProject2": {
+"AddToHistory": "bool",
+"Filename": "string"
+},
+"Paulstretch": {
+"Stretch Factor": "float",
+"Time Resolution": "float"
+},
+"Phaser": {
+"Depth": "int",
+"DryWet": "int",
+"Feedback": "int",
+"Freq": "double",
+"Gain": "double",
+"Phase": "double",
+"Stages": "int"
+},
+"Pluck": {
+"dur": "double",
+"fade": [
+"Abrupt",
+"Gradual"
+],
+"pitch": "int"
+},
+"RegularIntervalLabels": {
+"adjust": [
+"No",
+"Yes"
+],
+"firstnum": "int",
+"interval": "double",
+"labeltext": "string",
+"mode": [
+"Both",
+"Number",
+"Interval"
+],
+"region": "double",
+"totalnum": "int",
+"verbose": [
+"Details",
+"Warnings",
+"None"
+],
+"zeros": [
+"TextOnly",
+"OneBefore",
+"TwoBefore",
+"ThreeBefore",
+"OneAfter",
+"TwoAfter",
+"ThreeAfter"
+]
+},
+"Repair": {},
+"Repeat": {
+"Count": "int"
+},
+"Reverb": {
+"Delay": "double",
+"DryGain": "double",
+"HfDamping": "double",
+"Reverberance": "double",
+"RoomSize": "double",
+"StereoWidth": "double",
+"ToneHigh": "double",
+"ToneLow": "double",
+"WetGain": "double",
+"WetOnly": "bool"
+},
+"Reverse": {},
+"RhythmTrack": {
+"bars": "int",
+"click-track-dur": "double",
+"click-type": [
+"Metronome",
+"Ping (short)",
+"Ping (long)",
+"Cowbell",
+"ResonantNoise",
+"NoiseClick",
+"Drip (short)",
+"Drip (long)"
+],
+"high": "int",
+"low": "int",
+"offset": "double",
+"swing": "double",
+"tempo": "double",
+"timesig": "int"
+},
+"RissetDrum": {
+"bw": "double",
+"cf": "double",
+"decay": "double",
+"freq": "double",
+"gain": "double",
+"noise": "double"
+},
+"SampleDataExport": {
+"channel-layout": [
+"SameLine",
+"Alternate",
+"LFirst"
+],
+"fileformat": [
+"None",
+"Count",
+"Time"
+],
+"filename": "string",
+"header": [
+"None",
+"Minimal",
+"Standard",
+"All"
+],
+"messages": [
+"Yes",
+"Errors",
+"None"
+],
+"number": "int",
+"optext": "string",
+"units": [
+"dB",
+"Linear"
+]
+},
+"SampleDataImport": {
+"bad-data": [
+"ThrowError",
+"ReadAsZero"
+],
+"filename": "string"
+},
+"SaveProject2": {
+"AddToHistory": "bool",
+"Compress": "bool",
+"Filename": "string"
+},
+"Screenshot": {
+"Background": [
+"Blue",
+"White",
+"None"
+],
+"CaptureWhat": [
+"Window",
+"FullWindow",
+"WindowPlus",
+"Fullscreen",
+"Toolbars",
+"Effects",
+"Scriptables",
+"Preferences",
+"Selectionbar",
+"SpectralSelection",
+"Timer",
+"Tools",
+"Transport",
+"Mixer",
+"Meter",
+"PlayMeter",
+"RecordMeter",
+"Edit",
+"Device",
+"Scrub",
+"Play-at-Speed",
+"Trackpanel",
+"Ruler",
+"Tracks",
+"FirstTrack",
+"FirstTwoTracks",
+"FirstThreeTracks",
+"FirstFourTracks",
+"SecondTrack",
+"TracksPlus",
+"FirstTrackPlus",
+"AllTracks",
+"AllTracksPlus"
+],
+"Path": "string",
+"ToTop": "bool"
+},
+"Select": {
+"End": "double",
+"High": "double",
+"Low": "double",
+"Mode": [
+"Set",
+"Add",
+"Remove"
+],
+"RelativeTo": [
+"ProjectStart",
+"Project",
+"ProjectEnd",
+"SelectionStart",
+"Selection",
+"SelectionEnd"
+],
+"Start": "double",
+"Track": "double",
+"TrackCount": "double"
+},
+"SelectFrequencies": {
+"High": "double",
+"Low": "double"
+},
+"SelectTime": {
+"End": "double",
+"RelativeTo": [
+"ProjectStart",
+"Project",
+"ProjectEnd",
+"SelectionStart",
+"Selection",
+"SelectionEnd"
+],
+"Start": "double"
+},
+"SelectTracks": {
+"Mode": [
+"Set",
+"Add",
+"Remove"
+],
+"Track": "double",
+"TrackCount": "double"
+},
+"SetClip": {
+"At": "double",
+"Color": [
+"Color0",
+"Color1",
+"Color2",
+"Color3"
+],
+"Start": "double"
+},
+"SetEnvelope": {
+"Delete": "bool",
+"Time": "double",
+"Value": "double"
+},
+"SetLabel": {
+"End": "double",
+"Label": "int",
+"Selected": "bool",
+"Start": "double",
+"Text": "string"
+},
+"SetPreference": {
+"Name": "string",
+"Reload": "bool",
+"Value": "string"
+},
+"SetProject": {
+"Height": "int",
+"Name": "string",
+"Rate": "double",
+"Width": "int",
+"X": "int",
+"Y": "int"
+},
+"SetTrack": {
+"Color": [
+"Color0",
+"Color1",
+"Color2",
+"Color3"
+],
+"Display": [
+"Waveform",
+"Spectrogram"
+],
+"Focused": "bool",
+"Gain": "double",
+"GrayScale": "bool",
+"Height": "int",
+"Mute": "bool",
+"Name": "string",
+"Pan": "double",
+"Scale": [
+"Linear",
+"dB"
+],
+"Selected": "bool",
+"Solo": "bool",
+"SpecPrefs": "bool",
+"SpectralSel": "bool",
+"VZoom": [
+"Reset",
+"Times2",
+"HalfWave"
+],
+"VZoomHigh": "double",
+"VZoomLow": "double"
+},
+"SetTrackAudio": {
+"Gain": "double",
+"Mute": "bool",
+"Pan": "double",
+"Solo": "bool"
+},
+"SetTrackStatus": {
+"Focused": "bool",
+"Name": "string",
+"Selected": "bool"
+},
+"SetTrackVisuals": {
+"Color": [
+"Color0",
+"Color1",
+"Color2",
+"Color3"
+],
+"Display": [
+"Waveform",
+"Spectrogram"
+],
+"GrayScale": "bool",
+"Height": "int",
+"Scale": [
+"Linear",
+"dB"
+],
+"SpecPrefs": "bool",
+"SpectralSel": "bool",
+"VZoom": [
+"Reset",
+"Times2",
+"HalfWave"
+],
+"VZoomHigh": "double",
+"VZoomLow": "double"
+},
+"Silence": {},
+"SilenceFinder": {
+"label-position": "double",
+"min-silence": "double",
+"threshold": "double"
+},
+"SoundFinder": {
+"finallabel": "int",
+"labelafterdur": "double",
+"labelbeforedur": "double",
+"sil-dur": "double",
+"sil-lev": "double"
+},
+"SpectralDelete": {},
+"SpectralEditMultiTool": {},
+"SpectralEditParametricEq": {
+"control-gain": "double"
+},
+"SpectralEditShelves": {
+"control-gain": "double"
+},
+"StereoToMono": {},
+"StudioFadeOut": {},
+"Tone": {
+"Amplitude": "double",
+"Frequency": "double",
+"Interpolation": [
+"Linear",
+"Logarithmic"
+],
+"Waveform": [
+"Sine",
+"Square",
+"Sawtooth",
+"Square, no alias"
+]
+},
+"Tremolo": {
+"lfo": "double",
+"phase": "int",
+"wave": [
+"Sine",
+"Triangle",
+"Sawtooth",
+"InverseSawtooth",
+"Square"
+],
+"wet": "int"
+},
+"TruncateSilence": {
+"Action": [
+"Truncate Detected Silence",
+"Compress Excess Silence"
+],
+"Compress": "double",
+"Independent": "bool",
+"Minimum": "double",
+"Threshold": "double",
+"Truncate": "double"
+},
+"VocalReductionAndIsolation": {
+"action": [
+"RemoveToMono",
+"Remove",
+"Isolate",
+"IsolateInvert",
+"RemoveCenterToMono",
+"RemoveCenter",
+"IsolateCenter",
+"IsolateCenterInvert",
+"Analyze"
+],
+"high-transition": "double",
+"low-transition": "double",
+"strength": "double"
+},
+"Vocoder": {
+"bands": "int",
+"dst": "double",
+"mst": [
+"BothChannels",
+"RightOnly"
+],
+"noise-vl": "double",
+"radar-f": "double",
+"radar-vl": "double",
+"track-vl": "double"
+},
+"Wahwah": {
+"Depth": "int",
+"Freq": "double",
+"Gain": "double",
+"Offset": "int",
+"Phase": "double",
+"Resonance": "double"
+}
+},
+"getinfo_types": [
+"Commands",
+"Menus",
+"Preferences",
+"Tracks",
+"Clips",
+"Envelopes",
+"Labels",
+"Boxes"
+],
+"menus": [
+"About",
+"AddLabel",
+"AddLabelPlaying",
+"Adjustable Fade...",
+"AdvancedVZoom",
+"Align_EndToEnd",
+"Align_EndToSelEnd",
+"Align_EndToSelStart",
+"Align_StartToSelEnd",
+"Align_StartToSelStart",
+"Align_StartToZero",
+"Align_Together",
+"Amplify...",
+"ApplyMacrosPalette",
+"Auto Duck...",
+"Bass and Treble...",
+"Beat Finder...",
+"Benchmark",
+"Change Pitch...",
+"Change Speed...",
+"Change Tempo...",
+"CheckDeps",
+"Chirp...",
+"Click Removal...",
+"Clip Fix...",
+"Close",
+"CollapseAllTracks",
+"Compressor...",
+"ConfigReset",
+"ContrastAnalyser",
+"Copy",
+"CopyLabels",
+"CrashReport",
+"Crossfade Clips",
+"Crossfade Tracks...",
+"CursNextClipBoundary",
+"CursPrevClipBoundary",
+"CursProjectEnd",
+"CursProjectStart",
+"CursSelEnd",
+"CursSelStart",
+"CursTrackEnd",
+"CursTrackStart",
+"Cut",
+"CutLabels",
+"DTMF Tones...",
+"Delay...",
+"Delete",
+"DeleteLabels",
+"DeviceInfo",
+"Disjoin",
+"DisjoinLabels",
+"Distortion...",
+"Duplicate",
+"Echo...",
+"EditLabels",
+"EditMetaData",
+"Exit",
+"ExpandAllTracks",
+"Export",
+"ExportLabels",
+"ExportMIDI",
+"ExportMp3",
+"ExportMultiple",
+"ExportOgg",
+"ExportSel",
+"ExportWav",
+"Fade In",
+"Fade Out",
+"FancyScreenshot",
+"Filter Curve...",
+"Find Clipping...",
+"FitInWindow",
+"FitV",
+"Graphic EQ...",
+"High-Pass Filter...",
+"ImportAudio",
+"ImportLabels",
+"ImportMIDI",
+"ImportRaw",
+"Invert",
+"Join",
+"JoinLabels",
+"Karaoke",
+"Limiter...",
+"LockPlayRegion",
+"Log",
+"Loudness Normalization...",
+"Low-Pass Filter...",
+"ManageAnalyzers",
+"ManageEffects",
+"ManageGenerators",
+"ManageMacros",
+"ManageTools",
+"Manual",
+"MidiDeviceInfo",
+"MixAndRender",
+"MixAndRenderToNewTrack",
+"MixerBoard",
+"MoveSelectionWithTracks",
+"MuteAllTracks",
+"MuteTracks",
+"New",
+"NewLabelTrack",
+"NewMonoTrack",
+"NewStereoTrack",
+"NewTimeTrack",
+"NextHigherPeakFrequency",
+"NextLowerPeakFrequency",
+"Noise Gate...",
+"Noise Reduction...",
+"Noise...",
+"Normalize...",
+"Notch Filter...",
+"Nyquist Plug-in Installer...",
+"Nyquist Prompt...",
+"Open",
+"Overdub",
+"PageSetup",
+"PanCenter",
+"PanLeft",
+"PanRight",
+"Paste",
+"PasteNewLabel",
+"Paulstretch...",
+"Pause",
+"Phaser...",
+"PinnedHead",
+"PlayLooped",
+"PlayStop",
+"PlayStopSelect",
+"PlotSpectrum",
+"Pluck...",
+"Preferences",
+"Print",
+"PunchAndRoll",
+"QuickHelp",
+"Record1stChoice",
+"Record2ndChoice",
+"Redo",
+"Regular Interval Labels...",
+"RemoveTracks",
+"Repair",
+"Repeat...",
+"RepeatLastEffect",
+"Resample",
+"RescanDevices",
+"ResetToolbars",
+"Reverb...",
+"Reverse",
+"Rhythm Track...",
+"Risset Drum...",
+"SWPlaythrough",
+"Sample Data Export...",
+"Sample Data Import...",
+"Save",
+"SaveAs",
+"SaveCompressed",
+"SaveCopy",
+"Scrub",
+"Seek",
+"SelAllTracks",
+"SelCursorStoredCursor",
+"SelCursorToNextClipBoundary",
+"SelCursorToTrackEnd",
+"SelNextClip",
+"SelPrevClip",
+"SelPrevClipBoundaryToCursor",
+"SelRestore",
+"SelSave",
+"SelSyncLockTracks",
+"SelTrackStartToCursor",
+"SelTrackStartToEnd",
+"SelectAll",
+"SelectNone",
+"SetLeftSelection",
+"SetRightSelection",
+"ShowClipping",
+"ShowDeviceTB",
+"ShowEditTB",
+"ShowExtraMenus",
+"ShowMixerTB",
+"ShowPlayMeterTB",
+"ShowRecordMeterTB",
+"ShowScrubbingTB",
+"ShowSelectionTB",
+"ShowSpectralSelectionTB",
+"ShowTimeTB",
+"ShowToolsTB",
+"ShowTranscriptionTB",
+"ShowTransportTB",
+"Silence",
+"Silence Finder...",
+"Silence...",
+"SilenceLabels",
+"SkipSelEnd",
+"SkipSelStart",
+"SortByName",
+"SortByTime",
+"Sound Finder...",
+"SoundActivation",
+"SoundActivationLevel",
+"Spectral Delete",
+"Spectral edit multi tool",
+"Spectral edit parametric EQ...",
+"Spectral edit shelves...",
+"Split",
+"SplitCut",
+"SplitCutLabels",
+"SplitDelete",
+"SplitDeleteLabels",
+"SplitLabels",
+"SplitNew",
+"Stereo to Mono",
+"StoreCursorPosition",
+"Studio Fade Out",
+"SyncLock",
+"TimerRecord",
+"ToggleScrubRuler",
+"ToggleSpectralSelection",
+"Tone...",
+"Tremolo...",
+"Trim",
+"Truncate Silence...",
+"TypeToCreateLabel",
+"Undo",
+"UndoHistory",
+"UnlockPlayRegion",
+"UnmuteAllTracks",
+"UnmuteTracks",
+"Updates",
+"Vocal Reduction and Isolation...",
+"Vocoder...",
+"Wahwah...",
+"ZeroCross",
+"ZoomIn",
+"ZoomNormal",
+"ZoomOut",
+"ZoomSel",
+"ZoomToggle"
+],
+"version": [
+2,
+4,
+2
+]
+},
+"source": "GetInfo Commands and Menus of Audacity 2.4.2 (Ubuntu 22.04 audacity 2.4.2~dfsg0-5) in the cuw VM, 2026-10-19, before the Assistant Step macro existed"
+}

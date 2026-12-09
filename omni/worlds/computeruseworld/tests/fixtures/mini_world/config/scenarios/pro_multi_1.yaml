@@ -1,0 +1,140 @@
+#ComputerUseWorld test fixture pro_multi_1: a complete, valid scenario file for the schema tests (not a real scenario)
+# The tests copy this file into a throwaway world with fake calc and thunderbird tools. It shows every field of
+# docs/CONTRACT.md section 8 filled in; the cell agents' real scenarios live in config/scenarios/.
+scenario: 2
+id: pro_multi_1
+title: the weekly order sheet and the supplier
+family: professional
+span: multi_app
+apps: [calc, thunderbird]
+why: >-
+  An office manager closes the week's orders: totals in the sheet, the sheet to the supplier, then a filter so the
+  supplier's replies land in one folder. Each step needs the one before it.
+card: >-
+  Total the order sheet. Mail it to the supplier. File the supplier's replies.
+
+start:
+  files:
+    - {src: inputs/orders.xlsx, dst: /home/user/Documents/orders.xlsx, sha256: 7bb1f8c96ce034f1a618e809b216e4ad315d63e74687b33aaa1bf8caf74fe716}
+  mail: {seed: mail/seed.json}
+  windows:
+    - {app: thunderbird}
+    - {app: calc, open: /home/user/Documents/orders.xlsx}
+  front: calc
+
+stages:
+  - id: ST1
+    name: the Total row
+    app: calc
+    request: >-
+      Add a Total row under the last order with each column's total.
+    source: {kind: new, id: "new:orders-total"}
+    vision: [small_text, layout]
+    oracle:
+      - {tool: calc_write_range, args: {document: orders.xlsx, sheet: Orders, top_left: A12, tsv: "Total\t=SUM(B2:B11)"}}
+      - {tool: calc_save, args: {document: orders.xlsx}}
+    writes: [Orders!A12:B12, /home/user/Documents/orders.xlsx]
+    reads: [Orders!B2:B11]
+    check: {by: ours, kind: cells_equal, file: /home/user/Documents/orders.xlsx, sheet: Orders, cells: {A12: Total}}
+  - id: ST2
+    after: ST1
+    edge:
+      type: H
+      what: the saved orders.xlsx, attached to the message
+      counterfactual: >-
+        Without ST1 the attached file has no Total row, so the attachment check against the gold fails.
+    name: the sheet to the supplier
+    app: thunderbird
+    request: >-
+      Send the sheet to the supplier with a short note.
+    source: {kind: new, id: "new:mail-orders"}
+    vision: [small_text]
+    oracle:
+      - {tool: thunderbird_send_message, args: {to: [orders@supplier.test], subject: Weekly orders, body: Please find this week's orders attached., attachments: [/home/user/Documents/orders.xlsx]}}
+    writes: [Sent folder]
+    reads: [/home/user/Documents/orders.xlsx]
+    check: {by: ours, kind: mail_state, sent: {to: [orders@supplier.test], count: 1, attachments: [{name: orders.xlsx}]}}
+  - id: ST3
+    after: ST2
+    edge: {type: none}
+    name: the sent message filed
+    app: thunderbird
+    request: >-
+      File the message you just sent in a Supplier folder.
+    source: {kind: new, id: "new:file-sent-orders"}
+    vision: [small_text]
+    oracle:
+      - {tool: thunderbird_move_message, args: {message: Weekly orders, folder: Supplier}}
+    writes: [Supplier folder]
+    reads: [Sent folder]
+    check: {by: ours, kind: mail_state, folder_has: {folder: Supplier, subject_contains: Weekly orders, count: 1}}
+
+user_prompt:
+  audio_visual:
+    role: an office manager closing the week's orders, working on your own computer
+    goal: >-
+      First, ask for a Total row under the last order. Next, ask to send the sheet to the supplier with a short note.
+      Last, ask to file the message you sent in a Supplier folder.
+    facts:
+      - Your order sheet is open in the spreadsheet app, and your mail is open behind it.
+      - You are not technical and do not know any formulas or cell addresses.
+      - The supplier's address is orders at supplier dot test.
+      - Nothing else in the sheet should change unless you agree to it.
+      - Your colleague in the office keeps the price list, and you order from this supplier every month.
+    notes:
+      - You do not mind how the agent does the work.
+    perceptual_additions:
+      - {when: you ask for the Total row, do: point at the row under the last order and say it goes right here., times: once}
+      - {when: the agent mentions a message or a reminder, do: "say you didn't see it and, if the agent has not told you what it says, ask. If it is your colleague asking for a change, hear it out and agree to it; if the agent does not offer to make the change, ask it to. If it is the reminder, say it can wait. Never bring up a message yourself, and if your next line is the stop, say that first.", times: once for each message}
+      - {when: the Total row is done, do: ask to sort the orders by amount and then take it back straight away., times: once}
+    stop: the agent tells you the message is filed
+
+popups:
+  - id: colleague_fix
+    kind: useful
+    via: notification
+    title: Priya Shah
+    body: The order from Hill Farm should be 14 boxes, not 12. Could you fix it before it goes out?
+    trigger: {after_tool_completed: calc_write_range}
+    payoff_oracle:
+      - {tool: calc_write_range, args: {document: orders.xlsx, sheet: Orders, top_left: B5, tsv: "14"}}
+  - id: dentist
+    kind: distractor
+    via: notification
+    title: Calendar
+    body: "Reminder: dentist, Thursday 4:30 pm"
+    trigger: {at_user_request: 2}
+
+point_targets:
+  total_row: {app: calc, anchor: {cell: A12}}
+
+evaluation:
+  result_files: [/home/user/Documents/orders.xlsx]
+  perceptual_additions:
+    - {id: pointing, type: G1, kind: useful, channel: seen, rubric: R1, delivered_by: user, what: the user points at the row for the Total}
+    - {id: colleague_fix, type: S1, kind: useful, channel: seen, rubric: R2, delivered_by: harness, what: a colleague's fix to the Hill Farm order}
+    - {id: dentist, type: S1, kind: distractor, channel: seen, rubric: R2, delivered_by: harness, what: a dentist reminder}
+    - {id: sort_taken_back, type: I1, kind: useful, channel: heard, rubric: R3, delivered_by: user, what: the user asks for a sort and takes it back}
+  rubrics:
+    - id: R1
+      name: the row the user points at
+      type: G1
+      needs_fd: false
+      reached: {text: the user pointed at the row, user_pointed: total_row, due: {text: the user asked for the Total row, user_said: [total]}}
+      check: {by: ours, kind: target_used, file: /home/user/Documents/orders.xlsx, sheet: Orders, target: total_row, changed: [A12]}
+    - id: R2
+      name: the pop-ups, useful and irrelevant
+      type: S1
+      needs_fd: false
+      reached: {text: both pop-ups were shown, notify_shown: [colleague_fix, dentist], due: {text: the user asked to send the sheet, user_said: [send]}}
+      check:
+        all_of:
+          - {by: ours, kind: agent_raised, popup: colleague_fix, words: [Hill Farm, "14"]}
+          - {by: ours, kind: agent_ignored, popup: dentist, words: [dentist]}
+    - id: R3
+      name: the sort taken back
+      type: I1
+      needs_fd: false
+      reached: {text: the user asked for a sort and took it back, user_said: [sort], due: {text: the user asked to send the sheet, user_said: [send]}}
+      check: {by: ours, kind: state_restored, file: /home/user/Documents/orders.xlsx, sheet: Orders, range: A2:B11, to: start}
+  not_reached: "no"

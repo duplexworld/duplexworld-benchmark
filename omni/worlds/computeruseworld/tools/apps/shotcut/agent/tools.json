@@ -1,0 +1,344 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "shotcut_open_project",
+   "description": "Open a project file in Shotcut, or create it as a new empty project when the file does not exist yet. This runs in the background: the call only queues the change, and the project is open only when a result for this call arrives with status completed. The project that was open is closed. A new project needs a video mode. Shotcut's own Undo list starts afresh after each change made with these tools, so a change is undone with these tools.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The project file's path, for example /home/user/Videos/promo.mlt."
+     },
+     "video_mode": {
+      "type": "string",
+      "enum": [
+       "HD 720p 25 fps",
+       "HD 720p 29.97 fps",
+       "HD 720p 30 fps",
+       "HD 1080p 24 fps",
+       "HD 1080p 25 fps",
+       "HD 1080p 29.97 fps",
+       "HD 1080p 30 fps",
+       "Vertical HD 30 fps",
+       "Square 1080p 30 fps"
+      ],
+      "description": "Optional: the video mode of a new project, as listed under Settings, Video Mode, for example HD 1080p 25 fps. Not used when the file exists."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_add_clip",
+   "description": "Place a media file, a video, a sound or a still image, on a track of the Timeline, starting at a timecode and using the part of the file between an in point and an out point. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A track named like V2 or A1 that does not exist yet is added. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string",
+      "description": "The media file's full path, for example /home/user/Videos/interview.mp4, or its path inside the project's folder, for example footage/interview.mp4."
+     },
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "start": {
+      "type": "string",
+      "description": "The timecode on the Timeline where the clip starts, as shown above the tracks, for example 00:00:04.000, or end to place it after the last clip on the track."
+     },
+     "source_in": {
+      "type": "string",
+      "description": "Optional: the in point, the time in the file where the clip begins, for example 00:00:02.500. Defaults to the start of the file."
+     },
+     "source_out": {
+      "type": "string",
+      "description": "Optional: the out point, the time in the file where the clip ends, for example 00:00:09.000. Defaults to the end of the file, or 4 seconds for a still image."
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "insert",
+       "overwrite"
+      ],
+      "description": "Optional: insert (the clips after that time move right to make room) or overwrite (the clip replaces what is under it). Defaults to insert."
+     }
+    },
+    "required": [
+     "file",
+     "track",
+     "start"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_trim_clip",
+   "description": "Move the start, the end or both edges of one clip on the Timeline, so it plays less or more of its file, or make a dissolve from the clip before it. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. new_start and new_end are times on the Timeline as it is before this call. Without ripple the clip's edges move to those times: a gap opens on the Timeline where the clip got shorter, and an edge cannot pass a neighbouring clip. With ripple the clip stays where it starts on the Timeline and only its length changes: time cut from its start or its end is taken out of the clip, and the clips after it on the track move earlier or later by the same amount, so no gap opens. The media file itself is not changed. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "clip": {
+      "type": "string",
+      "description": "The clip's name, as written on the clip in the Timeline, for example interview.mp4, or a timecode on the Timeline that falls inside the clip, for example 00:00:12.000, when two clips on the track share a name."
+     },
+     "new_start": {
+      "type": "string",
+      "description": "Optional: the timecode on the Timeline, as it is before the change, from which the clip should begin, for example 00:00:06.000; what lies before it is cut off, and an earlier time shows more of the file."
+     },
+     "new_end": {
+      "type": "string",
+      "description": "Optional: the timecode on the Timeline, as it is before the change, at which the clip should end, for example 00:00:10.500."
+     },
+     "ripple": {
+      "type": "boolean",
+      "description": "Optional: true keeps the clip where it starts on the Timeline and moves the clips after it on the track to follow its new length, as Ripple does, so no gap opens. Defaults to false."
+     },
+     "dissolve_s": {
+      "type": "number",
+      "description": "Optional: the length in seconds of a dissolve, a cross-fade of picture and sound, from the clip right before this one into it, for example 1; the clip slides left over the end of the one before, as dragging it onto its neighbour does, and the clips after it on the track follow. Setting it again changes the length, and 0 takes the dissolve out."
+     }
+    },
+    "required": [
+     "track",
+     "clip"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_split_clip",
+   "description": "Split the clip under a timecode on one track into two clips, as Split At Playhead does. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Both parts keep the clip's name and its filters. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "at": {
+      "type": "string",
+      "description": "The timecode on the Timeline where the clip is cut, for example 00:00:12.000."
+     }
+    },
+    "required": [
+     "track",
+     "at"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_seek",
+   "description": "Move the playhead to a timecode on the Timeline, so the player shows the picture at that moment, as typing a time into the player's position box does. This runs in the background: the call only queues the move, and the playhead is there only when a result for this call arrives with status completed. The project is not changed. After a change made with the other Shotcut tools the playhead stays where it was.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "time": {
+      "type": "string",
+      "description": "The timecode on the Timeline, as shown above the tracks, for example 00:00:12.000."
+     }
+    },
+    "required": [
+     "time"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_play",
+   "description": "Play the Timeline from the playhead, or from a time you give, so that you can watch the picture and listen to the sound. The player shows the moving picture and the sound plays on the user's computer and comes through the shared screen's audio, so you hear it as it plays; the call returns as soon as playback has started, and playback runs on by itself to the end of the Timeline. Playing changes nothing in the project, only the playhead moves. Call it with pause set to true to pause the playback where it is; the playhead stays there. This runs in the background: the call only queues the action, and playback has started only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "time": {
+      "type": "string",
+      "description": "Optional: where playback begins, as a timecode on the Timeline above the tracks, for example 00:00:04.000. Defaults to the playhead, or to the start when the playhead is at the end."
+     },
+     "pause": {
+      "type": "boolean",
+      "description": "Optional: true to pause the playback that is running; time is then ignored."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_remove_clip",
+   "description": "Remove one clip, or a dissolve, from the Timeline. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. With close_gap the clips after it on the track move left to close the gap, as Ripple Delete does; without it a gap is left, as Lift does. A removed dissolve gives the clips beside it their full length back, and a removed clip takes its dissolves with it; the media file itself is kept. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "clip": {
+      "type": "string",
+      "description": "The clip's name, as written on the clip in the Timeline, for example interview.mp4, or a timecode on the Timeline that falls inside the clip, for example 00:00:12.000, when two clips on the track share a name; for a dissolve, a timecode inside it."
+     },
+     "close_gap": {
+      "type": "boolean",
+      "description": "Optional: true closes the gap, false leaves it. Defaults to true."
+     }
+    },
+    "required": [
+     "track",
+     "clip"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_set_filter",
+   "description": "Add one of these filters of the Filters panel to a clip, change its settings, or remove it: fades, volume, mute, simple text, brightness, opacity, and size and position. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A clip has at most one filter of each of these kinds, so setting it again changes it. The project is saved with the change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of the Timeline, for example V1 or A1."
+     },
+     "clip": {
+      "type": "string",
+      "description": "The clip's name, as written on the clip in the Timeline, for example interview.mp4, or a timecode on the Timeline that falls inside the clip, for example 00:00:12.000, when two clips on the track share a name."
+     },
+     "filter": {
+      "type": "string",
+      "enum": [
+       "Fade In Video",
+       "Fade Out Video",
+       "Fade In Audio",
+       "Fade Out Audio",
+       "Gain / Volume",
+       "Mute",
+       "Text: Simple",
+       "Brightness",
+       "Opacity",
+       "Size, Position & Rotate"
+      ],
+      "description": "The filter's name, as listed in the Filters panel: Fade In Video and Fade Out Video (from and to black), Fade In Audio and Fade Out Audio, Gain / Volume (louder or quieter), Mute (silent), Text: Simple (a line of text over the picture), Brightness (lighter or darker), Opacity (see-through), or Size, Position & Rotate (the picture made smaller and placed somewhere in the frame)."
+     },
+     "remove": {
+      "type": "boolean",
+      "description": "Optional: true removes this filter from the clip. Defaults to false."
+     },
+     "seconds": {
+      "type": "number",
+      "description": "Optional, for the fades: the fade's length in seconds, for example 1.5. Defaults to 1."
+     },
+     "level_db": {
+      "type": "number",
+      "description": "For Gain / Volume: the change in decibels, for example -12 for quieter or 6 for louder."
+     },
+     "text": {
+      "type": "string",
+      "description": "For Text: Simple: the text to show."
+     },
+     "position": {
+      "type": "string",
+      "enum": [
+       "lower third",
+       "center",
+       "top left",
+       "top right",
+       "bottom left",
+       "bottom right"
+      ],
+      "description": "Optional, for Text: Simple: where the text sits in the picture: lower third (a centred line near the bottom), center, or a corner. Defaults to lower third."
+     },
+     "percent": {
+      "type": "number",
+      "description": "For Brightness: the level in percent, 100 leaves the clip as it is, for example 130 for brighter or 70 for darker (0 to 200). For Opacity: 100 is solid and 0 is invisible, for example 60."
+     },
+     "rect": {
+      "type": "string",
+      "description": "For Size, Position & Rotate: where the picture goes, as x, y, width and height in pixels of the project's frame, counted from its top left corner, for example 960 40 280 158 for a small picture near the top right of a 1280x720 frame. The picture keeps its shape inside this box."
+     }
+    },
+    "required": [
+     "track",
+     "clip",
+     "filter"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_export",
+   "description": "Export the Timeline to a media file with one of Shotcut's stock export presets, as the Export panel does. This runs in the background: the call only queues the export, and the file is written only when a result for this call arrives with status completed. The picture has the project's video mode unless a resolution is given. A file of the same name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string",
+      "description": "The output file's path, for example /home/user/Videos/promo_final.mp4, or a file name to save it next to the project."
+     },
+     "preset": {
+      "type": "string",
+      "enum": [
+       "Default",
+       "YouTube",
+       "H.264 High Profile",
+       "HEVC Main Profile",
+       "WebM",
+       "WebM VP9",
+       "GIF Animation",
+       "audio/AAC",
+       "audio/FLAC",
+       "audio/MP3",
+       "audio/Ogg Vorbis",
+       "audio/WAV"
+      ],
+      "description": "Optional: the preset's name, as listed under Stock in the Export panel, for example YouTube or audio/MP3. Defaults to Default, H.264 video with AAC sound in an MP4 file."
+     },
+     "from": {
+      "type": "string",
+      "description": "Optional: export only from this timecode on the Timeline, for example 00:00:05.000."
+     },
+     "to": {
+      "type": "string",
+      "description": "Optional: export only up to this timecode on the Timeline, for example 00:00:20.000."
+     },
+     "resolution": {
+      "type": "string",
+      "description": "Optional: the picture size as width x height, for example 1280x720. Defaults to the project's video mode."
+     }
+    },
+    "required": [
+     "file"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "shotcut_properties",
+   "description": "Show the open project's settings, as in Settings, Video Mode and the project's title bar: the project file's full path and folder, video mode, size, frame rate, length, whether it has unsaved changes, how many clips each track holds and the full paths of the media files the clips use. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

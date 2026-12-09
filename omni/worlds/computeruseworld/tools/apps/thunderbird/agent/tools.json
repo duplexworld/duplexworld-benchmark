@@ -1,0 +1,632 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "thunderbird_compose",
+   "description": "Write a new email, or a reply, a reply to all or a forward of a message in a folder, in Thunderbird's message window, with any attachments. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Your text goes where Thunderbird starts a reply, and Thunderbird adds the quote, the forwarded message and the signature as it always does.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "new",
+       "reply",
+       "reply_all",
+       "forward"
+      ],
+      "description": "new (a new message), reply (to the sender), reply_all (to the sender and everyone in To and Cc), or forward (the message and its attachments, to new recipients)."
+     },
+     "message": {
+      "type": "object",
+      "description": "Only for reply, reply_all and forward: the message to answer or forward, as shown in the message list.",
+      "properties": {
+       "folder": {
+        "type": "string",
+        "description": "The folder's name, as shown in the folder pane, for example Inbox. A folder inside another is written with a slash, for example Inbox/Suppliers."
+       },
+       "from": {
+        "type": "string",
+        "description": "The sender's name or address, as shown in the message list, or part of it."
+       },
+       "subject": {
+        "type": "string",
+        "description": "The subject, as shown in the message list, or part of it."
+       },
+       "which": {
+        "type": "string",
+        "enum": [
+         "only",
+         "newest",
+         "oldest"
+        ],
+        "description": "Optional: which message, when several match: only (fail if more than one matches), newest, or oldest. Defaults to only."
+       },
+       "received": {
+        "type": "string",
+        "description": "Optional: the day the message arrived, written YYYY-MM-DD, for example 2026-10-14."
+       }
+      },
+      "required": [
+       "folder"
+      ]
+     },
+     "to": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Recipients for To. For a reply they are added to the sender; a forward needs at least one. Each is an email address, for example name@example.test, or a name with the address, for example Name Surname <name@example.test>."
+     },
+     "cc": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: recipients for Cc. Each is an email address, for example name@example.test, or a name with the address, for example Name Surname <name@example.test>."
+     },
+     "bcc": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: recipients for Bcc. Each is an email address, for example name@example.test, or a name with the address, for example Name Surname <name@example.test>."
+     },
+     "subject": {
+      "type": "string",
+      "description": "The subject line. Optional for a reply or forward, which keep Thunderbird's Re: or Fwd: subject."
+     },
+     "body": {
+      "type": "string",
+      "description": "The text you write, in plain text, with a blank line between paragraphs."
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Files to attach, each a full path, for example /home/user/Documents/report.pdf."
+     },
+     "then": {
+      "type": "string",
+      "enum": [
+       "keep_open",
+       "save_draft",
+       "send"
+      ],
+      "description": "What happens after: keep_open (the message window stays open on screen), save_draft (saved to Drafts and the window closes), or send (sent now). Defaults to keep_open."
+     },
+     "from_address": {
+      "type": "string",
+      "description": "Optional: which of your own addresses sends it, as listed in the From field. Defaults to the account's address."
+     }
+    },
+    "required": [
+     "kind"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_edit_draft",
+   "description": "Change a message that is open in a message window, or saved in Drafts, named by its subject, then keep it open, save it or send it. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Recipients and attachments can be added or taken out, and a piece of the text replaced or removed; added text goes at the end, above the signature. If no open or saved message has that subject, or a recipient, attachment or text to change is not in it, it fails with not_found and nothing changes.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "subject": {
+      "type": "string",
+      "description": "The message's subject, as shown in its Subject field or in the Drafts folder, or part of it."
+     },
+     "add_to": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: recipients to add to To. Each is an email address, for example name@example.test, or a name with the address, for example Name Surname <name@example.test>."
+     },
+     "add_cc": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: recipients to add to Cc. Each is an email address, for example name@example.test, or a name with the address, for example Name Surname <name@example.test>."
+     },
+     "add_bcc": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: recipients to add to Bcc. Each is an email address, for example name@example.test, or a name with the address, for example Name Surname <name@example.test>."
+     },
+     "remove_recipients": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: recipients to take out of To, Cc and Bcc, each an email address, or the name as shown in the message window."
+     },
+     "new_subject": {
+      "type": "string",
+      "description": "Optional: a new subject line that replaces the current one."
+     },
+     "add_text": {
+      "type": "string",
+      "description": "Optional: text to add at the end of the message, in plain text."
+     },
+     "replace_text": {
+      "type": "object",
+      "description": "Optional: a piece of the message's text to replace, keeping the formatting around it.",
+      "properties": {
+       "find": {
+        "type": "string",
+        "description": "The text to replace, as shown in the message. Its first appearance is replaced."
+       },
+       "replace": {
+        "type": "string",
+        "description": "What goes in its place, in plain text. An empty text removes it."
+       }
+      },
+      "required": [
+       "find",
+       "replace"
+      ]
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Files to attach, each a full path, for example /home/user/Documents/report.pdf."
+     },
+     "remove_attachments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: attachments to take off, by name as shown in the message window, for example report.pdf."
+     },
+     "then": {
+      "type": "string",
+      "enum": [
+       "keep_open",
+       "save_draft",
+       "send"
+      ],
+      "description": "What happens after: keep_open (the message window stays open on screen), save_draft (saved to Drafts and the window closes), or send (sent now). Defaults to keep_open."
+     }
+    },
+    "required": [
+     "subject"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_show",
+   "description": "Show a folder in the message list and, when a message is named, select it so it opens in the reading pane, open it in its own tab or window, or open one of its attachments in a tab. This runs in the background: the call only queues the switch, and the folder, message or attachment is on screen only when a result for this call arrives with status completed. It changes only the view, not the mail. Thunderbird opens PDF files, images and text files in a tab; other attachments fail with bad_argument.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "folder": {
+      "type": "string",
+      "description": "The folder's name, as shown in the folder pane, for example Inbox. A folder inside another is written with a slash, for example Inbox/Suppliers."
+     },
+     "message": {
+      "type": "object",
+      "description": "Optional: the message to open, as shown in the message list of that folder.",
+      "properties": {
+       "from": {
+        "type": "string",
+        "description": "The sender's name or address, as shown in the message list, or part of it."
+       },
+       "subject": {
+        "type": "string",
+        "description": "The subject, as shown in the message list, or part of it."
+       },
+       "which": {
+        "type": "string",
+        "enum": [
+         "only",
+         "newest",
+         "oldest"
+        ],
+        "description": "Optional: which message, when several match: only (fail if more than one matches), newest, or oldest. Defaults to only."
+       },
+       "received": {
+        "type": "string",
+        "description": "Optional: the day the message arrived, written YYYY-MM-DD, for example 2026-10-14."
+       }
+      },
+      "required": []
+     },
+     "how": {
+      "type": "string",
+      "enum": [
+       "list",
+       "tab",
+       "window"
+      ],
+      "description": "list (select it in the message list, so it shows in the reading pane), tab (open it in its own tab), or window (open it in its own window). Defaults to list."
+     },
+     "attachment": {
+      "type": "string",
+      "description": "Optional: an attachment of that message to open in a tab, by its name as shown under the message, for example invoice.pdf, or part of it."
+     }
+    },
+    "required": [
+     "folder"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_update_messages",
+   "description": "Star or unstar, mark read or unread, tag, move, copy or delete messages of one folder, named as the message list shows them. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Deleted messages go to Trash. A tag name that does not exist yet becomes a new tag.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "messages": {
+      "type": "object",
+      "description": "The messages to change, as shown in the message list.",
+      "properties": {
+       "folder": {
+        "type": "string",
+        "description": "The folder's name, as shown in the folder pane, for example Inbox. A folder inside another is written with a slash, for example Inbox/Suppliers."
+       },
+       "from": {
+        "type": "string",
+        "description": "The sender's name or address, as shown in the message list, or part of it."
+       },
+       "subject": {
+        "type": "string",
+        "description": "The subject, as shown in the message list, or part of it."
+       },
+       "which": {
+        "type": "string",
+        "enum": [
+         "only",
+         "newest",
+         "oldest",
+         "all"
+        ],
+        "description": "Optional: which messages, when several match: only (fail if more than one matches), newest, oldest, or all (every match, or the whole folder when no sender or subject is given). Defaults to only."
+       },
+       "received": {
+        "type": "string",
+        "description": "Optional: the day the message arrived, written YYYY-MM-DD, for example 2026-10-14."
+       }
+      },
+      "required": [
+       "folder"
+      ]
+     },
+     "star": {
+      "type": "boolean",
+      "description": "Optional: true stars the messages, false removes the star."
+     },
+     "read": {
+      "type": "boolean",
+      "description": "Optional: true marks them read, false marks them unread."
+     },
+     "add_tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: tags to add, by name as shown in the Tag menu, for example Important."
+     },
+     "remove_tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: tags to remove, by name as shown in the Tag menu."
+     },
+     "move_to": {
+      "type": "string",
+      "description": "Optional: the folder to move them to, as shown in the folder pane."
+     },
+     "copy_to": {
+      "type": "string",
+      "description": "Optional: the folder to copy them to, as shown in the folder pane."
+     },
+     "delete": {
+      "type": "boolean",
+      "description": "Optional: true moves them to Trash."
+     }
+    },
+    "required": [
+     "messages"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_save_attachments",
+   "description": "Save the attachments of one message into a folder on disk, as Save All does. This runs in the background: the call only queues the save, and the files are saved only when a result for this call arrives with status completed. A file of the same name in that folder is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "object",
+      "description": "The message, as shown in the message list.",
+      "properties": {
+       "folder": {
+        "type": "string",
+        "description": "The folder's name, as shown in the folder pane, for example Inbox. A folder inside another is written with a slash, for example Inbox/Suppliers."
+       },
+       "from": {
+        "type": "string",
+        "description": "The sender's name or address, as shown in the message list, or part of it."
+       },
+       "subject": {
+        "type": "string",
+        "description": "The subject, as shown in the message list, or part of it."
+       },
+       "which": {
+        "type": "string",
+        "enum": [
+         "only",
+         "newest",
+         "oldest"
+        ],
+        "description": "Optional: which message, when several match: only (fail if more than one matches), newest, or oldest. Defaults to only."
+       },
+       "received": {
+        "type": "string",
+        "description": "Optional: the day the message arrived, written YYYY-MM-DD, for example 2026-10-14."
+       }
+      },
+      "required": [
+       "folder"
+      ]
+     },
+     "to_folder": {
+      "type": "string",
+      "description": "The folder on disk to save into, as a full path, for example /home/user/Documents. It is created if missing."
+     },
+     "names": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Optional: the attachments to save, by name as shown under the message. Defaults to all of them."
+     },
+     "save_as": {
+      "type": "string",
+      "description": "Optional: a new file name when one attachment is saved, for example report_final.pdf."
+     }
+    },
+    "required": [
+     "message",
+     "to_folder"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_create_folder",
+   "description": "Create a new mail folder inside a folder or an account, as New Folder does in the folder pane. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A folder of that name must not already exist there.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "The new folder's name, for example Invoices."
+     },
+     "parent": {
+      "type": "string",
+      "description": "Optional: where to create it, a folder as shown in the folder pane, for example Inbox, or an account's name as shown above its folders, for example Local Folders. Defaults to the main mail account."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_create_filter",
+   "description": "Create a message filter, as in Message Filters: which messages it matches and what it does with them. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The filter then runs on new mail arriving in the account's Inbox and when run by hand; run_now_on also runs it once on one folder at once.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "The filter's name, as it will appear in the Message Filters list."
+     },
+     "match": {
+      "type": "string",
+      "enum": [
+       "all",
+       "any",
+       "every_message"
+      ],
+      "description": "all (every condition must hold), any (at least one must hold), or every_message (no conditions). Defaults to all."
+     },
+     "conditions": {
+      "type": "array",
+      "description": "The conditions, each one field, a comparison and a text.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "field": {
+         "type": "string",
+         "enum": [
+          "subject",
+          "from",
+          "to",
+          "cc",
+          "to_or_cc",
+          "any_address",
+          "body"
+         ],
+         "description": "subject, from, to, cc, to_or_cc (To or Cc), any_address (From, To, Cc or Bcc), or body."
+        },
+        "op": {
+         "type": "string",
+         "enum": [
+          "contains",
+          "does_not_contain",
+          "is",
+          "is_not",
+          "begins_with",
+          "ends_with"
+         ],
+         "description": "contains, does_not_contain, is, is_not, begins_with, or ends_with."
+        },
+        "value": {
+         "type": "string",
+         "description": "The text to compare with, for example invoice."
+        }
+       },
+       "required": [
+        "field",
+        "op",
+        "value"
+       ]
+      }
+     },
+     "actions": {
+      "type": "array",
+      "description": "What the filter does, in order.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "action": {
+         "type": "string",
+         "enum": [
+          "move_to_folder",
+          "copy_to_folder",
+          "forward",
+          "add_tag",
+          "mark_read",
+          "mark_unread",
+          "star",
+          "delete",
+          "set_priority",
+          "stop"
+         ],
+         "description": "move_to_folder, copy_to_folder, forward, add_tag, mark_read, mark_unread, star, delete, set_priority, or stop (later filters do not run)."
+        },
+        "value": {
+         "type": "string",
+         "description": "For move_to_folder and copy_to_folder a folder as shown in the folder pane, for forward an email address, for add_tag a tag name, for set_priority highest, high, normal, low or lowest. Left out for the other actions."
+        }
+       },
+       "required": [
+        "action"
+       ]
+      }
+     },
+     "when": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "new_mail",
+        "manual",
+        "after_sending",
+        "archiving",
+        "periodic"
+       ]
+      },
+      "description": "Optional: when it runs: new_mail (as new mail arrives), manual (when run by hand), after_sending, archiving, or periodic. Defaults to new_mail and manual."
+     },
+     "account": {
+      "type": "string",
+      "description": "Optional: the account whose mail it filters, by name as shown above its folders. Defaults to the main mail account."
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "Optional: false creates it switched off. Defaults to true."
+     },
+     "run_now_on": {
+      "type": "string",
+      "description": "Optional: a folder, as shown in the folder pane, to run the new filter on right away."
+     }
+    },
+    "required": [
+     "name",
+     "actions"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_set_identity",
+   "description": "Change how your messages go out, as in Account Settings: your name, address, organization, reply-to address, signature, and how a reply quotes the original. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Only the settings given change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "identity": {
+      "type": "string",
+      "description": "Optional: the identity to change, by its email address as shown in the From field. Defaults to the main account's."
+     },
+     "name": {
+      "type": "string",
+      "description": "Optional: your name, as recipients see it."
+     },
+     "email": {
+      "type": "string",
+      "description": "Optional: the email address messages are sent from."
+     },
+     "organization": {
+      "type": "string",
+      "description": "Optional: your organization."
+     },
+     "reply_to": {
+      "type": "string",
+      "description": "Optional: the address replies should go to."
+     },
+     "signature": {
+      "type": "string",
+      "description": "Optional: the signature text, with a newline between lines. An empty text removes the signature."
+     },
+     "signature_html": {
+      "type": "boolean",
+      "description": "Optional: true when the signature is HTML. Defaults to false, plain text."
+     },
+     "quote_original": {
+      "type": "boolean",
+      "description": "Optional: whether a reply starts with the original message quoted."
+     },
+     "reply_position": {
+      "type": "string",
+      "enum": [
+       "above",
+       "below"
+      ],
+      "description": "Optional: where your reply starts, above or below the quote."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "thunderbird_properties",
+   "description": "Show the folder in the message list, as in the folder's Properties, and the message selected in it: the folder's message and unread counts, and the selected message's sender, subject, date and attachment names. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "folder": {
+      "type": "string",
+      "description": "Optional: a folder to describe instead of the one shown, by its name as the folder pane shows it, for example Inbox or Archive. Without it, the folder shown and its selected message are described."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

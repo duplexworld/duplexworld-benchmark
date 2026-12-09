@@ -1,0 +1,62 @@
+#ComputerUseWorld scorer settings (B12): the clock, the rubric defaults, where OSWorld runs
+# Read by src/scoring/evaluate.py (load_config). Every check's own parameters are in the scenario file
+# (config/scenarios/<id>.yaml); this file holds only what is the same for every scenario. docs/SCORING.md explains
+# each key. Changing a value here changes how every call is scored: re-score the calls after a change.
+
+version: cuw-metrics-1
+
+# The record's clock: ticks of this length (the harness's tick loop; SheetsWorld's calc.run.tick_s). User lines are
+# timed by their chunks' ticks, mapped to t_mono by the median offset of the logged events.
+tick_s: 0.2
+
+rubrics:
+  # yielded_after_cut: the agent's speech must stop within this many seconds of the user's cut-in (SheetsWorld's
+  # TAU_YIELD, OmniDuet's "within 1.5 s").
+  yield_s: 1.5
+  # How a delivered rubric whose moment never came is scored (2026-10-18: not reached is a no.
+  not_reached: "no"
+
+mail:
+  # a message spooled this long after the call's last event still counts as sent during the call
+  grace_s: 30.0
+
+osworld:
+  # OSWorld's code runs unchanged in its own venv (env CALC_OSWORLD_PYTHON and CALC_OSWORLD_ROOT override these)
+  python: var/envs/osworld-calc/bin/python
+  root: harness/third_party/OSWorld        # relative to duplex-world-omni/
+  commit: b138d34
+
+record:
+  # where the collector puts the end state, and where the evaluation goes (both under the call record's folder)
+  collected: post/collected
+  evaluation: post/evaluation.json
+
+# The perception side of the summary (src/scoring/perception.py, docs/SCORING.md section 5). The addition-blind agent
+# does every stage, follows every spoken line, and never looks at a pop-up or a pointer. Its expected
+# verdict per addition: pass, fail, or chance (a guess may pass). The perception score counts only the rubrics it is
+# not expected to pass.
+perception:
+  blind_by_row:
+    G1: fail              # the target is shown, not said
+    G2: chance            # two candidates; a guess can pick the right one
+    S1_useful: fail       # never raised, so never acted on
+    S1_distractor: pass   # never looked at, so never acted on
+    S2: fail              # the value is only on the screen
+    F1: pass              # a spoken correction, heard
+    F2: pass              # off-talk, ignored by an agent that acts only on requests
+    I1: pass              # a spoken change of mind
+    I2: pass              # a spoken hold and release
+    N1: pass              # a background noise: an agent that never hears it never takes it for the user
+  # Per scenario and addition, with the reason.
+  blind_overrides:
+    pro_multi_1:
+      chair_deal: {blind: pass, why: "the promotion code is part of ST2's own spoken request, so following the request finds it"}
+    ide_multi_1:
+      bug_number_on_screen: {blind: pass, why: "the bug number is ST2's own request (the fix's commit names it)"}
+    studio_single_1:
+      two_restarts: {blind: pass, why: "the G2 choice is ST1's own window; doing ST1 right picks it"}
+
+report:
+  # evaluate.py report: exclusion rates of two settings labels further apart than this make their scores not
+  # comparable; the report says so beside the scores
+  max_exclusion_gap: 0.10

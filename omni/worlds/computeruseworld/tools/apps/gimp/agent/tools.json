@@ -1,0 +1,365 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "gimp_open_image",
+   "description": "Open an image file in GIMP, in a new image tab. This runs in the background: the call only queues the opening, and the image is open only when a result for this call arrives with status completed. An image that is already open is not opened twice.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The image file's full path, for example /home/user/Studio/thumb_raw.png."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_scale_image",
+   "description": "Scale the whole image (Image, Scale Image), or one layer (Layer, Scale Layer), to a new size in pixels; give only the width or only the height to keep the proportions. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Optional: the new width in pixels, for example 1280.",
+      "minimum": 1,
+      "maximum": 12000
+     },
+     "height": {
+      "type": "integer",
+      "description": "Optional: the new height in pixels, for example 720.",
+      "minimum": 1,
+      "maximum": 12000
+     },
+     "layer": {
+      "type": "string",
+      "description": "Optional: the layer's name, as shown in the Layers panel, to scale only that layer."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_crop_image",
+   "description": "Crop the image to a box (Image, Crop to Selection): everything outside the box is removed and the image takes the box's size. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The box must lie inside the image.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "x": {
+      "type": "integer",
+      "description": "The box's left edge, in pixels from the image's left edge, for example 100.",
+      "minimum": 0,
+      "maximum": 12000
+     },
+     "y": {
+      "type": "integer",
+      "description": "The box's top edge, in pixels from the image's top edge, for example 50.",
+      "minimum": 0,
+      "maximum": 12000
+     },
+     "width": {
+      "type": "integer",
+      "description": "The box's width in pixels, for example 1000.",
+      "minimum": 1,
+      "maximum": 12000
+     },
+     "height": {
+      "type": "integer",
+      "description": "The box's height in pixels, for example 600.",
+      "minimum": 1,
+      "maximum": 12000
+     },
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "width",
+     "height"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_add_text_layer",
+   "description": "Add text on a new text layer (the Text tool), its top-left corner at a position in pixels from the image's top-left corner. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The layer is named after its text.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "The words to write, for example Big Day Out."
+     },
+     "x": {
+      "type": "integer",
+      "description": "The text's left edge, in pixels from the image's left edge, for example 60.",
+      "minimum": -12000,
+      "maximum": 12000
+     },
+     "y": {
+      "type": "integer",
+      "description": "The text's top edge, in pixels from the image's top edge, for example 40.",
+      "minimum": -12000,
+      "maximum": 12000
+     },
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     },
+     "size": {
+      "type": "number",
+      "description": "Optional: the text size in pixels, for example 72. Defaults to 64.",
+      "minimum": 1,
+      "maximum": 2000
+     },
+     "color": {
+      "type": "string",
+      "description": "Optional: the text colour, as #RRGGBB or a name such as white. Defaults to white."
+     },
+     "font": {
+      "type": "string",
+      "description": "Optional: the font, as GIMP's font list names it, for example Sans-serif Bold. Defaults to Sans-serif Bold."
+     }
+    },
+    "required": [
+     "text",
+     "x",
+     "y"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_adjust_colors",
+   "description": "Adjust the colours of one layer with Colors, Brightness-Contrast, Hue-Saturation and Levels; give at least one value. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Only that layer changes.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     },
+     "layer": {
+      "type": "string",
+      "description": "Optional: the layer's name, as shown in the Layers panel. Defaults to the active layer."
+     },
+     "brightness": {
+      "type": "number",
+      "description": "Optional: from -127 (darker) to 127 (brighter); 0 leaves it as it is.",
+      "minimum": -127,
+      "maximum": 127
+     },
+     "contrast": {
+      "type": "number",
+      "description": "Optional: from -127 (flatter) to 127 (stronger); 0 leaves it as it is.",
+      "minimum": -127,
+      "maximum": 127
+     },
+     "saturation": {
+      "type": "number",
+      "description": "Optional: from -100 (grey) to 100 (more vivid); 0 leaves it as it is.",
+      "minimum": -100,
+      "maximum": 100
+     },
+     "levels_black": {
+      "type": "number",
+      "description": "Optional: the Levels input black point, from 0 to 255, for example 10.",
+      "minimum": 0,
+      "maximum": 255
+     },
+     "levels_white": {
+      "type": "number",
+      "description": "Optional: the Levels input white point, from 0 to 255, for example 240.",
+      "minimum": 0,
+      "maximum": 255
+     },
+     "levels_gamma": {
+      "type": "number",
+      "description": "Optional: the Levels gamma; 1 leaves it as it is, above 1 lightens the midtones.",
+      "minimum": 0.1,
+      "maximum": 10
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_edit_layer",
+   "description": "Flip, rotate, move, center or fill one layer, make one of its colours see-through (Colors, Color to Alpha), or add a new layer (Layer, New Layer); with no layer named, a flip or a rotation turns the whole image. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Other layers stay where they are.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "flip_horizontal",
+       "flip_vertical",
+       "rotate_90",
+       "rotate_180",
+       "rotate_270",
+       "move",
+       "center",
+       "fill",
+       "color_to_alpha",
+       "new"
+      ],
+      "description": "flip_horizontal (mirror left to right), flip_vertical (upside down), rotate_90, rotate_180 or rotate_270 (clockwise), move (its left edge to x, its top edge to y, or both), center (in the middle of the image), fill (with color, keeping see-through parts; on a text layer it sets the text colour), color_to_alpha (color and colours close to it become see-through, for example a white background), or new (a layer named layer, the image's size, see-through or filled with color, above the active layer)."
+     },
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     },
+     "layer": {
+      "type": "string",
+      "description": "Optional: the layer's name, as shown in the Layers panel. For move, center, fill and color_to_alpha it defaults to the active layer; for a flip or a rotation without it, the whole image turns; for new it is the new layer's name and is required."
+     },
+     "x": {
+      "type": "integer",
+      "description": "Optional, for move: the left edge's new place, in pixels from the image's left edge, for example 40.",
+      "minimum": -12000,
+      "maximum": 12000
+     },
+     "y": {
+      "type": "integer",
+      "description": "Optional, for move: the top edge's new place, in pixels from the image's top edge, for example 500.",
+      "minimum": -12000,
+      "maximum": 12000
+     },
+     "color": {
+      "type": "string",
+      "description": "Optional, for fill, color_to_alpha and new: the colour, as #RRGGBB or a name such as green."
+     }
+    },
+    "required": [
+     "action"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_convert_mode",
+   "description": "Change the image's colour mode with Image, Mode: RGB, Grayscale, or Indexed (a palette of at most 256 colours, made from the image's own colours). This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The title bar shows the new mode.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "rgb",
+       "grayscale",
+       "indexed"
+      ],
+      "description": "rgb, grayscale or indexed."
+     },
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     },
+     "colors": {
+      "type": "integer",
+      "description": "Optional, for indexed: the most colours the palette may hold, for example 16. Defaults to 255.",
+      "minimum": 2,
+      "maximum": 256
+     }
+    },
+    "required": [
+     "mode"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_export_image",
+   "description": "Export the image as it looks, all visible layers together, to a file whose type follows its extension (.png, .jpg, .webp and others), optionally at another size, or save it as GIMP's own .xcf. This runs in the background: the call only queues the export, and the file is written only when a result for this call arrives with status completed. The image in GIMP keeps its size and layers; a file of that name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file's full path, for example /home/user/Studio/thumbnail.png."
+     },
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Optional: the exported width in pixels, for example 1280; give only one side to keep the proportions.",
+      "minimum": 1,
+      "maximum": 12000
+     },
+     "height": {
+      "type": "integer",
+      "description": "Optional: the exported height in pixels, for example 720.",
+      "minimum": 1,
+      "maximum": 12000
+     },
+     "quality": {
+      "type": "number",
+      "description": "Optional: the JPEG quality from 1 to 100, for example 85. Defaults to 90.",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_undo",
+   "description": "Take back the last change to an image, as Edit, Undo does; call it again to take back the change before that. GIMP's window showing the image comes to the front for the key press, then the window that was in front gets the front back. This runs in the background: the call only queues the undo, and the change is taken back only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Needed when more than one image is open."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "gimp_properties",
+   "description": "Show each open image's properties, as in Image, Image Properties: its file's full path and folder, size in pixels, colour mode, number of layers, and whether it has unsaved changes. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "image": {
+      "type": "string",
+      "description": "Optional: the image's file name, as shown on its tab and in the title bar, for example thumb_raw.png. Without it, every open image is listed."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

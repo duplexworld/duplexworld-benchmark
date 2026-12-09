@@ -1,0 +1,452 @@
+{
+  "built_utc": "2026-11-04T01:28Z",
+  "sample_rate": 16000,
+  "level": "-20 dBFS RMS",
+  "rules": "CC0 or public domain preferred; CC BY with attribution accepted; no NC, ND or SA; no Tau files",
+  "items": [
+    {
+      "id": "room_ac_hum_a",
+      "kind": "room",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "air conditioner hum",
+      "file": "wav/room_ac_hum_a.wav",
+      "sha256": "8e187cefb6436f1631df68b8d75dcf2c552416a966838c4944782572e005a5e0",
+      "duration_s": 13.4,
+      "source": "Wikimedia Commons",
+      "title": "File:Air conditioner hum (Gravity Sound).wav",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Air_conditioner_hum_(Gravity_Sound).wav",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Air_conditioner_hum_%28Gravity_Sound%29.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "fc60ea75940b09e95b7a3b7e1441c03af1e9ae09",
+      "author": "Gravity Sound",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "attribution_required": true,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "room_ac_hum_b",
+      "kind": "room",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "air conditioner hum, second unit",
+      "file": "wav/room_ac_hum_b.wav",
+      "sha256": "9702aca99b1a4e098c481b2343a8744c8f03382f7f3adb324e39ce890c22730d",
+      "duration_s": 17.4,
+      "source": "Wikimedia Commons",
+      "title": "File:Air conditioner hum 2 (Gravity Sound).wav",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Air_conditioner_hum_2_(Gravity_Sound).wav",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Air_conditioner_hum_2_%28Gravity_Sound%29.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "295b09948bc5475c7555f621021e3edc7b2463fb",
+      "author": "Gravity Sound",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "attribution_required": true,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "room_ac_outdoor",
+      "kind": "room",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "outdoor AC unit through a window",
+      "file": "wav/room_ac_outdoor.wav",
+      "sha256": "5d35466f0a6d1f9df4a2cd04e7d27c0f4f0a450e6ae3079ae465da7b8ad5db16",
+      "duration_s": 29.35,
+      "source": "Wikimedia Commons",
+      "title": "File:Resident air-conditioned out door unit.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Resident_air-conditioned_out_door_unit.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Resident_air-conditioned_out_door_unit.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "2372e58c6f90e4e50bccf7df3133ebfa36ee6d34",
+      "author": "Ranch9613",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "room_typing",
+      "kind": "room",
+      "worlds": [
+        "office"
+      ],
+      "description": "someone typing at medium speed",
+      "file": "wav/room_typing.wav",
+      "sha256": "347cb20f1cbb9d9b01d52233c8d42c7b0addc31cd7247bfc00c86f664da1d636",
+      "duration_s": 47.02,
+      "source": "Wikimedia Commons",
+      "title": "File:Typing medium speed.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Typing_medium_speed.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Typing_medium_speed.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "d17178008593627259e7cc078f77609bdf8859de",
+      "author": "teto_yasha",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "room_typing_laptop",
+      "kind": "room",
+      "worlds": [
+        "office"
+      ],
+      "description": "laptop keyboard typing",
+      "file": "wav/room_typing_laptop.wav",
+      "sha256": "a97ca79102201a6cdf0f2ea3efa5398ef19c3862a869d1c2adc67bc1ada8de46",
+      "duration_s": 63.87,
+      "source": "Wikimedia Commons",
+      "title": "File:Laptop keyboard.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Laptop_keyboard.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Laptop_keyboard.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "aeea0229ffdb2420ed02ba2a4e351d10b4c45c29",
+      "author": "russiandoll",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "room_clock_kitchen",
+      "kind": "room",
+      "worlds": [
+        "home"
+      ],
+      "description": "plastic kitchen wall clock ticking",
+      "file": "wav/room_clock_kitchen.wav",
+      "sha256": "fc721dd876f3018c860bd8fb204ecc7734dc4ad9727cbc179c617766d08b3adb",
+      "duration_s": 19.4,
+      "source": "Wikimedia Commons",
+      "title": "File:LA2 kitchen clock.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:LA2_kitchen_clock.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/95/LA2_kitchen_clock.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "29f83e6874aeca5681b835be40d1d8205d0d9b81",
+      "author": "LA2",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "room_clock",
+      "kind": "room",
+      "worlds": [
+        "home"
+      ],
+      "description": "clock ticking",
+      "file": "wav/room_clock.wav",
+      "sha256": "9198b9ae0b76c5d339bbcf9883c7d390aa6dd1a7c82c974ff39e44ae0cbdd1b0",
+      "duration_s": 17.45,
+      "source": "Wikimedia Commons",
+      "title": "File:Clock ticking.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Clock_ticking.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "d50a33931b3cb1217b41357b1601d3865c340ca5",
+      "author": "natalie",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "room_fridge",
+      "kind": "room",
+      "worlds": [
+        "home"
+      ],
+      "description": "refrigerator buzz",
+      "file": "wav/room_fridge.wav",
+      "sha256": "aac559596977d7190211900e5da97970b02b84fcb72f7934828c12af7a147e44",
+      "duration_s": 20.87,
+      "source": "Wikimedia Commons",
+      "title": "File:Inside of refrigerator.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Inside_of_refrigerator.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Inside_of_refrigerator.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "594ad279886a5c57711f8931ac1bfdc332ef0388",
+      "author": "stephan",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_door_close",
+      "kind": "event",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "a door closing",
+      "file": "wav/event_door_close.wav",
+      "sha256": "d976f992218810eaf4b5d62592508aecfee1de648e1a96acc428a6e2d5a1ae93",
+      "duration_s": 1.48,
+      "source": "Wikimedia Commons",
+      "title": "File:Close door (Gravity Sound).wav",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Close_door_(Gravity_Sound).wav",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Close_door_%28Gravity_Sound%29.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "2219bf7ae1f2b71c6a31cc99109b2e04d611618e",
+      "author": "Gravity Sound",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "attribution_required": true,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_door_old",
+      "kind": "event",
+      "worlds": [
+        "home"
+      ],
+      "description": "an old door closing",
+      "file": "wav/event_door_old.wav",
+      "sha256": "9f36b19a3598ec7033da99a8aa32b97c1ac2af7491f0ab1f70a5e986ceb6c540",
+      "duration_s": 5.51,
+      "source": "Wikimedia Commons",
+      "title": "File:Closing an old door.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Closing_an_old_door.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Closing_an_old_door.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "29b9821c33a267314355973fdf6a1ab15455fcf1",
+      "author": "ezwa",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_door_squeak",
+      "kind": "event",
+      "worlds": [
+        "home"
+      ],
+      "description": "a squeaky door",
+      "file": "wav/event_door_squeak.wav",
+      "sha256": "9d2a9f09202d2bdceb4d149a5a165a4dad7ead1e1d5e00b629c482623ec97468",
+      "duration_s": 4.0,
+      "source": "Wikimedia Commons",
+      "title": "File:Squeaky door.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Squeaky_door.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "b41e4e0fec2bfa32e926ef16177727fa53132803",
+      "author": "leonmire",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['loudest', 4.0], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_kettle_whistle",
+      "kind": "event",
+      "worlds": [
+        "home",
+        "office"
+      ],
+      "description": "a stovetop kettle whistling",
+      "file": "wav/event_kettle_whistle.wav",
+      "sha256": "09a676295fabdde328484a0b91032e3d4fb5b5348326cfa5dd351bfc7bbca9a7",
+      "duration_s": 6.0,
+      "source": "Wikimedia Commons",
+      "title": "File:WWS Whistlingkettle.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:WWS_Whistlingkettle.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/WWS_Whistlingkettle.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "b0915102e14d05941f616823edf44ffb9f8a1379",
+      "author": "Work With Sounds / Konrad Gutkowski",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "attribution_required": true,
+      "modifications": "decoded to 16 kHz mono, cut ['loudest', 6.0], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_kettle_boil",
+      "kind": "event",
+      "worlds": [
+        "home",
+        "office"
+      ],
+      "description": "an electric kettle coming to the boil",
+      "file": "wav/event_kettle_boil.wav",
+      "sha256": "ad2c548d6df8bab7249679371b1927b10b465d2d752cfb981bf16cb4ded53cf4",
+      "duration_s": 8.0,
+      "source": "Wikimedia Commons",
+      "title": "File:Electric kettle and a gastherme.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Electric_kettle_and_a_gastherme.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Electric_kettle_and_a_gastherme.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "7c174cc48fa6e870a09afa9385067d55b5db4673",
+      "author": "thore",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['loudest', 8.0], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_doorbell",
+      "kind": "event",
+      "worlds": [
+        "home"
+      ],
+      "description": "an electronic doorbell",
+      "file": "wav/event_doorbell.wav",
+      "sha256": "7eccec4fd3ffcc0eae1fec305173a0c86af1b9e5bdf1c9b5f6aff27151e13b29",
+      "duration_s": 5.56,
+      "source": "Wikimedia Commons",
+      "title": "File:Electronic doorbell.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Electronic_doorbell.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Electronic_doorbell.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "435699e7886b531c5569739b31fe87b58bbd0cec",
+      "author": "drb400atx",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['all'], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_phone_ring_desk",
+      "kind": "event",
+      "worlds": [
+        "office"
+      ],
+      "description": "a desk telephone ringing",
+      "file": "wav/event_phone_ring_desk.wav",
+      "sha256": "f0ac8b30ce5ebbc54da4213858963297dc1b477a40404cb8807a77ea2b5eead2",
+      "duration_s": 6.0,
+      "source": "Wikimedia Commons",
+      "title": "File:WWS Telephone8211ringing.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:WWS_Telephone8211ringing.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/WWS_Telephone8211ringing.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "b23a94ffaa5a918d181ea2494ac0341d63f96afa",
+      "author": "Work With Sounds / Technical Museum of Slovenia",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "attribution_required": true,
+      "modifications": "decoded to 16 kHz mono, cut ['loudest', 6.0], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_microwave",
+      "kind": "event",
+      "worlds": [
+        "home",
+        "office"
+      ],
+      "description": "a microwave finishing and beeping",
+      "file": "wav/event_microwave.wav",
+      "sha256": "952d47c915200ab9d7c01f3755655a90920d3fe65dd58964da3b01f419402735",
+      "duration_s": 6.5,
+      "source": "Wikimedia Commons",
+      "title": "File:Microwave oven.ogg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Microwave_oven.ogg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Microwave_oven.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_sha1": "ebd60e929199bcc29c07f320816f15a8fa4b218c",
+      "author": "stephan",
+      "licence": "Public domain",
+      "licence_url": null,
+      "attribution_required": false,
+      "modifications": "decoded to 16 kHz mono, cut ['range', 25.5, 32.0], trimmed, RMS-normalised to -20 dBFS, 20 ms fades"
+    },
+    {
+      "id": "event_dog_bark",
+      "kind": "event",
+      "worlds": [
+        "home",
+        "office"
+      ],
+      "description": "a dog barking",
+      "file": "wav/event_dog_bark.wav",
+      "sha256": "0732488664d064ce76b150f80e111e6b0400dcbd475a99a6307d4c3835ca93ae",
+      "duration_s": 2.04,
+      "source": "OpenGameArt",
+      "page_url": "https://opengameart.org/content/dog-barking-mono",
+      "file_url": "https://opengameart.org/sites/default/files/dog_barking_mono.wav",
+      "author": "Brandon Morris (submitted by HaelDB)",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "licence_note": "the page lists OGA-BY 3.0 and CC0; used under CC0",
+      "modifications": "decoded to 16 kHz mono, cut ['loudest', 4.0], trimmed, RMS-normalised to -20 dBFS"
+    },
+    {
+      "id": "room_street",
+      "kind": "room",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "a street outside the window (synthesized)",
+      "file": "wav/room_street.wav",
+      "sha256": "01312198773a6556a04345892e3a28cfa61fed5c6a0ce77b1caa545c6c366319",
+      "duration_s": 11.4,
+      "source": "ours: CUW make_noise.py",
+      "page_url": null,
+      "file_url": "worlds/computeruseworld/data/media/library/audio/noise/noise_street_bed.wav",
+      "author": "duplex-world-omni project",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "modifications": "copied, RMS-normalised to -20 dBFS"
+    },
+    {
+      "id": "event_phone_ring",
+      "kind": "event",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "a phone ringing twice (synthesized)",
+      "file": "wav/event_phone_ring.wav",
+      "sha256": "106d9e444aacfbadde4bdac413ee926a8b2e8fde9ec48cd91c906caa0f1c79e6",
+      "duration_s": 4.13,
+      "source": "ours: CUW make_noise.py",
+      "page_url": null,
+      "file_url": "worlds/computeruseworld/data/media/library/audio/noise/noise_phone_ring.wav",
+      "author": "duplex-world-omni project",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "modifications": "copied, RMS-normalised to -20 dBFS"
+    },
+    {
+      "id": "event_door_knock",
+      "kind": "event",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "three knocks on a door (synthesized)",
+      "file": "wav/event_door_knock.wav",
+      "sha256": "0a699b2f8d92667c3c34628a2c94e071885e4cd8ad4c5edfcd395d13eb74d35e",
+      "duration_s": 0.97,
+      "source": "ours: CUW make_noise.py",
+      "page_url": null,
+      "file_url": "worlds/computeruseworld/data/media/library/audio/noise/noise_door_knock.wav",
+      "author": "duplex-world-omni project",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "modifications": "copied, RMS-normalised to -20 dBFS"
+    },
+    {
+      "id": "event_phone_buzz",
+      "kind": "event",
+      "worlds": [
+        "office",
+        "home"
+      ],
+      "description": "a phone vibrating on a desk (synthesized)",
+      "file": "wav/event_phone_buzz.wav",
+      "sha256": "ed0ec64c9dd218d1681f2f63a1aed6186d528ee04ad99089e677490bd5dd78cf",
+      "duration_s": 3.1,
+      "source": "ours: build_library.py _phone_buzz",
+      "page_url": null,
+      "file_url": null,
+      "author": "duplex-world-omni project",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "modifications": "synthesized, seed 7"
+    }
+  ]
+}

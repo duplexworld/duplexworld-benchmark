@@ -1,0 +1,9 @@
+# California World's review screenshots (scripts/screenshots.py), installed into the tools environment beside
+# citymap: playwright drives the Chromium already in its cache (none downloaded), pyyaml reads config/world.yaml.
+# Pinned:
+#   uv pip install --python .venv-map/bin/python -r requirements-screenshots.txt
+greenlet==3.5.6
+playwright==1.64.0
+pyee==14.0.0
+pyyaml==6.0.3
+typing-extensions==4.16.0

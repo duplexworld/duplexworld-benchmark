@@ -1,0 +1,12 @@
+#the smallest world the harness accepts, used by tests/test_worlds
+world:
+  name: exampleworld
+  title: Example world
+  runtime: external
+  entry: user:run
+  default_scenario: task1_scenario1
+settings:
+  audio_visual: true
+  video: true
+  zoom: false
+  screen_text: false

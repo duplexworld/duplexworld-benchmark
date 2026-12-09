@@ -1,0 +1,43 @@
+{
+ "key": "gemini_live_kore",
+ "recorded_utc": "2026-11-07T21:05:43Z",
+ "text": "Hi! How can I help you today?",
+ "rate": 24000,
+ "transcript": "Hi! How can I help you today?",
+ "model": "gemini-3.8-live",
+ "voice": "Kore",
+ "first_audio_s": 0.524,
+ "session_s": 2.77,
+ "usage": {
+  "promptTokenCount": 549,
+  "responseTokenCount": 48,
+  "totalTokenCount": 597,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 356
+   },
+   {
+    "modality": "AUDIO",
+    "tokenCount": 168
+   }
+  ],
+  "responseTokensDetails": [
+   {
+    "modality": "AUDIO",
+    "tokenCount": 48
+   }
+  ],
+  "thoughtsTokenCount": 48
+ },
+ "usd_est": 0.00098775,
+ "how": "Gemini Live session: setup with the instruction line, then the kickoff text",
+ "raw_s": 1.88,
+ "trim_start_s": 0.0,
+ "trim_end_s": 1.58,
+ "duration_s": 1.58,
+ "gain_db": -2.74,
+ "peak_dbfs": -5.51,
+ "sha256": "cc350bb5bfe1bfde7b255bb57ec494bb9d5a12a67fdbdfe551d1226657ed97dc",
+ "instruction": "You are a friendly voice assistant answering a phone call.\n\nYou speak first on this call. When it connects, say exactly \"Hi! How can I help you today?\" and nothing else, then wait for the user to tell you what they need."
+}

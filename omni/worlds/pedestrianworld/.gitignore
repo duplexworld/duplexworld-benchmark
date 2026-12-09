@@ -1,0 +1,29 @@
+# rebuilt, never committed
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.blend1
+.DS_Store
+# the built 2D map and the relative-base page (config/world.yaml paths.map2d, paths.city3d_page)
+build/
+# the turntable videos of review captures, if made again
+web/review/**/*.mp4
+# frozen maps: the one release the world runs on (map2d, 4.8 MB) ships with the package; other releases stay out
+releases/**
+!releases/**/
+!releases/*/manifest.json
+!releases/map2d/**
+.venv-map/
+# the 3D city's build (scripts/build_city3d.py) ships with the package (25 MB: the browser page loads it); the copy of
+# the release it reads and the raw elevation stay out
+web/data/elevation/raw/
+# data folders stay out, except the open-data snapshot index (web/data/open, 3.3 MB) and the build's copy of the release
+# (web/data/real, 4.8 MB), both read by the tests
+data/*
+/web/data/*
+!/web/data/open/
+!/web/data/real/

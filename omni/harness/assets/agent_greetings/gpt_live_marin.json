@@ -1,0 +1,24 @@
+{
+ "key": "gpt_live_marin",
+ "recorded_utc": "2026-11-07T21:05:46Z",
+ "text": "Hi! How can I help you today?",
+ "rate": 24000,
+ "transcript": "Hi! How can I help you today?",
+ "model": "gpt-live-1",
+ "voice": "marin",
+ "first_audio_s": 0.483,
+ "session_s": 7.97,
+ "usage": {
+  "seconds": 4.0
+ },
+ "usd_est": 0.00333,
+ "how": "OpenAI Live session (no delegation): session.start with the instruction line, silence streamed in, the model greets on its own; session.close after the greeting",
+ "raw_s": 4.3,
+ "trim_start_s": 1.69,
+ "trim_end_s": 3.11,
+ "duration_s": 1.42,
+ "gain_db": 4.7,
+ "peak_dbfs": -6.76,
+ "sha256": "fea71e30deec29556031cdcf0782b75ea3f80ebd0f95bbee7881803bac10f2f4",
+ "instruction": "You are a friendly voice assistant answering a phone call.\n\nYou speak first on this call. When it connects, say exactly \"Hi! How can I help you today?\" and nothing else, then wait for the user to tell you what they need."
+}

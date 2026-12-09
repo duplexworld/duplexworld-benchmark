@@ -1,0 +1,17 @@
+{
+ "file": "siren_wail_16k.wav",
+ "what": "a US emergency-vehicle wail siren, 15 s cut to loop, mono 16 kHz, 16-bit, levelled to -18 dBFS RMS; NYC World's ambulance siren (N27, ticket 08), mixed under the walker's microphone by distance",
+ "source": {
+  "title": "American police siren in Washington DC",
+  "author": "lezer",
+  "page": "https://commons.wikimedia.org/wiki/File:American_police_siren_i.ogg",
+  "original": "http://www.pdsounds.org/sounds/american_police_siren_i (PDSounds; its file http://www.pdsounds.org/audio/download/590/Police+sirens2.mp3, moved to Commons by User:Fae)",
+  "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/American_police_siren_i.ogg",
+  "sha256": "03f0bc628c066261778dc4b95d1916cf5df04149c69364b1a0eeed5ad279a82a",
+  "seconds": 29.2,
+  "licence": "public domain (as marked on Wikimedia Commons and PDSounds)",
+  "fetched_utc": "2026-11-02"
+ },
+ "made": "ffmpeg to mono 16 kHz; seconds 7.0 to 22.0 kept (the loudest wail cycles), the last 0.5 s faded into the first for a seamless loop, below 200 Hz removed, levelled to -18 dBFS RMS (peak 0.75)",
+ "checked": "its pitch sweeps between about 600 and 1550 Hz in cycles of 5 to 6 s (a wail), measured per quarter second before use"
+}

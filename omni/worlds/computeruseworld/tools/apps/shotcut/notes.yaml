@@ -1,0 +1,42 @@
+#shotcut tool notes for docs/TOOLS.md
+modelled_on: >-
+  shotcut-mcp (matrodrigs, MIT, 28 tools; create_project, edit_project with add, trim, split, move, remove and filter
+  operations on the saved MLT file, start_render with Melt), narrowed to one tool per timeline verb, plus Shotcut's own
+  command names (Append, Split At Playhead, Ripple Delete, Lift, the Filters panel, the Export panel's Stock presets).
+  Unlike shotcut-mcp it is live: each edit is saved and the running Shotcut reopens the file through its
+  shotcut-file-open socket, so the Timeline shows the change; every track and the whole timeline are kept in view,
+  since the agent cannot scroll the Timeline. The playhead stays where it was across an edit (read and set again
+  through the player's position box), and shotcut_seek moves it, so a moment inside a clip can be brought into the
+  player. Limits: Shotcut's own Undo list starts afresh at each reopen (the tools undo with the tools: remove what
+  was added, trim back, set or remove a filter); a moved clip is removed and added again (shotcut_move_clip was
+  traded for shotcut_seek in loop 2, within the 8 tools); the sound goes to the VM's Pulse sink and, where a scenario
+  turns desktop_audio on, to the agent; shotcut_play plays the Timeline so a cue can be heard. Since loop 3 shotcut_trim_clip also makes, changes or
+  takes out a dissolve between two clips (dissolve_s), written exactly as Shotcut's own drag of a clip onto its
+  neighbour writes it (a luma and mix transition tractor, captured from Shotcut's own Save), and shotcut_remove_clip
+  takes a dissolve out; shotcut_seek reopens the project first when the player shows its Source tab.
+tools:
+  shotcut_open_project: "shotcut-mcp create_project and open_in_shotcut; Shotcut File, Open and New Project"
+  shotcut_add_clip: "shotcut-mcp edit_project add operation; Shotcut Append and Overwrite on a track at the playhead"
+  shotcut_trim_clip: "shotcut-mcp edit_project trim and its transitions; dragging a clip edge, with Ripple on or off; dragging a clip onto its neighbour for a Dissolve transition"
+  shotcut_split_clip: "shotcut-mcp edit_project split; Shotcut Split At Playhead (S)"
+  shotcut_seek: "Shotcut's player position box and the Timeline playhead; vlc_seek in this world"
+  shotcut_play: "Shotcut's player Play/Pause button (Player, Play/Pause) after the position box seeks to the wanted time; added 2026-10-21 so an editing task can involve watching and listening (contract amendment: <app>_play for an app whose content is sound or video); the sound goes to the VM's Pulse sink, the desktop audio tap carries it to the agent"
+  shotcut_remove_clip: "shotcut-mcp edit_project remove; Shotcut Ripple Delete (X) and Lift (Z), on a clip or a transition"
+  shotcut_set_filter: "shotcut-mcp edit_project filter operations; Shotcut Filters panel (Fade In Video, Fade Out Video, Fade In Audio, Fade Out Audio, Gain / Volume, Mute, Text: Simple with its Lower Third preset, Brightness, Opacity, Size, Position & Rotate)"
+  shotcut_export: "shotcut-mcp start_render (a durable Melt job); Shotcut Export panel, Stock presets, Export File"
+  shotcut_properties: "Shotcut Settings, Video Mode and the project in the title bar (the saved MLT file's profile, tracks and producers); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front, measured in the the owner container (Xvfb, openbox, loop 3) with
+    HandBrake in front before each call: every tool that changes the project makes Shotcut open it again through its
+    file-open channel, and Shotcut then raises its own window, as when a file is dropped on it.
+  shotcut_open_project: always
+  shotcut_add_clip: always
+  shotcut_trim_clip: always
+  shotcut_split_clip: always
+  shotcut_seek: "never, unless the player shows its Source tab (the project is then opened again, which raises Shotcut)"
+  shotcut_play: "always (Shotcut's window is raised first, so the picture that plays is on the screen; a pause raises it too)"
+  shotcut_remove_clip: always
+  shotcut_set_filter: always
+  shotcut_export: never
+  shotcut_properties: never

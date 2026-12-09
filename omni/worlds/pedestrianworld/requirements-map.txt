@@ -1,0 +1,5 @@
+# the pinned packages of .venv-map, the 3D build's own interpreter (never the harness's)
+# uv venv .venv-map --python 3.12 && uv pip install --python .venv-map/bin/python -r requirements-map.txt
+numpy==2.5.4
+pyyaml==6.0.3
+shapely==2.2.0

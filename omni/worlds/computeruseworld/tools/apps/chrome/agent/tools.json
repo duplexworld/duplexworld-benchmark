@@ -1,0 +1,304 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "chrome_open_url",
+   "description": "Open a web address in Chrome, like typing it into the address bar and pressing Enter: in the tab shown in Chrome, or in a new tab that is then shown. This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "The address, for example http://supplier.test/orders or supplier.test/orders. Chrome's own pages start with chrome://, for example chrome://settings or chrome://downloads."
+     },
+     "new_tab": {
+      "type": "boolean",
+      "description": "true opens the address in a new tab; false or left out opens it in the tab shown in Chrome, replacing that page."
+     }
+    },
+    "required": [
+     "url"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_click",
+   "description": "Click a link, button, tab, menu item, checkbox or other item on the page shown in Chrome, named by the words written on it as they appear on screen, or, for an icon without words, by its name, such as Search or Close. When several items carry the same words, say which one with near or occurrence. When the page has opened a dialog box, answer it with target OK or Cancel. This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string",
+      "description": "The words on the item to click, for example Add to cart, Invoices or Next."
+     },
+     "near": {
+      "type": "string",
+      "description": "Words shown next to the item you mean, such as the product name in the same row or card, to pick it out from others with the same words. Leave out when the item is the only one."
+     },
+     "occurrence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Which of several items with the same words, counted from 1 from the top of the page. Leave out when the item is the only one."
+     }
+    },
+    "required": [
+     "target"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_fill_form",
+   "description": "Fill in fields of a form on the page shown in Chrome, each named by its label as shown on screen, then optionally click a button such as Submit. If any field or choice cannot be found, nothing is filled. This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "fields": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "description": "The fields to fill, in order.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "field": {
+         "type": "string",
+         "description": "The field's label as shown on screen, for example Quantity, or the grey hint text inside an empty box."
+        },
+        "value": {
+         "type": "string",
+         "description": "What to put in the field. A text box takes the text, and an empty value clears it; a drop-down list, the choice as written in the list; a checkbox or switch, on or off; a group of round options, the option's label, with the group's label as the field; a date field, a date such as 2026-10-21; a file field, the full path of a file, for example /home/user/Documents/receipt.pdf."
+        },
+        "occurrence": {
+         "type": "integer",
+         "minimum": 1,
+         "description": "Which of several fields with the same label, counted from 1 from the top of the page. Leave out when the label is unique."
+        }
+       },
+       "required": [
+        "field",
+        "value"
+       ]
+      }
+     },
+     "submit": {
+      "type": "string",
+      "description": "Words on the button to click after filling, for example Place order. Leave out to only fill the fields."
+     }
+    },
+    "required": [
+     "fields"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_tab",
+   "description": "Work with Chrome's tabs and page history: show a tab, close a tab, go back or forward one page, reload the page, or reopen the tab that was closed last. A tab is named by the title shown on it. This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "switch",
+       "close",
+       "back",
+       "forward",
+       "reload",
+       "reopen_closed"
+      ],
+      "description": "switch shows the named tab; close closes it; back and forward move one page in its history; reload loads its page again; reopen_closed brings back the tab closed last."
+     },
+     "tab": {
+      "type": "string",
+      "description": "The tab's title as shown on the tab; the first words are enough. Needed for switch. For the other actions, leave it out to act on the tab shown in Chrome."
+     }
+    },
+    "required": [
+     "action"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_scroll",
+   "description": "Scroll the page shown in Chrome: one screen down or up, to the top or the bottom, or to the first place where some words appear, which are then highlighted, like Find in page. It only moves the view; nothing on the page changes. This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "to": {
+      "type": "string",
+      "enum": [
+       "page_down",
+       "page_up",
+       "top",
+       "bottom",
+       "text"
+      ],
+      "description": "page_down or page_up move one screen; top and bottom go to the ends of the page; text goes to the words given in text."
+     },
+     "text": {
+      "type": "string",
+      "description": "With to set to text: the words to find, as written on the page."
+     },
+     "occurrence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "With to set to text: which place the words appear, counted from 1 from the top of the page. Leave out for the first."
+     }
+    },
+    "required": [
+     "to"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_download",
+   "description": "Save a file from Chrome to this computer: what a link or button on the page shown in Chrome downloads, the page itself as a PDF (Print, then Save as PDF), or a desktop shortcut to the page (Save and share, then Create shortcut). This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed. The file keeps the name the site or the page title gives it unless file_name is given, and never replaces a file already there: a taken name gets (1), as in Chrome. With file_name, the completed result gives the file's full path.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string",
+      "enum": [
+       "link",
+       "page_pdf",
+       "page_shortcut"
+      ],
+      "description": "link downloads what a link or button points to (the default); page_pdf saves the page shown as a PDF; page_shortcut puts a shortcut to it on the desktop."
+     },
+     "link": {
+      "type": "string",
+      "description": "With what set to link: the words on the link or button, for example Invoice 1047 (PDF) or Export CSV."
+     },
+     "near": {
+      "type": "string",
+      "description": "Words shown next to the link you mean, such as the invoice number in the same row, when several links carry the same words."
+     },
+     "occurrence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "With what set to link: which of several links with the same words, counted from 1 from the top of the page. Leave out when the link is the only one."
+     },
+     "folder": {
+      "type": "string",
+      "description": "Full path of the folder to save into, for example /home/user/Documents. Defaults to Chrome's download folder for a file (Downloads unless changed in Chrome's settings), Downloads for a PDF and the Desktop for a shortcut."
+     },
+     "file_name": {
+      "type": "string",
+      "description": "Optional: the name for the saved file, for example invoice_march.pdf; without an extension, the downloaded file's own is added."
+     },
+     "margins": {
+      "type": "string",
+      "enum": [
+       "default",
+       "none",
+       "minimum"
+      ],
+      "description": "With what set to page_pdf: the page margins of the PDF, as in Chrome's print settings."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_bookmark",
+   "description": "Use Chrome's bookmarks: bookmark the page shown in Chrome, make a bookmark folder, open a bookmark in the tab shown in Chrome, or remove a bookmark or a folder. Bookmarks and folders are named as shown on the bookmarks bar or in the bookmarks list. This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "add_page",
+       "add_folder",
+       "open",
+       "remove"
+      ],
+      "description": "add_page bookmarks the page shown; add_folder makes a folder; open opens a bookmark; remove deletes a bookmark or a folder with everything in it."
+     },
+     "name": {
+      "type": "string",
+      "description": "The bookmark's or folder's name. For add_page, left out: the page title."
+     },
+     "folder": {
+      "type": "string",
+      "description": "The folder to put the bookmark or new folder in, or to look in, by its name. Left out: the bookmarks bar."
+     }
+    },
+    "required": [
+     "action"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_change_setting",
+   "description": "Change one of Chrome's settings, or clear browsing data, the way it is done on Chrome's own Settings, History or Extensions page, which opens in a tab, shows the change and stays open. A setting is named by its words on that page. This runs in the background: the call only queues the action, and the action is done only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "setting": {
+      "type": "string",
+      "enum": [
+       "Search engine",
+       "Show home button",
+       "On startup",
+       "Send a Do Not Track request with your browsing traffic",
+       "Safe Browsing",
+       "Font size",
+       "Mode",
+       "Show bookmarks bar",
+       "Delete data sites have saved to your device when you close all windows",
+       "Name your Chrome profile",
+       "Download location",
+       "Ask where to save each file before downloading",
+       "Delete site data",
+       "Delete history",
+       "Load unpacked",
+       "Remove extension"
+      ],
+      "description": "Which setting, by its words on Chrome's Settings page (Load unpacked is on the Extensions page; Delete history and Delete site data clear browsing data)."
+     },
+     "value": {
+      "type": "string",
+      "description": "The new value. Search engine: an engine as Chrome lists it, for example Bing. Show home button: on or off, or the page the button opens, New Tab page or an address. On startup: New Tab page, Continue where you left off, or addresses separated by |. Send a Do Not Track request, Show bookmarks bar, Ask where to save each file, Delete data sites have saved: on or off. Safe Browsing: enhanced, standard or off. Font size: very small, small, medium, large, very large, or a size in pixels. Mode: light, dark or device. Name your Chrome profile: the new name. Download location: the full path of a folder. Delete site data: a site such as amazon.com, whose cookies and stored data are deleted. Delete history: a word or site; every history entry whose address or title contains it is deleted. Load unpacked: the full path of an unpacked extension's folder. Remove extension: the extension's name."
+     }
+    },
+    "required": [
+     "setting",
+     "value"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "chrome_properties",
+   "description": "Show the open tabs, as the tab strip and the page info show them: each tab's title and full URL, which tab is shown, and the folder downloads are saved to. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tab": {
+      "type": "string",
+      "description": "Optional: one tab's title as shown on the tab; the first words are enough. Without it, every open tab is listed."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+#calc tool notes for docs/TOOLS.md
+modelled_on: >-
+  OSWorld-MCP's CalcTools (30 tools over UNO on the current component: set_cell_value, set_column_values,
+  sort_column, create_chart, create_pivot_table, freeze_panes, set_number_format, rename_sheet, copy_sheet,
+  hide_row_data, export_to_csv, export_to_pdf), nelson-mcp's calc tools (a LibreOffice extension serving MCP from
+  inside the app: calc_write_range, calc_sort_range, calc_set_style, calc_merge_cells, calc_sheet, calc_columns,
+  calc_chart, doc_save_as, doc_export_pdf) and haris-musa/excel-mcp-server (write_range, sort_range, format_range,
+  merge_cells, insert_rows_or_columns, create_sheet, rename_sheet, copy_sheet, set_sheet_layout,
+  add_data_validation, create_pivot_table). The base is SheetsWorld's 16 Calc tools (calc_ops.py over UNO, proven
+  on the OSWorld VM). Every tool names its spreadsheet by the file name in the window title, so it acts on a window
+  that is not in front; every edit is one step on LibreOffice's own undo stack ("Assistant: <op>").
+coverage_case: >-
+  Ten tools, two above the usual eight, because OSWorld's 47 Calc tasks spread over ten distinct dialogs a person
+  would use: typing a block with Fill Down (and Copy and Paste, Paste Special values only), Sort, Format Cells (font,
+  fill, number format, merge, validity list), Insert, Delete, Move, Hide or size Rows and Columns, the sheet tab menu,
+  View (zoom, freeze), Insert Chart, chart editing, Insert Pivot Table, and Save As or Export. Folding any two of
+  them makes a tool whose arguments only make sense in half its calls (for example charts with pivot tables).
+  calc_edit_chart has no use in OSWorld's Calc oracles (their charts are inserted, never changed); it is kept for
+  what OSWorld does not test and this benchmark does: a change of mind on a chart (SheetsWorld task 2's I1, "show it
+  as horizontal bars", then "keep the columns") must be undone with the agent's own tools, and without an edit tool
+  the only way back is delete and insert again. SheetsWorld had 16 tools. The cost is the tool count: with the four
+  world tools (focus_window, open_file, cancel_pending, zoom), Calc plus one app of eight is 22 (pro_multi_2, Calc and
+  Thunderbird), above the 20 aim and below the 24 ceiling; Calc with two more professional apps is 30 and does not
+  fit. Loop 3 widened two tools without adding one: copy_from takes transpose (Paste Special, Transpose) and
+  calc_format_range takes several ranges separated by commas (a Ctrl-click selection), so OSWorld's 44-cell weekend
+  highlight is one call, not 44.
+tools:
+  calc_write_range: >-
+    nelson-mcp calc_write_range and calc_write_formula; excel-mcp-server write_range and copy_range; OSWorld-MCP
+    set_cell_value, set_column_values and copy_cells_between_sheets (copy_from, values_only); excel-mcp-server
+    copy_range's paste values and transpose (values_only, transpose); SheetsWorld calc_write_range plus
+    calc_fill_down (Ctrl+D) as fill_to_row
+  calc_sort_range: nelson-mcp calc_sort_range; excel-mcp-server sort_range; OSWorld-MCP sort_column; SheetsWorld calc_sort_range (Data, Sort with Excel semantics)
+  calc_format_range: >-
+    nelson-mcp calc_set_style and calc_merge_cells; excel-mcp-server format_range, merge_cells and
+    add_data_validation; OSWorld-MCP format_range, highlight_range, merge_cells and set_number_format; several
+    ranges at once as a Ctrl-click selection (UNO's getCellRangesByName takes the same comma list)
+  calc_edit_rows_columns: >-
+    excel-mcp-server insert_rows_or_columns and delete_rows_or_columns; nelson-mcp calc_columns and
+    calc_delete_structure; OSWorld-MCP hide_row_data, adjust_column_width, adjust_row_height and reorder_columns
+    (action move)
+  calc_manage_sheet: nelson-mcp calc_sheet; excel-mcp-server create_sheet, rename_sheet, copy_sheet and delete_sheet; OSWorld-MCP rename_sheet, copy_sheet and reorder_sheets; SheetsWorld calc_add_sheet, calc_rename_sheet, calc_delete_sheet
+  calc_set_view: OSWorld-MCP freeze_panes, set_zoom_level and switch_active_sheet; excel-mcp-server set_sheet_layout (view options, freeze); SheetsWorld calc_show_sheet
+  calc_insert_chart: nelson-mcp calc_chart (create); excel-mcp-server create_chart; OSWorld-MCP create_chart; SheetsWorld calc_insert_chart
+  calc_edit_chart: >-
+    nelson-mcp calc_chart (edit, delete); SheetsWorld's six chart edits (calc_set_chart_title,
+    calc_set_chart_type, calc_set_axis_titles, calc_set_series_color, calc_set_point_color, calc_delete_chart) in
+    one tool
+  calc_insert_pivot_table: OSWorld-MCP create_pivot_table; excel-mcp-server create_pivot_table (Insert, Pivot Table in the GUI)
+  calc_save: nelson-mcp doc_save, doc_save_as and doc_export_pdf; excel-mcp-server export_csv; OSWorld-MCP save, export_to_csv and export_to_pdf; SheetsWorld calc_save
+  calc_properties: "LibreOffice Calc File, Properties (General and Statistics: location, type, size, modified state; sheet tabs); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front (the "front" column, CONTRACT.md section 6). "never": every Calc tool
+    acts through UNO on the document it names, and the window in front stays in front; a tool may change which sheet
+    tab a Calc window shows, never which window is in front (measured on the VM, tests/test_office_vm.py).
+  calc_write_range: never
+  calc_sort_range: never
+  calc_format_range: never
+  calc_edit_rows_columns: never
+  calc_manage_sheet: never
+  calc_set_view: never
+  calc_insert_chart: never
+  calc_edit_chart: never
+  calc_insert_pivot_table: never
+  calc_save: never
+  calc_properties: never

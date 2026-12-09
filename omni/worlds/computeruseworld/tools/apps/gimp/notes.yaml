@@ -1,0 +1,36 @@
+#gimp tool notes for docs/TOOLS.md
+modelled_on: >-
+  gimp-mcp (maorcc, GPL 3.0, 79 tools through a plug-in inside the running GIMP 3; tool names checked in the clone
+  var/tmp/actionspace/media/maorcc_gimp-mcp, 2026-10-19) and the GIMP 2.10 Script-Fu server MCP
+  (libreearth, a raw command channel), narrowed to eight image verbs: the thumbnail and lower-third work of the
+  Studio and what OSWorld's GIMP tasks ask (colour mode came in for loop 2, measured: it unlocks OSWorld 06ca5602;
+  Color to Alpha became an action of edit_layer to make room). GIMP 2.10 on Ubuntu 22.04 has no Python-Fu, so each
+  tool is a short Script-Fu program sent to the Script-Fu server inside the GIMP on screen (started over GIMP's own
+  D-Bus service when it is not running), one undo group per call, the display flushed so the change shows at once.
+  Unlike gimp-mcp there is no bitmap, metadata, histogram or list tool: the agent reads the picture, the layer names
+  and the title bar (file name, mode, size) from the screen. Survey: E2.
+tools:
+  gimp_open_image: "gimp-mcp open_image; GIMP File, Open (gimp-file-load, gimp-display-new)"
+  gimp_scale_image: "gimp-mcp scale_image; GIMP Image, Scale Image and Layer, Scale Layer (gimp-image-scale, gimp-layer-scale)"
+  gimp_crop_image: "gimp-mcp crop_to_rect; GIMP Image, Crop to Selection with a rectangle selection (gimp-image-crop)"
+  gimp_add_text_layer: "gimp-mcp add_text; GIMP's Text tool (gimp-text-layer-new)"
+  gimp_adjust_colors: "gimp-mcp adjust_brightness_contrast, adjust_hue_saturation and adjust_curves; GIMP Colors, Brightness-Contrast, Hue-Saturation and Levels"
+  gimp_edit_layer: "gimp-mcp flip_image, rotate_image, set_layer_properties (offsets) and fill_layer; GIMP Image and Layer, Transform; the Move tool; Edit, Fill with FG Color; Colors, Color to Alpha (plug-in-colortoalpha, no gimp-mcp tool); the new action is gimp-mcp create_layer (maorcc clone), GIMP Layer, New Layer (gimp-layer-new), added in loop 3 for OSWorld b148e375"
+  gimp_convert_mode: "gimp-mcp convert_color_mode (RGB, GRAY, INDEXED with num_colors); GIMP Image, Mode (gimp-image-convert-rgb, -grayscale, -indexed)"
+  gimp_undo: "GIMP Edit, Undo (Ctrl+Z in the image's window; GIMP 2.10 has no undo procedure); an agent tool since 2026-10-21 so a wrong edit can be taken back"
+  gimp_properties: "GIMP Image, Image Properties (gimp-image-get-filename, -width, -height, -base-type, -get-layers); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+  gimp_export_image: "gimp-mcp export_image and save_xcf; GIMP File, Export As (format from the extension, JPEG quality, an optional size) and File, Save As .xcf"
+front:
+  plain: >-
+    Whether a tool brings a window to the front.
+    "never": the tool acts through the Script-Fu server and the window in front stays in front.
+  gimp_open_image: "sometimes: GIMP shows the opened image in its window, as File, Open does; when GIMP is not running, it starts"
+  gimp_scale_image: never
+  gimp_crop_image: never
+  gimp_add_text_layer: never
+  gimp_adjust_colors: never
+  gimp_edit_layer: never
+  gimp_convert_mode: never
+  gimp_export_image: never
+  gimp_properties: never
+  gimp_undo: "always: GIMP's window showing the image comes to the front for the key press, then the window that was in front gets the front back"

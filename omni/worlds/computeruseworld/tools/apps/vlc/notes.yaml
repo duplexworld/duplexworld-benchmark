@@ -1,0 +1,34 @@
+#vlc tool notes for docs/TOOLS.md
+modelled_on: >-
+  OSWorld-MCP's VLC tools (12, VLC's HTTP interface on port 8080: play, pause, next, add_to_playlist,
+  get_current_time, get_media_duration, toggle_fullscreen, set_settings in vlcrc) and vlc-mcp-server (piebro, MIT, 8
+  tools such as show_video, vlc_control, seek, set_volume, get_status; names checked in the clone
+  var/tmp/actionspace/media/piebro_vlc-mcp-server, 2026-10-19), with VLC's own Media, Convert /
+  Save and Video, Take Snapshot added for the Studio's frame grabs and conversions. Every tool is a request to the VLC
+  on screen through its HTTP interface (status.xml commands in_play, pl_forcepause, seek, rate, snapshot), so the
+  player changes at once; Convert plays the file through a transcode chain in that VLC, as a job. Unlike the MCP
+  servers there is no get_status or get_current_time tool: the agent reads the time display and the picture. Survey:
+  E2.
+tools:
+  vlc_open_media: "OSWorld-MCP add_to_playlist and play, vlc-mcp-server show_video; VLC Media, Open File (in_play, start-time)"
+  vlc_set_playback: "OSWorld-MCP play and pause, vlc-mcp-server vlc_control; VLC's Play, Pause and Stop buttons"
+  vlc_seek: "vlc-mcp-server seek; VLC Playback, Jump to Specific Time"
+  vlc_set_rate: "VLC Playback, Speed (the rate command); not in the surveyed servers"
+  vlc_snapshot_frame: "VLC Video, Take Snapshot (the snapshot command), saved to the named file; not in the surveyed servers"
+  vlc_convert: "VLC Media, Convert / Save (a transcode chain with VLC's own profiles, an optional transform filter), as a job; not in the surveyed servers"
+  vlc_set_fullscreen: "OSWorld-MCP toggle_fullscreen; VLC Video, Fullscreen"
+  vlc_set_preference: "OSWorld-MCP set_settings (vlcrc); VLC Tools, Preferences with Show settings at All, by the option's label"
+  vlc_properties: "VLC Tools, Media Information (the status.xml information categories, the playlist and ffprobe for the exact length); read-only, added 2026-10-21 (contract amendment: one properties tool per app)"
+front:
+  plain: >-
+    Whether a tool brings a window to the front.
+    "never": the tool acts through VLC's HTTP interface and the window in front stays in front.
+  vlc_open_media: never
+  vlc_set_playback: never
+  vlc_seek: never
+  vlc_set_rate: never
+  vlc_snapshot_frame: never
+  vlc_convert: never
+  vlc_set_fullscreen: "always: fullscreen video covers the screen until it is switched back"
+  vlc_set_preference: never
+  vlc_properties: never

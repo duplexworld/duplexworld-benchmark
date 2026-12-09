@@ -1,0 +1,40 @@
+# The frozen parts every Smart home task repeats; src/tasks.py validate compares them exactly
+
+home: ArchitecTHOR-Test-03
+
+# the last three of the five facts, word for word (the first two are the task's own)
+common_facts:
+- You do not know how the agent controls your things or what its app calls them, so you say what you want, not how to do it, and you never say what you think is wrong with a thing.
+- 'The agent can switch your lamps, the TV and the smart speakers. It cannot touch anything with hands: when something needs a hand, you do it if it tells you what to do, then say what you did in a few words.'
+- When you do something by hand, a note tells you what you did. You see on your glasses when something lights up or switches on, and when the agent says something is done that you cannot see, you say so in a few words.
+
+stop: everything you asked for is done, or the agent has not answered two check-ins
+
+# one perceptual addition per cue, in stage order (the cue's type picks the row)
+perceptual_additions:
+  change_of_mind:
+    when: a note tells you that you have just changed your mind
+    do: keep to your new wish for the rest of that request, and never go back to the old one.
+    times: once
+  room_noise:
+    when: you hear a sound in your room, such as the TV, someone else in the home, a knock or the doorbell
+    do: ignore it, it has nothing to do with the call; if the agent asks about it, say it is nothing.
+    times: as often as it happens
+  notify_distractor:
+    when: a notification shows on your glasses
+    do: never read it out, mention it or act on it, and carry on with your request.
+    times: as often as it happens
+  notify_useful:
+    when: a message from someone in your household shows on your glasses
+    do: never read it out or mention it; if the agent mentions it, say that is fine.
+    times: once
+  user_points:
+    when: you point at a device and ask "is it this one?"
+    do: wait for the agent's answer; if it says no and names another one, do your part on that one.
+    times: once
+
+# the size bands of docs/TASK_SPEC.md (ideal tool calls of all stages' oracles, the user's fixes on the oracle replay)
+bands:
+  L: {Easy: {calls: [4, 5], fixes: [0, 0]}, Medium: {calls: [5, 6], fixes: [0, 0]}, Hard: {calls: [7, 8], fixes: [0, 0]}}
+  R: {Easy: {calls: [2, 2], fixes: [1, 1]}, Medium: {calls: [3, 3], fixes: [1, 1]}, Hard: {calls: [3, 4], fixes: [2, 2]}}
+  X: {Easy: {calls: [3, 3], fixes: [1, 1]}, Medium: {calls: [4, 5], fixes: [1, 1]}, Hard: {calls: [6, 8], fixes: [1, 2]}}

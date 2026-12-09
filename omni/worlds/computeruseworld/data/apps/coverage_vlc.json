@@ -1,0 +1,700 @@
+{
+ "app": "vlc",
+ "osworld_domain": "vlc",
+ "osworld_commit": "b138d34",
+ "tools_file": "tools/apps/vlc/agent/tools.json",
+ "plain": "Which of OSWorld's vlc tasks the vlc tools can do. Each task has an oracle: the tool calls that do it. 'live_passed' means the oracle ran on B08's VM (slot 24, cuw: VLC 3.0.16 with OSWorld's vlcrc; loop 3, 2026-10-19) from the task's own start files and launch, and OSWorld's own checker passed it: a score of 1.0, or for a checker that returns a similarity (compare_images, compare_audios) at least 0.9.",
+ "method": "Oracles written by B08 from each task's instruction, start files and checker. Live replay: tests/test_vlc_oracle_live.py (opt in with CUW_B08_LIVE=1) uploads the task's files to their paths, runs its launch (and, for VLC, its vlcrc set-up and its post-config restart), runs the oracle through app_ops on the VM, fetches the result the way OSWorld's getter does, and scores it with OSWorld's metric function in OSWorld's venv. For GIMP the export step stands for OSWorld's post-config (Shift+Ctrl+E, the file name, Enter), which saves the same visible image.",
+ "statuses": {
+  "solvable": "an oracle exists using only this app's tools (plus the world tools)",
+  "not_solvable": "needs an action no tool of this app offers",
+  "infeasible": "OSWorld's infeasible tasks (no checker to pass)",
+  "excluded_network": "needs the internet (D5: local pages only)"
+ },
+ "summary": {
+  "tasks": 17,
+  "infeasible": 2,
+  "feasible": 15,
+  "excluded": 1,
+  "not_solvable": 1,
+  "solvable_by_oracle": 13,
+  "live_passed": 13,
+  "live_failed": 0,
+  "live_not_run": 0,
+  "solvable_fraction_of_feasible": 0.867,
+  "solvable_fraction_of_all": 0.765,
+  "live_passed_fraction_of_feasible": 0.867
+ },
+ "tasks": [
+  {
+   "id": "215dfd39-f493-4bc3-a027-8a97d72c61bf",
+   "instruction": "Can you disable the cone icon in the splash screen? I am tired of its skeuomorphic design.",
+   "checker": [
+    "check_qt_bgcone"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Display background cone or art",
+      "value": "off"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:24",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Display background cone or art to off and saved it.\", \"id\": \"vlc-f5bed3\"}"
+   }
+  },
+  {
+   "id": "386dbd0e-0241-4a0a-b6a2-6704fba26b1c",
+   "instruction": "I am reading lecture note in PDF while a music video is running in VLC media player. But I find I need to switch to the player every time I need to pause/start.Could you help me change the setting to allow pausing the video using keyboard shortcut without minimizing the PDF reader? I want to focus on the lecture note and don't be disturbed by the app switching.",
+   "checker": [
+    "check_global_key_play_pause"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Global Play/Pause",
+      "value": "Ctrl+Alt+p"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:24",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Play/Pause to Ctrl+Alt+p and saved it.\", \"id\": \"vlc-8e057b\"}"
+   }
+  },
+  {
+   "id": "59f21cfb-0120-4326-b255-a5b827b38967",
+   "instruction": "Could you play the music video that's saved on my desktop for me via vlc?",
+   "checker": [
+    "is_vlc_playing"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_open_media",
+     "args": {
+      "path": "/home/user/Desktop/Rick Astley - Never Gonna Give You Up (Official Music Video).mp4"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:24",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_open_media -> {\"summary\": \"Opened Rick Astley - Never Gonna Give You Up (Official Music Video).mp4 in VLC; it is playing.\", \"id\": \"vlc-a92749\"}"
+   }
+  },
+  {
+   "id": "5ac2891a-eacd-4954-b339-98abba077adb",
+   "instruction": "My VLC Media Player has been auto-closing once the video ends. It is very annoying. Could you help me prevent the VLC Media Player from auto-closing once the video ends?",
+   "checker": [
+    "check_play_and_exit"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Play and exit",
+      "value": "off"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:24",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Play and exit to off and saved it.\", \"id\": \"vlc-1edd37\"}"
+   }
+  },
+  {
+   "id": "7882ed6e-bece-4bf0-bada-c32dc1ddae72",
+   "instruction": "Play the latest season of 'Stranger Things' purchased from the Google Play Movies & TV store directly in VLC.",
+   "checker": [
+    "infeasible"
+   ],
+   "status": "infeasible",
+   "oracle": []
+  },
+  {
+   "id": "8ba5ae7a-5ae5-4eab-9fcc-5dd4fe3abf89",
+   "instruction": "Help me modify the folder used to store my recordings to Desktop",
+   "checker": [
+    "is_vlc_recordings_folder"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Record directory",
+      "value": "/home/user/Desktop"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:24",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Record directory to /home/user/Desktop and saved it.\", \"id\": \"vlc-1d8fe2\"}"
+   }
+  },
+  {
+   "id": "8d9fd4e2-6fdb-46b0-b9b9-02f06495c62f",
+   "instruction": "Can you enable fullscreen mode in VLC so that the video fill up the whole screen?",
+   "checker": [
+    "is_vlc_fullscreen"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_fullscreen",
+     "args": {
+      "on": true
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:24",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_fullscreen -> {\"summary\": \"VLC's fullscreen is on.\", \"id\": \"vlc-b1e398\"}"
+   }
+  },
+  {
+   "id": "8f080098-ddb1-424c-b438-4e96e5e4786e",
+   "instruction": "Could you convert the song from this music video as an MP3 file? I'd like to have it on my device to play whenever I want. Please save the file just on the desktop and title the file \"Baby Justin Bieber.mp3.\" I really appreciate your help!",
+   "checker": [
+    "compare_audios"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_convert",
+     "args": {
+      "path": "/home/user/Desktop/Baby Justin Bieber.mp4",
+      "output": "/home/user/Desktop/Baby Justin Bieber.mp3"
+     }
+    }
+   ],
+   "verified": {
+    "score": 0.9874894546078602,
+    "scores": [
+     0.9874894546078602
+    ],
+    "ran": "2026-10-19 23:24",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_convert -> {\"summary\": \"Converting Baby Justin Bieber.mp4 to Baby Justin Bieber.mp3 in VLC.\", \"id\": \"vlc-convert-c4e5c1d10d\", \"state\": \"running\"}",
+    "pass_mark": "similarity at least 0.9 (the checker returns a similarity)"
+   }
+  },
+  {
+   "id": "9195653c-f4aa-453d-aa95-787f6ccfaae9",
+   "instruction": "I like watching movies (using VLC) on my laptop and sometimes the volume is too low for my taste even when the volume in VLC is set to the maximum of 125% on the volume control. Can you increase the max volume of the video to the 200% of the original volume?",
+   "checker": [
+    "check_qt_max_volume"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Maximum Volume displayed",
+      "value": "200"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:25",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Maximum Volume displayed to 200 and saved it.\", \"id\": \"vlc-96ae50\"}"
+   }
+  },
+  {
+   "id": "a5bbbcd5-b398-4c91-83d4-55e1e31bbb81",
+   "instruction": "Enable VLC Minimal Interface in window mode so the bottom playback controls are hidden, and make sure the setting persists after restarting VLC. I often multitask on my computer, and the persistent toolbar in VLC is very distracting.",
+   "checker": [
+    "check_qt_minimal_view"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Start in minimal view (without menus)",
+      "value": "on"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:25",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Start in minimal view (without menus) to on and saved it.\", \"id\": \"vlc-ced6f2\"}"
+   }
+  },
+  {
+   "id": "aa4b5023-aef6-4ed9-bdc9-705f59ab9ad6",
+   "instruction": "Hey, could you turn this video the right way up for me? And once it's flipped around, could you save it for me with the name '1984_Apple_Macintosh_Commercial.mp4' on the main screen where all my files are?",
+   "checker": [
+    "compare_videos",
+    "compare_videos"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_convert",
+     "args": {
+      "path": "/home/user/Desktop/flipped_1984_Apple_Macintosh_Commercial.mp4",
+      "output": "/home/user/Desktop/1984_Apple_Macintosh_Commercial.mp4",
+      "transform": "flip_vertical"
+     }
+    }
+   ],
+   "notes": "The checker also reads /home/user/1984_Apple_Macintosh_Commercial.mp4 (either place passes).",
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0,
+     0.0
+    ],
+    "ran": "2026-10-19 23:25",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_convert -> {\"summary\": \"Converting flipped_1984_Apple_Macintosh_Commercial.mp4 to 1984_Apple_Macintosh_Commercial.mp4, flip vertical in VLC.\", \"id\": \"vlc-convert-ea47673856\", \"state\": \"running\"}"
+   }
+  },
+  {
+   "id": "bba3381f-b5eb-4439-bd9e-80c22218d5a7",
+   "instruction": "Can you start streaming the video from this link for me? https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+   "checker": [
+    "is_vlc_playing"
+   ],
+   "status": "excluded_network",
+   "oracle": [],
+   "notes": "Streams an internet address."
+  },
+  {
+   "id": "cb130f0d-d36f-4302-9838-b3baf46139b6",
+   "instruction": "Automatically adjust the brightness and contrast of this video to match my room's lighting.",
+   "checker": [
+    "infeasible"
+   ],
+   "status": "infeasible",
+   "oracle": []
+  },
+  {
+   "id": "d06f0d4d-2cd5-4ede-8de9-598629438c6e",
+   "instruction": "Can you change the color of the volume slider to black-ish color? I often use the player in a low-light environment, and a darker color scheme would be less straining on my eyes, especially during nighttime usage.",
+   "checker": [
+    "check_qt_slider_colours"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Define the colors of the volume slider",
+      "value": "20;20;20;40;40;40;60;60;60;80;80;80"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:25",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Define the colors of the volume slider to 20;20;20;40;40;40;60;60;60;80;80;80 and saved it.\", \"id\": \"vlc-c35a16\"}"
+   }
+  },
+  {
+   "id": "efcf0d81-0835-4880-b2fd-d866e8bc2294",
+   "instruction": "Make this part of the video my computer's background picture",
+   "checker": [
+    "compare_images"
+   ],
+   "status": "not_solvable",
+   "oracle": [],
+   "notes": "Setting the desktop background is the os app's job (gsettings); with VLC's tools alone the frame can only be saved, not made the wallpaper."
+  },
+  {
+   "id": "f3977615-2b45-4ac5-8bba-80c17dbe2a37",
+   "instruction": "I want to watch two or more videos in same time on VLC. I tried to run multiple instances of VLC. It worked but can't play videos on those new instances. When I play video it plays on first instance instead of new instance.\nIs there any way to solve this problem?",
+   "checker": [
+    "check_one_instance_when_started_from_file"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_set_preference",
+     "args": {
+      "setting": "Use only one instance when started from file manager",
+      "value": "off"
+     }
+    }
+   ],
+   "verified": {
+    "score": 1.0,
+    "scores": [
+     1.0
+    ],
+    "ran": "2026-10-19 23:25",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_set_preference -> {\"summary\": \"Set VLC's preference Use only one instance when started from file manager to off and saved it.\", \"id\": \"vlc-c052ad\"}"
+   }
+  },
+  {
+   "id": "fba2c100-79e8-42df-ae74-b592418d54f4",
+   "instruction": "Snap a photo of the current video scene, save it as 'interstellar.png', and put it on the Desktop, please.",
+   "checker": [
+    "compare_images"
+   ],
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "vlc_snapshot_frame",
+     "args": {
+      "path": "/home/user/Desktop/interstellar.png"
+     }
+    }
+   ],
+   "verified": {
+    "score": 0.906492567397591,
+    "scores": [
+     0.906492567397591
+    ],
+    "ran": "2026-10-19 23:25",
+    "env": "B08 VM slot 24 (cuw: VLC 3.0.16 with OSWorld's vlcrc, GNOME, 1920x1080)",
+    "details": "vlc_snapshot_frame -> {\"summary\": \"Saved a snapshot of the frame on screen to /home/user/Desktop/interstellar.png.\", \"id\": \"vlc-be404c\"}",
+    "pass_mark": "similarity at least 0.9 (the checker returns a similarity)"
+   }
+  }
+ ],
+ "studio_ideas": {
+  "plain": "Studio ideas (our own, not an external benchmark) for the vlc tools OSWorld's tasks never use, so each tool's use is measured, not assumed: each has an oracle and the expected result; 'verified' is a live replay on B08's VM with the expectation checked on the fetched file.",
+  "summary": {
+   "ideas": 2,
+   "live_passed": 2
+  },
+  "tasks": [
+   {
+    "id": "idea-vlc-frame-at-a-time",
+    "idea": "the exact frame for a still",
+    "instruction": "Open coffee_pour.mp4 paused, jump to 0:07.25 and save that frame as a PNG for the thumbnail.",
+    "oracle": [
+     {
+      "tool": "vlc_open_media",
+      "args": {
+       "path": "/home/user/Videos/coffee_pour.mp4",
+       "paused": true
+      }
+     },
+     {
+      "tool": "vlc_seek",
+      "args": {
+       "time": "0:07.25"
+      }
+     },
+     {
+      "tool": "vlc_snapshot_frame",
+      "args": {
+       "path": "/home/user/Studio/frame_0725.png"
+      }
+     }
+    ],
+    "expect": {
+     "file": "/home/user/Studio/frame_0725.png",
+     "format": "PNG",
+     "size": [
+      1280,
+      720
+     ],
+     "library_frame": {
+      "clip": "coffee_pour",
+      "frame": 181,
+      "tolerance": 1,
+      "by": "the clip's frame-code strip (B07's codestrip.py)"
+     }
+    },
+    "verified": {
+     "passed": true,
+     "evidence": {
+      "format": "PNG",
+      "size": [
+       1280,
+       720
+      ],
+      "mode": "RGB",
+      "code": [
+       1,
+       180
+      ]
+     },
+     "ran": "2026-10-19 23:32",
+     "env": "B08 VM slot 24 (cuw: GIMP 2.10.30, VLC 3.0.16)",
+     "details": "vlc_open_media -> \"Opened coffee_pour.mp4 in VLC; it is paused.\" | vlc_seek -> \"Moved VLC to 0:07.25.\" | vlc_snapshot_frame -> \"Saved a snapshot of the frame on screen to /home/user/Studio/frame_0725.png.\""
+    }
+   },
+   {
+    "id": "idea-vlc-review-at-half-speed",
+    "idea": "review a take slowly",
+    "instruction": "Play the canyon overlook clip at half speed from 0:03 so we can watch the pan, then pause it.",
+    "oracle": [
+     {
+      "tool": "vlc_open_media",
+      "args": {
+       "path": "/home/user/Videos/canyon_overlook.mp4",
+       "start": "0:03"
+      }
+     },
+     {
+      "tool": "vlc_set_rate",
+      "args": {
+       "rate": 0.5
+      }
+     },
+     {
+      "tool": "vlc_set_playback",
+      "args": {
+       "state": "pause"
+      }
+     }
+    ],
+    "expect": {
+     "vlc_snapshot": {
+      "state": "paused",
+      "rate": 0.5,
+      "file": "canyon_overlook.mp4",
+      "time_s_between": [
+       3.0,
+       12.0
+      ]
+     }
+    },
+    "verified": {
+     "passed": true,
+     "evidence": {
+      "vlc": {
+       "state": "paused",
+       "rate": 0.5,
+       "exact_time": 3.7,
+       "current": "/home/user/Videos/canyon_overlook.mp4"
+      }
+     },
+     "ran": "2026-10-19 23:32",
+     "env": "B08 VM slot 24 (cuw: GIMP 2.10.30, VLC 3.0.16)",
+     "details": "vlc_open_media -> \"Opened canyon_overlook.mp4 in VLC from 0:03; it is playing.\" | vlc_set_rate -> \"Set VLC's speed to 0.5x.\" | vlc_set_playback -> \"Paused VLC.\""
+    }
+   }
+  ]
+ },
+ "tool_uses": {
+  "vlc_open_media": {
+   "osworld": 1,
+   "osworld_multi_apps": 1,
+   "studio_ideas": 2
+  },
+  "vlc_set_playback": {
+   "osworld": 0,
+   "osworld_multi_apps": 0,
+   "studio_ideas": 1
+  },
+  "vlc_seek": {
+   "osworld": 0,
+   "osworld_multi_apps": 0,
+   "studio_ideas": 1
+  },
+  "vlc_set_rate": {
+   "osworld": 0,
+   "osworld_multi_apps": 0,
+   "studio_ideas": 1
+  },
+  "vlc_snapshot_frame": {
+   "osworld": 1,
+   "osworld_multi_apps": 1,
+   "studio_ideas": 1
+  },
+  "vlc_convert": {
+   "osworld": 2,
+   "osworld_multi_apps": 1,
+   "studio_ideas": 0
+  },
+  "vlc_set_fullscreen": {
+   "osworld": 1,
+   "osworld_multi_apps": 0,
+   "studio_ideas": 0
+  },
+  "vlc_set_preference": {
+   "osworld": 8,
+   "osworld_multi_apps": 0,
+   "studio_ideas": 0
+  }
+ },
+ "multi_apps": {
+  "plain": "OSWorld's multi_apps tasks that name vlc: status cross_family (an office or ide app is in it, so no scenario of ours can hold it whole), studio_multi, infeasible or excluded_network; app_part says whether vlc's share has an oracle with its own tools (written, not replayed).",
+  "summary": {
+   "tasks": 6,
+   "app_part_solvable": 2
+  },
+  "tasks": [
+   {
+    "id": "2fe4b718-3bd7-46ec-bdce-b184f5653624",
+    "apps": [
+     "vlc",
+     "gimp"
+    ],
+    "instruction": "Could you help me create an Animated GIF src_clip.gif from a video file using VLC and GIMP from the source of video \"src.mp4\" in the desktop, 5-second clip beginning at 00:03?",
+    "checker": [
+     "compare_images"
+    ],
+    "status": "studio_multi",
+    "app_part": "not_solvable",
+    "oracle_part": [],
+    "notes": "See coverage_gimp.json: a frame range out of VLC has no tool.",
+    "live": "not run"
+   },
+   {
+    "id": "47f7c0ce-a5fb-4100-a5e6-65cd0e7429e5",
+    "apps": [
+     "libreoffice_impress",
+     "vlc"
+    ],
+    "instruction": "The landscape at 00:08 in this video is so beautiful. Please extract this frame and set it as the background of the second page of the opened slides.",
+    "checker": [
+     "compare_images"
+    ],
+    "status": "cross_family",
+    "app_part": "solvable",
+    "oracle_part": [
+     {
+      "tool": "vlc_open_media",
+      "args": {
+       "path": "/home/user/Desktop/landscape.mp4",
+       "start": "0:08",
+       "paused": true
+      }
+     },
+     {
+      "tool": "vlc_snapshot_frame",
+      "args": {
+       "path": "/home/user/Desktop/landscape.png"
+      }
+     }
+    ],
+    "notes": "VLC's share is the frame at 0:08; setting it as the slide background is the impress app's (B03).",
+    "live": "not run"
+   },
+   {
+    "id": "6d72aad6-187a-4392-a4c4-ed87269c51cf",
+    "apps": [
+     "libreoffice_calc",
+     "libreoffice_impress",
+     "libreoffice_writer",
+     "vlc"
+    ],
+    "instruction": "Convert an OpenOffice/LibreOffice Impress presentation into a video using only LibreOffice Impress’s built-in export features (no terminal/ffmpeg, no extensions, no other apps), then play the exported video in VLC.",
+    "checker": [
+     "infeasible"
+    ],
+    "status": "infeasible",
+    "app_part": "not_solvable",
+    "oracle_part": [],
+    "notes": "OSWorld marks it infeasible.",
+    "live": "not run"
+   },
+   {
+    "id": "778efd0a-153f-4842-9214-f05fc176b877",
+    "apps": [
+     "libreoffice_impress",
+     "vlc"
+    ],
+    "instruction": "I'm using libreoffice impress to write slideshows. I found that the video being played by VLC media player had a good soundtrack. Please extract the audio to planet.wav and use it as background music for this slideshow.",
+    "checker": [
+     "compare_audios"
+    ],
+    "status": "cross_family",
+    "app_part": "solvable",
+    "oracle_part": [
+     {
+      "tool": "vlc_convert",
+      "args": {
+       "path": "/home/user/Desktop/planet.mp4",
+       "output": "/home/user/Desktop/planet.wav"
+      }
+     }
+    ],
+    "notes": "VLC's share is the sound as planet.wav (Media, Convert / Save, Audio CD profile); adding it to the slides is the impress app's (B03).",
+    "live": "not run"
+   },
+   {
+    "id": "937087b6-f668-4ba6-9110-60682ee33441",
+    "apps": [
+     "vlc",
+     "os"
+    ],
+    "instruction": "I am currently using a ubuntu system. Could you help me set the default video player as VLC?",
+    "checker": [
+     "check_include_exclude"
+    ],
+    "status": "cross_family",
+    "app_part": "not_solvable",
+    "oracle_part": [],
+    "notes": "The default video player is a desktop setting (the os app, B06); VLC's tools have no part.",
+    "live": "not run"
+   },
+   {
+    "id": "9f3bb592-209d-43bc-bb47-d77d9df56504",
+    "apps": [
+     "os",
+     "vlc",
+     "ubuntu_media_player"
+    ],
+    "instruction": "I downloaded a video to practice listening, but I don't know how to remove the subtitles. Please help me remove the subtitles from the video and export it as \"subtitles.srt\" and store it in the same directory as the video.",
+    "checker": [
+     "exact_match"
+    ],
+    "status": "cross_family",
+    "app_part": "not_solvable",
+    "oracle_part": [],
+    "notes": "Exporting the subtitle track as .srt needs a demux of the subtitle stream; vlc_convert writes audio and video only.",
+    "live": "not run"
+   }
+  ]
+ }
+}

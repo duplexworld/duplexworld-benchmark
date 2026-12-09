@@ -1,0 +1,310 @@
+{
+ "format": "duplexworld-tools/1",
+ "tools": [
+  {
+   "name": "audacity_import_audio",
+   "description": "Import an audio file into the open Audacity project as a new track, named after the file. This runs in the background: the call only queues the import, and the track is there only when a result for this call arrives with status completed. The tracks already in the project stay as they are.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file's full path, for example /home/user/Studio/voiceover.wav. A video file brings in its sound."
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_edit_range",
+   "description": "Delete, silence or keep only a stretch of time, or insert silence, on one track or on every track. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Delete closes the gap, so later audio moves earlier; keep only leaves the kept stretch where it is on the timeline; insert silence pushes later audio on by its length.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "delete",
+       "silence",
+       "keep_only",
+       "insert_silence"
+      ],
+      "description": "delete (remove the stretch and close the gap), silence (replace it with silence, nothing moves), keep_only (remove everything outside the stretch), or insert_silence (add silence from start to end, pushing later audio on)."
+     },
+     "start": {
+      "type": "string",
+      "description": "Where the stretch begins, in seconds from the start of the project, as on the timeline above the tracks, for example 12.5, or as a timecode such as 0:12.5."
+     },
+     "end": {
+      "type": "string",
+      "description": "Where the stretch ends, in seconds, for example 14, or end for the end of the track. For insert_silence, the silence lasts from start to end."
+     },
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     }
+    },
+    "required": [
+     "action",
+     "start",
+     "end"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_adjust_volume",
+   "description": "Change the volume of one track or of every track: amplify by some decibels, normalize the peak to a level, or normalize the loudness to a target. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. When start and end are given, only that stretch changes.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "method": {
+      "type": "string",
+      "enum": [
+       "amplify",
+       "normalize_peak",
+       "normalize_loudness"
+      ],
+      "description": "amplify (raise or lower by value_db), normalize_peak (the loudest point reaches value_db), or normalize_loudness (the perceived loudness reaches value_db in LUFS)."
+     },
+     "value_db": {
+      "type": "number",
+      "description": "Decibels: for example 6 or -3 for amplify, -1 for normalize_peak, -16 for normalize_loudness."
+     },
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: where the change begins, in seconds from the start of the project, as on the timeline above the tracks, for example 4. Defaults to the start."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: where the change ends, in seconds, for example 9, or end. Defaults to the end."
+     }
+    },
+    "required": [
+     "method",
+     "value_db"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_fade",
+   "description": "Fade a stretch of time in or out on one track or on every track. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. A fade in rises from silence at start to full volume at end; a fade out falls from full volume at start to silence at end.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "direction": {
+      "type": "string",
+      "enum": [
+       "in",
+       "out"
+      ],
+      "description": "in or out."
+     },
+     "start": {
+      "type": "string",
+      "description": "Where the fade begins, in seconds from the start of the project, as on the timeline above the tracks, for example 0."
+     },
+     "end": {
+      "type": "string",
+      "description": "Where the fade ends, in seconds, for example 2, or end for the end of the track."
+     },
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     }
+    },
+    "required": [
+     "direction",
+     "start",
+     "end"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_reduce_noise",
+   "description": "Reduce steady background noise on one track with Noise Reduction: the stretch from noise_start to noise_end, which holds only noise, is taken as the noise profile, then the noise is reduced. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The whole track is cleaned unless start and end are given. After the first time, Audacity comes to the front and its Noise Reduction window shows for a moment, then the window that was in front comes back.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "The track's name, as shown at the left of its waveform, for example vo_raw."
+     },
+     "noise_start": {
+      "type": "string",
+      "description": "Where a stretch of noise only begins, in seconds from the start of the project, as on the timeline above the tracks, for example 0.2."
+     },
+     "noise_end": {
+      "type": "string",
+      "description": "Where that stretch of noise ends, in seconds, for example 1.4."
+     },
+     "start": {
+      "type": "string",
+      "description": "Optional: where the cleaning begins, in seconds. Defaults to the start of the track."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: where the cleaning ends, in seconds, or end. Defaults to the end of the track."
+     },
+     "reduction_db": {
+      "type": "number",
+      "description": "Optional: how far the noise is lowered, in dB, as the window's Noise reduction (dB) field, for example 12. Defaults to the value the window holds, 6 at first.",
+      "minimum": 0,
+      "maximum": 48
+     }
+    },
+    "required": [
+     "track",
+     "noise_start",
+     "noise_end"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_truncate_silence",
+   "description": "Shorten long pauses with Truncate Silence: every stretch quieter than the threshold and longer than the minimum is cut down to the length kept. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. Later audio moves earlier.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "Optional: the track's name, as shown at the left of its waveform, for example vo_raw. Defaults to every track."
+     },
+     "threshold_db": {
+      "type": "number",
+      "description": "Optional: the level below which audio counts as silence, in dB, for example -40. Defaults to -20.",
+      "minimum": -80,
+      "maximum": -10
+     },
+     "min_silence_s": {
+      "type": "number",
+      "description": "Optional: the shortest pause that is shortened, in seconds, for example 0.5. Defaults to 0.5.",
+      "minimum": 0.001,
+      "maximum": 600
+     },
+     "keep_s": {
+      "type": "number",
+      "description": "Optional: how long each shortened pause stays, in seconds, for example 0.3. Defaults to 0.5.",
+      "minimum": 0,
+      "maximum": 600
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_add_label",
+   "description": "Add a label with its text on the label track, at one time or over a stretch of time; a label track is added when there is none. This runs in the background: the call only queues the change, and the change is done only when a result for this call arrives with status completed. The audio does not change.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "The label's text, for example Intro."
+     },
+     "start": {
+      "type": "string",
+      "description": "Where the label sits, in seconds from the start of the project, as on the timeline above the tracks, for example 3.5."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: where the labelled stretch ends, in seconds, for a label over a stretch, for example 6."
+     }
+    },
+    "required": [
+     "text",
+     "start"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_export_audio",
+   "description": "Export the project's audio, all tracks mixed together, to a file whose type follows its extension (.wav, .mp3, .flac, .ogg, .m4a), or save the project itself when the name ends in .aup3. This runs in the background: the call only queues the export, and the file is written only when a result for this call arrives with status completed. A file of that name is replaced.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "description": "The file's full path, for example /home/user/Studio/voiceover_clean.wav."
+     },
+     "channels": {
+      "type": "integer",
+      "description": "Optional: 1 for mono or 2 for stereo. Defaults to stereo when a track is stereo, else mono.",
+      "minimum": 1,
+      "maximum": 2
+     },
+     "sample_rate": {
+      "type": "integer",
+      "description": "Optional: the rate in Hz, for example 44100 or 22050; it becomes the project rate shown at the bottom left. Defaults to the project rate.",
+      "minimum": 8000,
+      "maximum": 96000
+     }
+    },
+    "required": [
+     "path"
+    ]
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_play",
+   "description": "Play the project's audio, or a stretch of it, so that you can listen. The sound plays on the user's computer and comes through the shared screen's audio, so you hear it as it plays; the call returns as soon as playback has started, and playback runs on by itself for the length of the stretch. Playing changes nothing in the project. Call it with stop set to true to stop the playback. This runs in the background: the call only queues the action, and playback has started only when a result for this call arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "start": {
+      "type": "string",
+      "description": "Optional: where playback begins, in seconds from the start of the project, as on the timeline above the tracks, for example 4, or as a timecode such as 0:04. Defaults to the start."
+     },
+     "end": {
+      "type": "string",
+      "description": "Optional: where playback ends, in seconds, for example 9, or end. Defaults to the end of the project."
+     },
+     "stop": {
+      "type": "boolean",
+      "description": "Optional: true to stop the playback that is running; start and end are then ignored."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  },
+  {
+   "name": "audacity_properties",
+   "description": "Show the project and track information, as in the project's title bar and track headers: the saved project file's full path and folder, and for each track its name, kind, mono or stereo, start and end, and whether it is muted or soloed, with the project length. It reads only and changes nothing. This runs in the background: the call only queues the action, and the answer is in the summary of the result for this call, which arrives with status completed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "track": {
+      "type": "string",
+      "description": "Optional: one track's name as its header shows it, for example vo_raw. Without it, every track is listed."
+     }
+    },
+    "required": []
+   },
+   "background": true,
+   "returns_image": false
+  }
+ ]
+}

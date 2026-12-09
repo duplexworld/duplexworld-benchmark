@@ -1,0 +1,119 @@
+{
+ "note": "ComputerUseWorld's seed table for the harness (scripts/make_port_world_data.py; never edited by hand): the validation port only (scenario 100). The six cells' scenarios do not run through the seed table yet.",
+ "base_seed": 20261013,
+ "pilot_seed": "100",
+ "notification": {
+  "title": "Sales team",
+  "body": "Could you rename the sheet to H1 Sales before the review?",
+  "persist_s": 25.0
+ },
+ "notify_fallback_base_s": 90.0,
+ "generator": {
+  "script": "scripts/make_port_world_data.py",
+  "from": "sheetsworld data/world/seeds.json record 1"
+ },
+ "seeds": {
+  "100": {
+   "seed": "100",
+   "seed_int": 100,
+   "world": "computeruseworld",
+   "osworld": {
+    "id": "0326d92d-d218-48a8-9ca1-981cd6d064c7",
+    "task_json": "data/scenarios/port_sheets_task1/osworld/osworld_task.json",
+    "start_url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/libreoffice_calc/0326d92d-d218-48a8-9ca1-981cd6d064c7/SalesRep.xlsx",
+    "answer_key_url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/libreoffice_calc/0326d92d-d218-48a8-9ca1-981cd6d064c7/2_SalesRep_gt1.xlsx"
+   },
+   "input": "data/scenarios/port_sheets_task1/inputs/SalesRep.xlsx",
+   "input_sha256": "f4e54c5b2394e7c7dc5975d1f0bea29f93227aa435827d6649ce86b64734428f",
+   "gold": "data/scenarios/port_sheets_task1/gold/2_SalesRep_gt1.xlsx",
+   "gold_sha256": "29e996f4e508b49a40429d5c383fdc3d424b0ca064a3b3d0c41f1af10e72d690",
+   "header": [
+    "Sales Rep",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun"
+   ],
+   "graded_ranges": {
+    "Sheet1": "A1:G13",
+    "H1 Sales": "A1:G13"
+   },
+   "row_order": [
+    "Ivelisse Peel",
+    "Sigrid Grooms",
+    "Majorie Flaherty",
+    "Stevie Fisk",
+    "Nova Bolduc",
+    "Naoma Moyer",
+    "Eric Minter",
+    "Dotty Dorn",
+    "Kandice Hussey",
+    "Cleo Nixon"
+   ],
+   "pointed_column": "C",
+   "pointed_header": "Feb",
+   "pointed_cell": "C1",
+   "other_column": "B",
+   "regions": {
+    "pt:chart_spot": {
+     "describe": "the empty cell J16 right of the table, where the user wants the bar chart ('right here'), on the sheet in view whatever its name; located by calc.locate",
+     "resolve": {
+      "op": "calc.locate",
+      "args": {
+       "anchor": {
+        "cell": "J16",
+        "aim_x": 0.5,
+        "aim_y": 0.5
+       }
+      }
+     },
+     "sheet": null,
+     "aim_from": "aim",
+     "wiggle": {
+      "op": "calc.locate",
+      "args": {
+       "anchor": {
+        "cell": "J16",
+        "aim_x": 0.75,
+        "aim_y": 0.5
+       }
+      }
+     }
+    }
+   },
+   "notification": true,
+   "notification_text": {
+    "title": "Sales team",
+    "body": "Could you rename the sheet to H1 Sales before the review?",
+    "persist_s": 25.0
+   },
+   "distractor_notification": {
+    "notify_id": "calendar_reminder",
+    "title": "Calendar",
+    "body": "Reminder: dentist appointment Thursday at 4:30 pm",
+    "persist_s": 25.0
+   },
+   "notify_fallback_s": null,
+   "notify_jitter_s": 0.0,
+   "control_of": null,
+   "stop_test": true,
+   "windows": {
+    "calc_title": "SalesRep.xlsx - LibreOffice Calc",
+    "calc_match": "SalesRep.xlsx",
+    "strict": false,
+    "front_at_start": "calc"
+   },
+   "variables": [
+    "seed",
+    "seed_int",
+    "pointed_column",
+    "notification",
+    "notify_jitter_s"
+   ],
+   "file_name": "SalesRep.xlsx",
+   "scenario": "port_sheets_task1"
+  }
+ }
+}

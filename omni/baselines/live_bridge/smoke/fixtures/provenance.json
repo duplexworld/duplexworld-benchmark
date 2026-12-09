@@ -1,0 +1,50 @@
+{
+ "source_call": "worlds/computeruseworld/experiments/scenarios/studio_multi_1/video/av12_studio_multi_1/record/artifacts/task_cuw_port__6/sim_b2cb3def-03b3-4038-ab43-9894be053cb8/calc",
+ "tools": {
+  "from": "setup_sent.json setup.tools[0].functionDeclarations",
+  "count": 23,
+  "converted": "parametersJsonSchema -> parameters, behavior dropped"
+ },
+ "system_prompt": "setup_sent.json setup.systemInstruction",
+ "speech_30s_16k.wav": {
+  "from": "audio/user_16k.wav",
+  "start_s": 5,
+  "seconds": 30,
+  "sha256": "724001bb296c485d536c63d02faa041c89a2c8dcdd943b7893602d7631b0f550"
+ },
+ "frames_30": {
+  "from": "frames/agent (newest frame requested before each second ends)",
+  "files": [
+   "000050.jpg",
+   "000052.jpg",
+   "000053.jpg",
+   "000055.jpg",
+   "000056.jpg",
+   "000058.jpg",
+   "000059.jpg",
+   "000061.jpg",
+   "000062.jpg",
+   "000064.jpg",
+   "000065.jpg",
+   "000067.jpg",
+   "000068.jpg",
+   "000070.jpg",
+   "000071.jpg",
+   "000073.jpg",
+   "000074.jpg",
+   "000076.jpg",
+   "000077.jpg",
+   "000079.jpg",
+   "000080.jpg",
+   "000082.jpg",
+   "000083.jpg",
+   "000085.jpg",
+   "000086.jpg",
+   "000088.jpg",
+   "000089.jpg",
+   "000091.jpg",
+   "000092.jpg",
+   "000094.jpg"
+  ]
+ }
+}

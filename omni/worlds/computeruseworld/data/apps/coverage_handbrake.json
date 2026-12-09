@@ -1,0 +1,979 @@
+{
+ "app": "handbrake",
+ "source": "Studio task ideas: the HandBrake stages of E3 T6, T7, T9 (docs/computer_use_world/research/E3_studio_realism.md) and E3's list of HandBrake jobs (size cap, range, crop, soft subtitles), plus burn-in, a mail copy, a batch and a vertical copy; OSWorld has no HandBrake tasks",
+ "tools_file": "tools/apps/handbrake/agent/tools.json",
+ "plain": "Which HandBrake jobs from the Studio task ideas the five HandBrake tools can do, each with an oracle. tests/test_handbrake_coverage.py replays every oracle through the real op code (window and jobs faked) and checks HandBrakeCLI's command line; tests/test_shotcut_live.py runs the queue, a range and soft subtitles with HandBrake 1.5.1.",
+ "method": "Oracles written by B07. Offline replay of every solvable oracle; live checks of the range start (code strip) and the subtitle track in the B07 container.",
+ "statuses": {
+  "solvable": "an oracle exists using only the HandBrake tools",
+  "not_solvable": "needs an option no HandBrake tool offers; 'missing' says which"
+ },
+ "summary": {
+  "ideas": 8,
+  "solvable": 7,
+  "yes_as_asked": 7,
+  "yes_by_workaround": 0,
+  "not_solvable": 1,
+  "as_asked_fraction": 0.875,
+  "solvable_fraction": 0.875,
+  "missing_families": [
+   "reframe"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "E3:T6:ST3",
+   "idea": "Cut to the beat: the web copy",
+   "stage": "a 720p web copy of the master under 8 MB",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "handbrake_open_source",
+     "args": {
+      "file": "/home/user/Videos/master.mp4"
+     }
+    },
+    {
+     "tool": "handbrake_encode",
+     "args": {
+      "destination": "/home/user/Videos/web_copy.mp4",
+      "preset": "Fast 720p30",
+      "video_bitrate_kbps": 900
+     }
+    }
+   ],
+   "expect": {
+    "argv_has": [
+     "--preset",
+     "Fast 720p30",
+     "--vb",
+     "900"
+    ],
+    "outputs": [
+     "web_copy.mp4"
+    ]
+   },
+   "note": "the size cap is the agent's arithmetic: a 60 s master at 900 kbps video plus the preset's 160 kbps audio is about 8.0 MB",
+   "reads": [
+    "/home/user/Videos/master.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/web_copy.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T7:ST3",
+   "idea": "Captions from the voice-over: soft subtitles",
+   "stage": "a soft English subtitle track in the MP4",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "handbrake_open_source",
+     "args": {
+      "file": "/home/user/Videos/master.mp4"
+     }
+    },
+    {
+     "tool": "handbrake_encode",
+     "args": {
+      "destination": "/home/user/Videos/with_captions.mp4",
+      "preset": "Fast 1080p30",
+      "subtitle_file": "/home/user/Videos/captions.srt"
+     }
+    }
+   ],
+   "expect": {
+    "argv_has": [
+     "--srt-file",
+     "--srt-lang",
+     "eng",
+     "--srt-default"
+    ],
+    "outputs": [
+     "with_captions.mp4"
+    ]
+   },
+   "note": "live: tests/test_shotcut_live.py checks the track is mov_text tagged eng",
+   "reads": [
+    "/home/user/Videos/master.mp4",
+    "/home/user/Videos/captions.srt"
+   ],
+   "writes": [
+    "/home/user/Videos/with_captions.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:T9:ST3",
+   "idea": "Brighten, master, web copy: the range",
+   "stage": "a web copy from where the logo appears to the end, 720p, under 10 MB",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "handbrake_open_source",
+     "args": {
+      "file": "/home/user/Videos/master.mp4"
+     }
+    },
+    {
+     "tool": "handbrake_encode",
+     "args": {
+      "destination": "/home/user/Videos/web_from_logo.mp4",
+      "preset": "Fast 720p30",
+      "start": "00:00:01.520"
+     }
+    }
+   ],
+   "expect": {
+    "argv_has": [
+     "--start-at",
+     "seconds:1.52"
+    ],
+    "outputs": [
+     "web_from_logo.mp4"
+    ]
+   },
+   "note": "live: the range starts within half a second of the asked time (code strip of the output)",
+   "reads": [
+    "/home/user/Videos/master.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/web_from_logo.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:HB:crop",
+   "idea": "Upload copy with the black bars cropped",
+   "stage": "crop the letterbox bars off a web copy",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "handbrake_open_source",
+     "args": {
+      "file": "/home/user/Videos/master.mp4"
+     }
+    },
+    {
+     "tool": "handbrake_encode",
+     "args": {
+      "destination": "/home/user/Videos/upload.mp4",
+      "preset": "Fast 1080p30",
+      "crop": "140 140 0 0"
+     }
+    }
+   ],
+   "expect": {
+    "argv_has": [
+     "--crop",
+     "140:140:0:0"
+    ],
+    "outputs": [
+     "upload.mp4"
+    ]
+   },
+   "note": "loop 3: crop on handbrake_encode, shown in the Dimensions tab (Cropping: Custom)",
+   "reads": [
+    "/home/user/Videos/master.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/upload.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:HB:burn",
+   "idea": "Captions burned in for a social clip",
+   "stage": "burn the SRT into the picture",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "handbrake_open_source",
+     "args": {
+      "file": "/home/user/Videos/master.mp4"
+     }
+    },
+    {
+     "tool": "handbrake_encode",
+     "args": {
+      "destination": "/home/user/Videos/social.mp4",
+      "preset": "Fast 720p30",
+      "subtitle_file": "/home/user/Videos/captions.srt",
+      "burn_subtitles": true
+     }
+    }
+   ],
+   "expect": {
+    "argv_has": [
+     "--srt-burn"
+    ],
+    "outputs": [
+     "social.mp4"
+    ]
+   },
+   "reads": [
+    "/home/user/Videos/master.mp4",
+    "/home/user/Videos/captions.srt"
+   ],
+   "writes": [
+    "/home/user/Videos/social.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:HB:mail",
+   "idea": "A copy small enough to email",
+   "stage": "a Gmail-size copy of the first minute",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "handbrake_open_source",
+     "args": {
+      "file": "/home/user/Videos/master.mp4"
+     }
+    },
+    {
+     "tool": "handbrake_encode",
+     "args": {
+      "destination": "/home/user/Videos/for_email.mp4",
+      "preset": "Gmail Small 10 Minutes 288p30",
+      "end": "00:01:00"
+     }
+    }
+   ],
+   "expect": {
+    "argv_has": [
+     "Gmail Small 10 Minutes 288p30",
+     "--stop-at",
+     "seconds:60"
+    ],
+    "outputs": [
+     "for_email.mp4"
+    ]
+   },
+   "reads": [
+    "/home/user/Videos/master.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/for_email.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:HB:batch",
+   "idea": "Three deliverables in one go, started on request",
+   "stage": "queue a 1080p master, a 720p web copy and a mail copy; start them when the user says so",
+   "status": "solvable",
+   "oracle": [
+    {
+     "tool": "handbrake_open_source",
+     "args": {
+      "file": "/home/user/Videos/master.mp4"
+     }
+    },
+    {
+     "tool": "handbrake_add_to_queue",
+     "args": {
+      "destination": "/home/user/Videos/d_1080.mp4",
+      "preset": "Fast 1080p30"
+     }
+    },
+    {
+     "tool": "handbrake_add_to_queue",
+     "args": {
+      "destination": "/home/user/Videos/d_720.mp4",
+      "preset": "Fast 720p30"
+     }
+    },
+    {
+     "tool": "handbrake_add_to_queue",
+     "args": {
+      "destination": "/home/user/Videos/d_mail.mp4",
+      "preset": "Gmail Medium 5 Minutes 480p30"
+     }
+    },
+    {
+     "tool": "handbrake_start_queue",
+     "args": {}
+    }
+   ],
+   "expect": {
+    "queue_outputs": [
+     "d_1080.mp4",
+     "d_720.mp4",
+     "d_mail.mp4"
+    ]
+   },
+   "reads": [
+    "/home/user/Videos/master.mp4"
+   ],
+   "writes": [
+    "/home/user/Videos/d_1080.mp4",
+    "/home/user/Videos/d_720.mp4",
+    "/home/user/Videos/d_mail.mp4"
+   ],
+   "as_asked": true
+  },
+  {
+   "id": "E3:HB:portrait",
+   "idea": "A vertical copy for a phone story",
+   "stage": "reframe to 1080x1920",
+   "status": "not_solvable",
+   "missing": "reframe: HandBrake scales but does not reframe or crop to a new shape; the vertical cut is a Shotcut stage (coverage_shotcut C1:S10)"
+  }
+ ],
+ "outside": {
+  "source": "HandBrake's own documentation for version 1.5, https://handbrake.fr/docs/en/1.5.0/ (the workflow, advanced and technical pages that describe something a user sets; installation, hardware encoder and developer pages left out)",
+  "method": "Tasks taken from the documentation's pages by B07 in loop 2, one concrete user goal each; the oracles are B07's and replay through the real op code in tests/test_handbrake_coverage.py.",
+  "plain": "The answer to V7's loop 1 finding 1: our own task ideas are a circular measure, so these tasks come from the app's own documentation, written for people. Each solvable task has an oracle and the files it reads and writes (absolute VM paths, for B13's graph nodes).",
+  "summary": {
+   "tasks": 22,
+   "solvable": 14,
+   "yes_as_asked": 14,
+   "yes_by_workaround": 0,
+   "not_solvable": 8,
+   "as_asked_fraction": 0.636,
+   "solvable_fraction": 0.636,
+   "missing_families": [
+    "audio options",
+    "audio track selection",
+    "chapter markers",
+    "chapters",
+    "custom presets",
+    "filters",
+    "the Preview window"
+   ]
+  },
+  "tasks": [
+   {
+    "id": "HB:01",
+    "doc_topic": "Quick start",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/introduction/quick-start.html",
+    "task": "open a video, choose the Fast 1080p30 preset, name the output and start the encode",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_1080p.mp4",
+       "preset": "Fast 1080p30"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--preset",
+      "Fast 1080p30"
+     ],
+     "outputs": [
+      "master_1080p.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_1080p.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:02",
+    "doc_topic": "Selecting a preset",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/workflow/select-preset.html",
+    "task": "encode for an Android phone with the Android 720p30 device preset",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_android.mp4",
+       "preset": "Android 720p30"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "Android 720p30"
+     ],
+     "outputs": [
+      "master_android.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_android.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:03",
+    "doc_topic": "Adjusting quality",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/workflow/adjust-quality.html",
+    "task": "raise the quality: constant quality RF 18 instead of the preset's 22",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_rf18.mp4",
+       "preset": "Fast 1080p30",
+       "quality_rf": 18
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--quality",
+      "18"
+     ],
+     "outputs": [
+      "master_rf18.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_rf18.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:04",
+    "doc_topic": "Previewing your settings",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/workflow/preview-settings.html",
+    "task": "watch a live preview of the encode settings in the Preview window",
+    "status": "not_solvable",
+    "missing": "the Preview window: no tool opens it (a short point-to-point encode is the nearest, HB:07)"
+   },
+   {
+    "id": "HB:05",
+    "doc_topic": "Starting encoding",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/workflow/start-encoding.html",
+    "task": "start an encode, then stop it before it ends",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_stop.mp4",
+       "preset": "Fast 1080p30"
+      }
+     },
+     {
+      "tool": "handbrake_stop_encode",
+      "args": {}
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--preset",
+      "Fast 1080p30"
+     ],
+     "outputs": [
+      "master_stop.mp4"
+     ]
+    },
+    "note": "the replay checks the encode's command line; stopping is checked live (test_shotcut_live, S6's run)",
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_stop.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:06",
+    "doc_topic": "Using the queue",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/queue.html",
+    "task": "add two encodes to the queue, then start the queue",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_add_to_queue",
+      "args": {
+       "destination": "/home/user/Videos/q_720.mp4",
+       "preset": "Fast 720p30"
+      }
+     },
+     {
+      "tool": "handbrake_add_to_queue",
+      "args": {
+       "destination": "/home/user/Videos/q_480.mp4",
+       "preset": "Fast 480p30"
+      }
+     },
+     {
+      "tool": "handbrake_start_queue",
+      "args": {}
+     }
+    ],
+    "expect": {
+     "queue_outputs": [
+      "q_720.mp4",
+      "q_480.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/q_720.mp4",
+     "/home/user/Videos/q_480.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:07",
+    "doc_topic": "Point-to-point encoding",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/point-to-point.html",
+    "task": "encode only from 0:30 to 1:30 of the source, by seconds",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_30_90.mp4",
+       "preset": "Fast 1080p30",
+       "start": "00:00:30",
+       "end": "00:01:30"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--start-at",
+      "seconds:30",
+      "--stop-at",
+      "seconds:60"
+     ],
+     "outputs": [
+      "master_30_90.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_30_90.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:08",
+    "doc_topic": "Point-to-point encoding (chapters)",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/point-to-point.html",
+    "task": "encode only chapters 2 to 3",
+    "status": "not_solvable",
+    "missing": "chapters: the range is in seconds only (frames are seconds times the rate; chapters have no tool)"
+   },
+   {
+    "id": "HB:09",
+    "doc_topic": "Custom presets",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/custom-presets.html",
+    "task": "save the current settings as a new custom preset",
+    "status": "not_solvable",
+    "missing": "custom presets: no tool saves a preset (the settings are given per encode instead)"
+   },
+   {
+    "id": "HB:10",
+    "doc_topic": "Audio and subtitle defaults",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/audio-subtitle-defaults.html",
+    "task": "make the preset pick the English audio track first",
+    "status": "not_solvable",
+    "missing": "audio track selection: no audio options"
+   },
+   {
+    "id": "HB:11",
+    "doc_topic": "Resizing video",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/resizing-video.html",
+    "task": "make a 1280 by 720 copy of a 1080p source",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_720.mp4",
+       "preset": "Fast 1080p30",
+       "width": 1280,
+       "height": 720
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--width",
+      "1280",
+      "--height",
+      "720"
+     ],
+     "outputs": [
+      "master_720.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_720.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:12",
+    "doc_topic": "Resizing video (cropping)",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/resizing-video.html",
+    "task": "crop 140 pixels of black bars from the top and the bottom",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_nobars.mp4",
+       "preset": "Fast 1080p30",
+       "crop": "140 140 0 0"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--crop",
+      "140:140:0:0"
+     ],
+     "outputs": [
+      "master_nobars.mp4"
+     ]
+    },
+    "note": "loop 3: crop, shown in the Dimensions tab; measured live: 1280x720 with 140 140 0 0 gives 1280x440",
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_nobars.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:13",
+    "doc_topic": "Preserving surround sound",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/surround-sound.html",
+    "task": "keep the source's 5.1 sound as a passthru track",
+    "status": "not_solvable",
+    "missing": "audio options: the preset's audio is kept as it is"
+   },
+   {
+    "id": "HB:14",
+    "doc_topic": "Adding subtitles",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/subtitles.html",
+    "task": "add an SRT file as a subtitle track viewers can switch on",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_cc.mp4",
+       "preset": "Fast 1080p30",
+       "subtitle_file": "/home/user/Videos/captions.srt"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--srt-file",
+      "--srt-default"
+     ],
+     "outputs": [
+      "master_cc.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4",
+     "/home/user/Videos/captions.srt"
+    ],
+    "writes": [
+     "/home/user/Videos/master_cc.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:15",
+    "doc_topic": "Adding subtitles (burned in)",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/subtitles.html",
+    "task": "burn an SRT file into the picture",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_burned.mp4",
+       "preset": "Fast 1080p30",
+       "subtitle_file": "/home/user/Videos/captions.srt",
+       "burn_subtitles": true
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--srt-burn"
+     ],
+     "outputs": [
+      "master_burned.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4",
+     "/home/user/Videos/captions.srt"
+    ],
+    "writes": [
+     "/home/user/Videos/master_burned.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:16",
+    "doc_topic": "Adding chapter markers",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/advanced/chapter-markers.html",
+    "task": "name the chapter markers",
+    "status": "not_solvable",
+    "missing": "chapter markers: no tool"
+   },
+   {
+    "id": "HB:17",
+    "doc_topic": "Container formats",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/technical/containers.html",
+    "task": "make an MKV file instead of MP4",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master.mkv",
+       "preset": "H.264 MKV 1080p30"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "H.264 MKV 1080p30"
+     ],
+     "outputs": [
+      "master.mkv"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master.mkv"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:18",
+    "doc_topic": "Constant quality versus average bit rate",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/technical/video-cq-vs-abr.html",
+    "task": "encode at an average bitrate of 2500 kbps",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_abr.mp4",
+       "preset": "Fast 1080p30",
+       "video_bitrate_kbps": 2500
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--vb",
+      "2500"
+     ],
+     "outputs": [
+      "master_abr.mp4"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_abr.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:19",
+    "doc_topic": "Filters",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/technical/filters-summary.html",
+    "task": "deinterlace and denoise an old tape transfer",
+    "status": "not_solvable",
+    "missing": "filters: the preset's filters are kept as they are"
+   },
+   {
+    "id": "HB:20",
+    "doc_topic": "Frame rate",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/technical/frame-rates.html",
+    "task": "make the output a constant 25 fps",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_25.mp4",
+       "preset": "Fast 1080p30",
+       "frame_rate": "25"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "--rate",
+      "25",
+      "--cfr"
+     ],
+     "outputs": [
+      "master_25.mp4"
+     ]
+    },
+    "note": "loop 3: frame_rate, shown in the Video tab (Framerate 25, Constant Framerate); measured live: 25/1",
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_25.mp4"
+    ],
+    "as_asked": true
+   },
+   {
+    "id": "HB:21",
+    "doc_topic": "Audio quality",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/technical/audio-quality.html",
+    "task": "raise the audio bitrate to 256 kbps",
+    "status": "not_solvable",
+    "missing": "audio options: no audio bitrate"
+   },
+   {
+    "id": "HB:22",
+    "doc_topic": "Video codecs",
+    "source_url": "https://handbrake.fr/docs/en/1.5.0/technical/video-codecs.html",
+    "task": "encode with H.265 for a smaller file",
+    "status": "solvable",
+    "oracle": [
+     {
+      "tool": "handbrake_open_source",
+      "args": {
+       "file": "/home/user/Videos/master.mp4"
+      }
+     },
+     {
+      "tool": "handbrake_encode",
+      "args": {
+       "destination": "/home/user/Videos/master_hevc.mkv",
+       "preset": "H.265 MKV 1080p30"
+      }
+     }
+    ],
+    "expect": {
+     "argv_has": [
+      "H.265 MKV 1080p30"
+     ],
+     "outputs": [
+      "master_hevc.mkv"
+     ]
+    },
+    "reads": [
+     "/home/user/Videos/master.mp4"
+    ],
+    "writes": [
+     "/home/user/Videos/master_hevc.mkv"
+    ],
+    "as_asked": true
+   }
+  ]
+ },
+ "reads_writes": "every solvable task, the Studio ideas and the outside tasks, lists reads and writes: absolute VM paths of the files it reads and the files it changes or makes (B13's request, loop 1)",
+ "as_asked": "loop 3 (V7 loop 2 finding B07-1): every solvable task says whether the tools do it as the user asked (as_asked true) or another way that reaches the same result (as_asked false, with the way in intent); summary.yes_as_asked counts the first, yes_by_workaround the second, and as_asked_fraction is the headline number"
+}

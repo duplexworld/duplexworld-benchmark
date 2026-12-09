@@ -1,0 +1,15 @@
+{
+ "hidden": {"kind": "hidden_tests", "project": "/home/user/projects/fx", "tests": ["hidden/test_cuw_hidden.py"], "own_tests": "tests"},
+ "http": {"kind": "http_probe", "project": "/home/user/projects/fx", "start": "{python} -m flask --app app:create_app run --port {port}",
+          "requests": [
+            {"id": "week", "path": "/", "status": 200, "contains": ["spots left"],
+             "elements": [{"select": "article.card[data-session=1] header.card-header", "has_text": {"select": ".badge", "matches": "^3 spots left$"}},
+                          {"select": "article.card", "count": 2}]},
+            {"id": "full", "path": "/book/2", "method": "POST", "form": {"name": "Ada"}, "status": 200, "contains": ["full"], "not_contains": ["Internal Server Error"]}]},
+ "rerun": {"kind": "metric_rerun", "project": "/home/user/projects/fx", "command": "{python} predict.py {out}", "labels": "gold/labels.csv",
+           "key": "file", "pred": "pred", "min_accuracy": 0.99, "rows": [{"value": "b.png", "column": "needs_review", "truthy": true}],
+           "share": {"column": "needs_review", "truthy": true, "max": 0.5}},
+ "git": {"kind": "git_state", "repo": "/home/user/projects/fxgit", "base": "BASE", "min_commits": 1, "commit_matches": "\\bfix\\b.*\\bbadge\\b",
+         "commit_files_match": "week\\.html$", "worktree_clean": true, "unchanged": ["settings.py"],
+         "remotes": [{"path": "/home/user/deploy/fx.git", "branch": "main", "received": false}]}
+}

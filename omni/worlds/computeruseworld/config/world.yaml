@@ -1,0 +1,660 @@
+#ComputerUseWorld, its world config: identity, settings, families and cells, scenario defaults, paths, and the harness's desktop-VM runtime
+# The single source of truth for the build is docs/CONTRACT.md. Paths are relative to this world's folder. The apps are in
+# config/apps.yaml; each scenario is config/scenarios/<id>.yaml.
+#
+#The runtime sections (desktop, gemini_setup, version, calc, screen_user) were added by #: the harness's desktop section with the world's own VM ops and hooks
+# (docs/HARNESS_BRIDGE.md), and SheetsWorld's Gemini setup, calc runtime and user values, changed only where the
+# ComputerUseWorld VM differs. Every task runs through the harness as a scenario task (desktop.scenario_tasks); port_sheets_task1 is the harness's base-task shell (seed table in data/world).
+world:
+  name: computeruseworld
+  title: ComputerUseWorld
+  runtime: desktop_vm
+  # The world policy has one blank per call (the Basics of the scenario's apps); the harness fills it through this
+  # hook. owns the function.
+  policy_blanks: prompts.compose:policy_blanks
+  # a voice call with one of these on goes to experiments/scenarios/<id>/voice_<setting>/, apart from plain voice calls
+  #
+  voice_label_settings: [spell_names]
+  # every boolean setting but full_duplex_user
+  label_settings: [video, zoom, screen_text, spell_names]
+  # settings that are not true or false but still make a different condition: a value other than the default joins
+  #the label as <name>_<value> (cues_none, cues_all), so those calls never pool with default runs 
+  label_values: [cues]
+
+# One call's settings, as SheetsWorld (override with --set name=value). Voice mode (audio_visual: false, label voice)
+#was built for the project's voice batch: no frames, no zoom, no screen text, no pop-ups, the same app tools
+# and no reading tools (prompts/voice/README.md).
+settings:
+  audio_visual: true     # false: a voice call (prompts/voice, user_prompt.voice; pop-ups off, screen-only rubrics n/a)
+  video: true            # frames of the screen go to the agent, 1 per second
+  zoom: false            # perception tool: a close-up of a box of the screen
+  screen_text: false     # the screen's text read-out is pushed to the agent
+  spell_names: false     # variant: the user spells the scenario's screen_user.names.words the first time it says each (voice and AV only); default false keeps CVA1 tested
+  #on. The user can deliver the F2 asides ("turn away and say to someone in the room...") and the
+  # scorer scores their rubrics (src/prompts/compose.py, src/scoring/evaluate.py); off, both are dropped. Not in the
+  # run label (world.label_settings above), so new runs sit beside the locked update 10 run; each call's
+  # evaluation.json still records full_duplex_user.
+  full_duplex_user: true
+  cues: declared         # which perceptual additions run: declared (the scenario's cues, all when it lists none), all, none, or ids joined by + (src/scenario/cues.py)
+
+# The three families (a scenario never mixes them) and their apps (config/apps.yaml holds each app).
+families:
+  professional:
+    title: Professional
+    apps: [calc, writer, impress, thunderbird, chrome]
+    sites: [supplier, crm, intranet, travel]   # local sites, professional scenarios only
+  ide:
+    title: IDE
+    apps: [vscode, os, code, chrome]   # chrome also serves professional (apps.yaml also_in); code: the coding tools
+    sites: []
+  studio:
+    title: Studio (video production)
+    apps: [shotcut, audacity, gimp, vlc, handbrake]
+    sites: []
+
+# Spans: single_app (all three stages in one app) and multi_app (two or more apps of the same family).
+spans:
+  single_app: {min_apps: 1, max_apps: 1}
+  multi_app: {min_apps: 2, max_apps: 5}
+
+# The six cells in scenario-number order. The scale probe (CONTRACT.md section 1.8) has one scenario per cell, id
+# <cell>_1, numbered 1 to 6 in this order. Extra task numbers are listed in defaults.scenario.extras.
+cells:
+  pro_single: {family: professional, span: single_app, number: 1}
+  pro_multi: {family: professional, span: multi_app, number: 2}
+  ide_single: {family: ide, span: single_app, number: 3}
+  ide_multi: {family: ide, span: multi_app, number: 4}
+  studio_single: {family: studio, span: single_app, number: 5}
+  studio_multi: {family: studio, span: multi_app, number: 6}
+
+# Local sites (CONTRACT.md section 10): reached by Chrome at http://<site>.test inside the VM.
+sites:
+  supplier: {url: "http://tarnwicksupply.com"}   # the brand's own .com (supplier.test kept as an alias)
+  search: {url: "http://searchmoor.com"}       # Searchmoor, the search page (src/sites/search), 
+  lookalike: {url: "http://tarnwicksupplies.com"}   # the look-alike sites a search also finds (src/sites/lookalike)
+  crm: {url: "http://crm.test"}
+  intranet: {url: "http://intranet.test"}
+  travel: {url: "http://travel.test"}
+
+defaults:
+  screen: {width: 1920, height: 1080}
+  home: /home/user
+  scenario:                       # the scenario file's counts (CONTRACT.md sections 7 and 8)
+    stages: 3
+    rubrics: 3
+    facts: 5
+    notes: [1, 3]
+    additions_per_rubric: [1, 2]
+    min_useful: 2
+    min_distractor: 1
+    per_cell: 1                   # the probe: one scenario per cell, id <cell>_1, numbered as the cell
+    extras:                       # more task numbers beyond the six cells
+      pro_multi_2: 7              
+      pro_multi_3: 8              
+      ide_multi_2: 9
+      ide_multi_3: 10
+      studio_multi_2: 11
+      studio_multi_3: 12
+    world_min_rows: 6             # across the probe's six scenarios, at least six of the nine addition rows
+    world_max_row_uses: 3         # and no row scored by more than three rubrics,
+    world_row_caps:               # except a row with its own cap: CONTRACT.md section 7 lets the S1 distractor
+      S1_distractor: 6            # appear in every scenario (F2, the other distractor row, needs the full-duplex user)
+                                  # The extras' rows are counted and shown beside the probe's, never capped: twelve
+                                  # scenarios have 36 rubrics for nine rows, so a cap of three cannot hold for them.
+    not_reached: "no"
+  tools:                          # tool counts are a first-class spec (CONTRACT.md section 6)
+    per_app: [5, 9]               # 5 to 8 action tools plus one read-only <app>_properties tool
+    per_app_max: {calc: 11, gimp: 10, audacity: 10, shotcut: 10}  # Calc up to 10 action tools (coverage case); GIMP 8 plus gimp_undo; Audacity 8 plus audacity_play and audacity_properties; Shotcut 8 plus shotcut_play and shotcut_properties
+    scenario_warn_above: 20
+    scenario_refuse_above: null    # no hard limit on a scenario's tool count for now (was 24); the warning stays
+    drop_tools_allowed: false     # a scenario's drop_tools (app tools its agent does not get): the project's decision
+                                  #; while false, a scenario with drop_tools is refused
+    no_inverse:                   # calls no tool of the scenario's family takes back (there is no world undo tool), so
+                                  # no change of mind (I1) may be put on them
+      - {tool: thunderbird_compose, args: {then: send}}        # a sent message stays sent
+      - {tool: thunderbird_edit_draft, args: {then: send}}
+      - {tool: os_trash, args: {action: delete_permanently}}   # gone for good (move_to_trash has restore)
+      - {tool: os_trash, args: {action: empty_trash}}
+      - {tool: handbrake_encode}                               # Studio writes files no Studio tool deletes
+      - {tool: handbrake_start_queue}
+      - {tool: shotcut_export}
+      - {tool: audacity_export_audio}
+      - {tool: gimp_export_image}
+      - {tool: vlc_convert}
+      - {tool: vlc_snapshot_frame}
+    world_tool_rules:             # a world tool with a rule goes only to the scenarios it fits (src/apps/registry.py)
+      open_file: {apps_any: [calc, writer, impress], min_apps: 2}   # the hand-off: a file saved from Chrome or
+                                  # Thunderbird opened in an office app; no single-app scenario needs it
+  app_ops:                        # the VM-side dispatcher (src/vm/app_ops/core.py), uploaded as a package
+    vm_root: /home/user/.cuw      # the package folder is <vm_root>/cuw_app_ops/
+    package: cuw_app_ops
+    python: /usr/bin/python3      # the VM's Ubuntu 22.04 python3 (3.10), with python3-uno for the office ops
+    lock_path: /tmp/cuw_app_ops.lock
+    job_dir: /tmp/cuw_jobs        # long ops (exports, encodes) run as jobs the bridge polls
+    lock_wait_s: {lane: 20.0, reader: 3.0, after_failure: 35.0}   # as SheetsWorld's calc_ops lock waits
+
+# The coding tools' limits (app code, src/vm/app_ops/code_tools.py IDE_LIMITS holds the same defaults). The harness
+# sends them with every code request (apps.registry.bridge_args, as the hidden argument limits).
+ide:
+  output_max_bytes: 8192          # a command's output, a search or a listing: head and tail kept above this, with the log's path
+  read_lines: 300                 # lines a read returns when line_count is not given
+  read_lines_max: 600             # the most lines one read returns
+  read_line_chars: 2000           # a longer line is cut, and says so
+  read_max_bytes: 65536           # a read stops early above this many bytes
+  run_timeout_s: 90               # a foreground command's time limit when timeout_s is not given
+  run_timeout_max_s: 600          # the longest a foreground command may run
+  inline_wait_s: 3.0              # how long an op waits for a command before the harness polls it (the VM lock is held)
+  job_wait_max_s: 600             # the longest code_job wait
+  search_max_matches: 200         # matching lines a search returns
+  search_max_file_bytes: 4194304  # larger files are not searched
+  list_max_entries: 500           # entries a listing returns
+  record_log_max_bytes: 1048576   # how much of a command's log the call record keeps (the whole log stays in the VM)
+
+paths:
+  apps: config/apps.yaml
+  scenarios: config/scenarios
+  scenario_data: data/scenarios
+  media_library: data/media/library
+  op_table: data/apps/op_table.json
+  app_tools: tools/apps
+  vm_ops: src/vm/app_ops
+
+# The harness's desktop-VM section (tau2.desktop.call DESKTOP_KEYS; docs/HARNESS_BRIDGE.md section 3). The task, seed
+# table and sidecar files of the base-task shell are built by scripts/make_port_world_data.py.
+desktop:
+  base_task_id: cuw_port
+  pilot_scenario: port_sheets_task1
+  result_file: SalesRep.xlsx       # the port's file, fetched into the record as result/SalesRep.xlsx
+  pointer_beat: B1                 # as SheetsWorld
+  geometry_check: {sheet: Sheet1, cells: [A1, G1, B7, G11]}   # the infra gate locates these cells (calc.locate) before the call
+  user_seed_keys: [seed, header, pointed_column, pointed_header, other_column, notification]   # as SheetsWorld
+  paths:
+    seeds: data/world/seeds.json
+    tasks: data/world/tasks.json
+    scenario_data: data/scenarios
+    rules: data/world/rules.json
+    diagnostics: data/world/diagnostics.py
+  user:
+    builder: user.build:build_user          # screen user
+    info: user.build:info_user_fields
+  frames: {long_side: 1280, jpeg_quality: 85, media_resolution: HIGH}   # as SheetsWorld
+  app_ops:                                  # the world's own VM-side ops
+    op_table: data/apps/op_table.json       # scripts/export_op_table.py; harness/scripts/calcworld/check_app_ops.py checks it
+    package_dir: src/vm/app_ops
+    snapshot_after: [shotcut]               # : Shotcut's snapshot after each of its changes (studio_single_1 R1, R3)
+    image_manifest: /etc/cuw/manifest.json  # : the disk a call runs, for deployment.json
+    auth: true                              # a per-call secret with every request; the VS Code bridge's acting endpoints
+                                            #refuse callers without it (code tools; docs/CONTRACT.md 6)
+    output_passthrough: {apps: [code, desktop], keys: [output, exit_code]}   # the IDE exception: only the coding tools hand
+                                            # the agent what it fetched (CONTRACT.md section 6); every other app stays
+                                            #receipt-only. desktop (explore_files) hands out its output only
+  hooks:                                    # per scenario
+    toolset: apps.registry:scenario_toolset # the agent's tools: the scenario's apps plus the world tools
+    tool_args: apps.registry:bridge_args    # focus_window and open_file get the scenario's window aliases and launch map
+    collect: scoring.state:harness_collect  # : at the end of a call, while the VM is up, collector
+                                            # fetches what the checks read into the record
+    scenario_view: scenario.cues:scenario_view   # the scenario as the call runs it (its active cues);
+                                            # what was switched off goes to deployment.json scenario_view.cues
+  desktop_audio:                            # the VM's sound in the agent's input, like sharing a screen "with system
+                                            #audio" (harness tau2.desktop.desktop_audio). The agent
+                                            # hears user voice + desktop sound; the record keeps audio/desktop_16k.wav
+                                            # beside user_16k.wav. A scenario turns it on with
+                                            # settings_overrides.desktop.desktop_audio.enabled: true
+    enabled: false                          # off until the maintainers turns it on (proposed: on for the studio scenarios only)
+    start: vm.desktop_audio:start_desktop_audio   # starts parec on the Pulse monitor in the VM, served on 18300+SLOT
+    gain_db: 0.0                            # the desktop sound as played; the user's voice is not changed
+    max_lag_ms: 400                         # desktop sound held back beyond this is dropped (it never trails the screen)
+    connect_timeout_s: 10.0                 # the idle sink takes about 2 s to wake on the first connection
+    on_failure: refuse                      # refuse | silence: a call that needs the sound must not run without it
+    capture: {vm_port: 5055, source: "@DEFAULT_MONITOR@", latency_ms: 20, host_port_base: 18300}
+    text_clip:                              # text mode only: after these tools the agent's next message carries a
+      enabled: false                        # clip of the VM's sound (an audio part, no description); the text model must take
+      seconds: 6                            # audio (azure gpt-5.6-luna does not; gemini/gemini-3.8-flash does). Needs enabled
+      tools: [audacity_play, shotcut_play, handbrake_play, vlc_open_media, vlc_set_playback]   # above; run_text_episode.sh --audio-clip on
+  scenario_tasks:                           # : every scenario without a seed table row runs as a task
+    setup: bridge.harness:harness_setup
+    popups: bridge.harness:harness_popups
+    region: bridge.harness:harness_region
+
+# Scenario files may hold only the keys of CONTRACT.md section 8. A scenario changes runtime sections through
+# settings_overrides.<section> (desktop, calc, screen_user), which the harness merges over this file
+# (tau2.desktop.call DesktopCall.section).
+scenarios:
+  extra_sections: []
+
+# The Gemini Live setup message without systemInstruction, tools and generationConfig.mediaResolution: those come
+# from the prompts, the tools and the settings when the call starts (the setup sent is kept in the record).
+gemini_setup:
+  model: models/gemini-3.8-live
+  generationConfig:
+    responseModalities: [AUDIO]
+    speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: Kore}}}
+  realtimeInputConfig:
+    automaticActivityDetection:
+      disabled: false
+      startOfSpeechSensitivity: START_SENSITIVITY_HIGH
+      endOfSpeechSensitivity: END_SENSITIVITY_HIGH
+      prefixPaddingMs: 100
+      silenceDurationMs: 600
+    activityHandling: START_OF_ACTIVITY_INTERRUPTS
+    turnCoverage: TURN_INCLUDES_AUDIO_ACTIVITY_AND_ALL_VIDEO
+  inputAudioTranscription: {languageCodes: [en-US]}
+  outputAudioTranscription: {}
+  contextWindowCompression: {triggerTokens: 110000, slidingWindow: {targetTokens: 60000}}
+  sessionResumption: {}
+
+#The two tool-call caps (harness/src/tau2/worlds/tool_caps.py): any one tool at most 20 times in a
+# call (call 21 refused with a receipt, the call goes on), at most 80 tool calls in all (call 81 ends the call, end
+# reason tool_cap). The harness holds total and per_tool; a world lists only its own exceptions. This world has none.
+tool_caps:
+  per_tool_exceptions: {}
+
+# The calc runtime (tau2.domains.calc.config: strict, every key required, unknown keys refused). Override a value
+# with --calc-set a.b=v (exact dotted path). ${NAME} and ${NAME:-default} are read from the environment.
+version: calc-config-3
+
+calc:
+
+  # == run (C-19, C-23, C-25)
+  run:
+    cohort: pilot                      # diagnostic | pilot | scored
+    horizon_s: 600.0                  # one 10 minute call cap in every world
+    tick_s: 0.2                        # tau-Voice tick; equals --tick-duration
+    max_ticks_margin: 50               # tick backstop = ceil(horizon_s / tick_s) + margin
+    wall_timeout_s: 1400.0             # for horizon 600 (600+120+600+5+15+60); >= vm.reset_timeout_s + infra_gate.budget_s + horizon_s + outcome.drain_timeout_s
+    max_agent_tool_calls: null         # no tool call cap while we measure how many calls agents make; the only limit is horizon_s (10 minutes). Was 60
+                                       #+ outcome.postconfig_budget_s + outcome.eval_margin_s (1190; RV1 #19); equals --timeout
+    clock: wall                        # wall | manual (manual only with the all-fake stack, C-3)
+    participant_lag_ticks: 1           # tau2 user-before-agent order (FDO:307-309); constant, written to run_meta.json
+
+  # == pacing (C-4, brief R-15)
+  pacing:
+    mode: anchored                     # anchored | floor (floor = legacy per-tick floor sleep, tests only)
+    max_catchup_frac: 0.05             # a tick window is never shorter than (1 - 0.05) * tick_s
+    reanchor_ms: 1000                  # debt above this is forgiven once (event pacing_reanchor, degraded audio_debt)
+    receive_margin_ms: 5               # receive window = deadline_mono - now - margin
+
+  # == audio (C-28)
+  audio:
+    wire_format: pcm16_16k             # AudioFormat(PCM_S16LE, 16000) between participants (brief Section 2)
+    bytes_per_tick: 6400               # asserted by the builder (adapter, agent, user agree)
+    save_user_16k: true                # audio/user_16k.wav, 3200 samples per tick from tick 1
+    save_agent_played_24k: true        # audio/agent_played_24k.wav, 4800 samples per tick from tick 1 (ADAPTER 5.3)
+    audio_index: true                  # audio/audio_index.jsonl, one line per tick and channel
+
+  # == vm
+  vm:
+    provider: "${CALC_VM_PROVIDER:-docker}"   # docker (OSWorld DesktopEnv through the shim) | urls (running servers) | fake
+    urls: "${CALC_VM_URLS:-}"          # provider=urls: comma-separated base URLs (http://host:port); one per process
+    notes_path: data/world/vm_notes.json   # SheetsWorld's measured notes, copied (data/world/PROVENANCE.json): the same OSWorld Ubuntu image and GNOME; the infra gate's notify_check re-checks the banner inside the mask on this VM
+    reset_timeout_s: 600.0             # docker revert boots a new container (ready wait up to 300 s) plus the 60 s calc_ops ping
+    input_retries: 0                   # must be 0: inputs are never retried (I-4)
+    read_retries: 2                    # read ops only (T3a, T3b); busy replies included
+    read_retry_backoff_s: 0.2
+    window_match: "SalesRep.xlsx"      # non-strict title match (R-13); the validation port's file (the only scenario that runs through the harness today)
+    expect_screen_wh: [1920, 1080]
+    expect_lo_version: null            # null: record only; set later to fail the gate on a different version
+    timeouts:
+      screenshot_s: 2.0                # client timeout per /screenshot (T4)
+      cursor_s: 0.5                    # /cursor_position
+      calc_op_s: 32.0                  # lane ops on /run_python: above the server kill so the op process has exited
+      run_python_server_kill_s: 30.0   # OSWorld server's /run_python timeout (fact, used by the cross-check)
+      read_op_s: 5.0                   # reader ops on /run_python
+      execute_s: 5.0                   # client timeout per /execute input
+      execute_server_kill_s: 4.0       # every /execute argv is wrapped in `timeout -k 0.5 4.0` (< execute_s)
+      file_s: 10.0                     # /file fetch
+      setup_s: 10.0                    # /setup/activate_window during postconfig
+    lock_wait_s:                       # calc_ops VM-wide fcntl lock wait sent with each request (README_VM Section 1.4)
+      lane: 20.0                       # then the op replies busy (FAILED, effect known)
+      reader: 3.0
+      after_failure: 35.0              # locked ping after an effect-unknown failure: returns only after the old op released the lock
+    pointer:
+      backend: pyautogui               # pyautogui | xdotool (Section 6.4 item 6)
+      park_xy: [1800, 600]             # neutral pointer position after the InfraGate cursor check (inside the grid's right margin)
+    calc_ops:                          # required by the strict schema; with desktop.app_ops only python is read (HARNESS_BRIDGE.md section 3)
+      vm_path: /home/user/.cuw/cuw_app_ops/core.py   # unused: the app ops package runs instead
+      version: cuw-app_ops-1.5         # the op table's version, for readability (P2 checks the table's own pins)
+      target: "SalesRep.xlsx"          # unused by the app ops
+      port: 2002
+      python: /usr/bin/python3         # the VM's python3 with python3-uno: the pointer and scroll argv run it
+
+  # == osworld shim
+  osworld:
+    root: null                         # null: $CALC_OSWORLD_ROOT, else $OSWORLD_ROOT; error if neither is set
+    python: null                       # null: $CALC_OSWORLD_PYTHON, else <root>/.venv/bin/python (OSWorld's own venv)
+    shim_script: scripts/calcworld/osworld_shim_main.py   # the harness script, run with osworld.python; JSON lines on stdin and stdout
+    commit: b138d34                    # pinned OSWorld commit (RV7); recorded with the table.py sha256 in deployment.json
+    provider_name: docker
+    os_type: Ubuntu
+    action_space: pyautogui
+    require_a11y_tree: false
+    headless: true
+    path_to_vm: null                   # null: OSWorld default image location
+    reset_timeout_s: 600.0             # equals vm.reset_timeout_s
+    evaluate_timeout_s: 120.0          # compare_table plus diagnostics in the OSWorld venv
+    reset_marker_check: true           # write a marker before the reset, require it gone after (RV7 A-24)
+
+  # == lane (C-7)
+  lane:
+    policy: user_priority              # USER > APPARATUS > AGENT; per-actor FIFO; nothing preempts a STARTED op
+    max_queue: 8                       # per actor; overflow is FAILED (error_code lane_full), never dropped silently
+    callback_slow_ms: 20               # terminal callback time above this logs callback_slow
+    server_cancel_report_window_s: 15.0   # CancelReport.cancelled_by_server look-back (ADAPTER 8.3 rule 5)
+
+  # == holds
+  holds:
+    max_hold_cap_s: 25.0               # lane-wide cap; must be >= every plot.yaml hold max_hold_s
+                                       # min_after_issue_s (1.0) and after_line_end_s (3.0) come from plot.yaml per request
+
+  # == screen (C-12)
+  screen:
+    capture_fps: 1.5                   # measured 1.65 on this VM; single-flight /screenshot
+    ring_s: 30                         # native frames kept in the FrameRing
+    native_jpeg_q: 95
+    thumb_wh: [480, 270]               # gray thumbnail for the E2 change rule
+    cursor_poll: true                  # /cursor_position after each capture
+    capture_now_timeout_s: 0.4         # ADAPTER 7.1 bound; reuses an in-flight capture
+    keyframes:
+      on_send: true                    # every frame sent to the agent
+      on_action_complete: true         # first capture after each terminal action
+      max: 600
+
+  # == user feed
+  user_feed:
+    period_s: 2.0                      # one frame per 2 s slot, t_capture < slot
+    long_side: 1024
+    jpeg_q: 70
+    mask:
+      source: vm_notes                 # vm_notes (vm.notes_path, measured_vm.notify.<backend>) | fixed (tests only)
+      backend: gdbus                   # gdbus | infobar; must equal apparatus.notify.backend
+      pad_px: 24                       # padding used by probe_notify.py; residual rect is padded the same
+      include_residual: true           # union with the top-bar unread-dot residual_rect when measured
+      constant_from_t0: true           # applied to every user frame from t = 0 (must stay true)
+      fill: sampled_mean               # one RGB sampled from the pre-episode frame's mask region
+    agent_speech_peak: 100         # the agent chunk is speech for the user only at PCM16 peak >= 100 of 32767 (about -50 dBFS); its near-silent tail is not
+
+  # == probe
+  probe:
+    period_s: 5.0                      # periodic state_snapshot for claim timing only
+    max_duty: 0.2                      # skip a periodic snapshot when the reader duty over the period exceeds this
+    mark_in_flight: true               # periodic rows taken while a lane op is STARTED carry in_flight: true (RV2 #3)
+    post_action_from_state_after: true # post-action rows come from the op reply, never coalesced (must stay true)
+
+  # == apparatus
+  apparatus:
+    notify:
+      backend: gdbus                   # gdbus (vm/notify.py Notify/CloseNotification) | infobar (fallback, primed at setup)
+      script_vm_path: /home/user/.cuw/notify.py   # notify.py (same gdbus command line as SheetsWorld's)
+      bus: "unix:path=/run/user/1000/bus"   # passed explicitly (README_VM Section 5)
+      display: ":0"
+      urgency: 2                       # critical: the GNOME banner stays until closed
+      expire_ms: 0
+      persist_s_source: seeds.json     # title, body and persist_s (25 s) come only from the seed table's notification (scripts/make_port_world_data.py)
+      close_on_quiesce: true
+      argv_must_equal_sidecar: true    # compiled argv equals calcworld.notification.show_argv / close_argv_template
+    regions:
+      aim_x: 0.5                       # cell_to_screen aim (R-14): 50 % x
+      aim_y: 0.25                      # 25 % y of the header cell
+      reresolve_on: [scroll, add_sheet, show_sheet, rename_sheet, infobar_prime]
+
+  # == outcome (C-20, C-21)
+  outcome:
+    run_postconfig: true               # sidecar evaluator.postconfig verbatim (ctrl+s) as APPARATUS lane records
+    harness_save_below_agent_saves: 3               # the harness saves only when the agent saved fewer than 3 times
+    inline_b64: true                   # result xlsx base64 in info["calc"] for re-grading
+    drain_timeout_s: 5.0               # lane.quiesce: wait for the STARTED op
+    perception_close_timeout_s: 2.0
+    user_stop_timeout_s: 2.0           # cancel-and-join of Luna and TTS workers (RV1 #21)
+    postconfig_budget_s: 15.0
+    eval_margin_s: 60.0                # evaluation through the shim, inside the wall timeout
+
+  # == validity (C-27, P1)
+  validity:
+    max_audio_debt_ms: 400
+    max_loop_lag_p95_ms: 50
+    max_capture_gap_s: 2.0
+    max_total_capture_gap_s: 5.0
+    max_lane_exec_p95_ms: 3000
+    flag_vm_heal: true                 # any vm_healed event -> degraded_reasons += [vm_heal]
+
+  # == infra gate (C-27)
+  infra_gate:
+    enabled: true
+    budget_s: 120.0                    # whole P4 gate
+    samples: 10
+    screenshot_p95_ms: 400             # from the capturer stats, never a direct /screenshot (RV2 #14)
+    calc_op_ping_p95_ms: 600
+    execute_noop_p95_ms: 900
+    cursor_p95_ms: 50
+    gemini_setup_ms: 5000
+    luna_ping_ms: 4000
+    tts_first_audio_ms: 1500
+    require_cursor_in_frame: true      # template from vm_notes.json measured_vm.cursor_sprite (RV7 A-22)
+    geometry_tolerance_px: 3
+    notify_check:
+      enabled: true                    # real show and close with the exact seeds.json title and body
+      visible_wait_extra_ms: 1000      # captures until first_visible_ms + this
+      settle_s: 1.0                    # mask region back to the pre-show capture for this long after the close
+      diff_threshold: 24               # max channel delta, as in probe_notify.py
+      require_inside_mask: true        # the diff bounding box must lie inside the mask
+    rtt:                               # in-session RTT gate (P6); recorded, never subtracted
+      pings: 5
+      spacing_ms: 200
+      ping_timeout_ms: 1000            # a timeout counts as 1000 ms
+      threshold_ms: 200                # accept when the median is at or below this
+      max_reconnects: 5                # up to 6 connection attempts; then run flagged rtt_fail
+      in_episode_period_s: 30          # P1 audit samples, never gating
+
+  # == budget (C-27)
+  budget:
+    cap_usd_per_episode: null          # one 10 minute call cap in every world, no per-call money cap (the ledger totals stay)
+    ledger_path: "${CALCWORLD_CACHE:-~/.cache/calcworld}/budget_ledger.jsonl"   # fcntl-locked, shared across processes
+    ledger_cap_usd: 1000.0   # shared spend ledger cap in USD
+    ledger_cap_runs: 500  # same (was 450). Open-model runs (local agent, Azure Luna user) use their own ledger, budget_ledger_open.jsonl, and are not capped
+    projection_ref_s: 270.0            # ARMS 7.1 bounds are per 4.5 min of live plot
+    projection_usd:                    # per-turn context upper bound per 270 s by settings label
+      video: 2.8                       # 1 frame per second at 158.1 tokens (HIGH_1280, P1)
+      video_zoom: 2.9                  # video plus 10 zoom images of 258 tokens
+      video_zoom_cues_all: 2.9         # S2 with every cue on (--set cues=all); same bound as video_zoom (cues add pop-ups and sounds, no extra images)
+      video_screen_text: 6.1           # video plus the screen text read-out, capped by context compression
+      screen_text: 5.8                 # no frames, the screen text read-out, capped by context compression
+      voice: 1.0                       # draft bound for voice calls (no frames, read_cells and get_view), to confirm
+      none: 1.0                        # frames, zoom and screen text all off, audio-visual prompts (voice-only batch); same bound as voice
+      default: 1.0                     # no-vision baseline: frames and zoom off, only heard cues (cues_<hash> labels); the same bound as none
+    user_side_bound_usd: 0.6           # ARMS 7.1: Luna at most 0.03 USD per call, at most 0.6 USD per episode
+    reservation_capped: true           # a call reserves min(projection, cap_usd_per_episode): a call halted at the cap spends no more
+
+  # == prices (C-27; ARMS_AND_DECISION.md Section 7.1)
+  prices:
+    gemini_live:                       # R3 list prices, USD per million tokens
+      audio_in_per_mtok: 3.00
+      image_video_in_per_mtok: 1.00
+      text_in_per_mtok: 0.75
+      audio_out_per_mtok: 12.00
+      text_out_per_mtok: 4.50          # Gemini Live text output (thinking and text parts)
+      source: "experiments/ARMS_AND_DECISION.md Section 7.1"
+    luna:
+      in_per_mtok: 0.22                # Azure GPT 5.6 Luna, highest regional rate found (gate errs high)
+      out_per_mtok: 1.32               # Azure GPT 5.6 Luna, highest regional rate found
+      per_call_bound_usd: 0.03         # ARMS 7.1 budget bound per Luna call
+    tts:
+      per_kchar_usd: 0.05              # ElevenLabs Flash v2.5
+      per_episode_bound_usd: null      # alternative to per_kchar_usd
+
+  # == logging (C-6, C-26)
+  logging:
+    save_frames: agent_sent            # agent_sent | all | none
+    save_user_frames: true
+    save_keyframes: true
+    max_write_errors: 100              # RunLogger never raises; count surfaced in run_meta.json
+
+  # == plot (C-17); the plot file comes from the prompts
+  plot:
+    time_scale: 1.0                    # != 1 only with run.clock = manual
+
+  # == user (owned by user/USER_SIM.md Section 14; inlined)
+  user:
+    llm: "azure/${CALC_LUNA_AZURE_DEPLOYMENT:-gpt-5.6-luna}"   # Azure deployment via litellm; must equal --user-llm ($USER_LLM_MODEL)
+    llm_args:
+      temperature: 0
+      reasoning_effort: none           # gpt-5.6-luna has no minimal level; none keeps temperature 0
+      max_completion_tokens: 160       # visible output; a reasoning allowance is added if the model reasons (RV7 A-3)
+      timeout: 6.0
+      num_retries: 0
+    realtime_generation: true          # forced
+    #voice policy: no voice is named here; the user's voice comes from tau2.user.voices (default
+    # jessica); a run may name a persona only: --calc-set user.user_persona=sarah or $DWO_USER_PERSONA (was persona_voice: matt_delaney)
+    user_persona: null                 # null: tau2.user.voices.DEFAULT_PERSONA (jessica); else jessica, sarah or roger
+    speech_complexity: control
+    telephony_enabled: false           # 16 kHz PCM
+    interrupt_tendency: waits
+    use_llm_backchannel: false
+    backchannel: "off"                 # condition bc_on: {min_s: 3, max_s: 12, rate_hz: 0.1, suppress_near_beat_s: 3}
+    fillers: "off"                     # condition filler_on: {after_s: 1.2, once_per_reply: true}
+    timing:
+      release_after_agent_silence_s: 1.0
+      speculative_start_s: 0.4
+      turn_end_silence_s: 0.6
+      max_plan_staleness_words: 6
+      plan_hold_s: 3.0
+      plan_max_age_s: 8.0
+      perception_gap_s: 1.0
+    probes:
+      turn_end_max_wait_s: 15.0        # B2/B5 cue anyway at issue + 15 s (cue_state agent_speaking_timeout)
+      hold_min_after_issue_s: 1.0      # 
+      hold_after_line_end_s: 3.0       # 
+      hold_max_s: 25.0                 # <= holds.max_hold_cap_s
+    latency_rule:
+      first_audio_p95_max_s: 2.5       # ; computed offline by metrics, flags user_latency for M14 only
+      scope: M14
+    screen:
+      user_period_s: 2.0
+      user_long_side: 1024
+      jpeg_quality: 70
+      frames_per_call: 1
+      detail: high
+    guard:
+      max_regenerations: 1
+      feedback_policy: scripted
+    stop_gate:
+      require_claim_after: B8
+      horizon_open_s: 590
+    tts:
+      provider: elevenlabs
+      model: eleven_flash_v2_5         # passed explicitly, never the tau2 default eleven_v3 (RV7 A-4); $ELEVENLABS_MODEL_ID
+      output: pcm_16000
+      timestamps: true
+      streaming: true                  # stream the user voice (first audio after about 0.2 s of buffer); was false
+      fish_local:                      # used only with provider fish_local (Fish Audio Drama 3, fish_drama3/serve.sh), selected per call with --calc-set user.tts.provider=fish_local user.tts.model=fish-drama-3 prices.tts.per_kchar_usd=0.0
+        base_url: http://127.0.0.1:8870
+        voice: synthetic_male_adult    # <voices_dir>/<voice>.wav and .txt
+        voices_dir: baselines/fish_drama3/voices
+        stream: true                   # reads the PCM stream so first_audio_ms is real; with tts.streaming on, lines stream into the queue sentence by sentence (FishLocalTTSBackend.stream, ) and the inserts use this voice too
+        timeout_s: 30.0
+        temperature: null              # null: Drama 3's defaults (1.0, 0.9, 30)
+        top_p: null
+        top_k: null
+
+  # == agent (ADAPTER_CHANGES.md Sections 4, 12; the tools and frames come from the settings)
+  agent:
+    decisions_path: data/world/agent_decisions.json   # SheetsWorld's copy of CalcWorld's Stage 0 probe results and setup accepts, copied unchanged
+    ack_policy: interim_ack            # interim_ack | plain
+    delivery_path: F                   # V | F (probe PV3: F read back 50 of 50 cells, V 14 of 50)
+    allow_path_v: false                # V is refused unless this is true (set it on purpose only)
+    tool_error_detail: true            # failed tool replies quote calc_ops's own message (for example the valid sheet names) with a mapped reason
+    repeat_guard: "off"                # X4: off | heard_note (agent-facing note in tool replies; off until the maintainers decides)
+    path_f_variant: plain              # plain | ref
+    perception_behavior: BLOCKING      # BLOCKING | NON_BLOCKING (ADAPTER 7.6 fallback)
+    perception_scheduling: null        # INTERRUPT | WHEN_IDLE under the 7.6 fallback only
+    perception_slot_policy: next_free_slot   # next_free_slot | immediate (probe PV1)
+    perception_image_long_side: 768
+    look_long_side: 1280
+    zoom_max_native_long_side: 768
+    heartbeat_s: 1.0                   # a steady 1 frame per second (the maintainers, flaw 2)
+    a11y_push_policy: per_user_turn    # the newest read-out plus any pop-up one, sent while the user speaks (on_change | per_user_turn)
+
+  # == live session (owned by agent/ADAPTER_CHANGES.md Sections 2, 3; inlined)
+  live:
+    transport: wire                    # LiveWireSession raw websocket; the SDK provider is never used for calc
+    endpoint: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+    model: gemini-3.8-live             # the setup files carry models/gemini-3.8-live; asserted equal (G23)
+    api_key_env: GEMINI_API_KEY        # the key never appears in logs
+    reasoning_effort: null             # passed explicitly; config.py untouched (ADAPTER G2)
+    input_sample_rate: 16000
+    output_sample_rate: 24000
+    chunk_ms: 20                       # 640-byte packets, paced by the Pacer deadline
+    open_timeout_s: 20.0
+    setup_timeout_s: 10.0
+    ping_interval_s: 20.0
+    ping_timeout_s: 20.0
+    close_timeout_s: 5.0
+
+# The user: SheetsWorld's current values for everything both worlds share. The
+# pop-ups and the end use SheetsWorld's plot beats (prompts/shared/world/user/plot.yaml): B3 for the pop-ups (the
+# harness shows them, the reminder first), B8F for the end.
+#[lab_duplex] the agent opens every call with this line, word for word (tau2.opening; the contract
+# for bridge agents is lab_duplex/docs/AGENT_OPENING.md). The user answers with a hello and her first request; with no
+# agent speech within user_fallback_s she opens as before (agent_opening_missed).
+agent_opening:
+  enabled: true
+  text: "Hi! How can I help you today?"
+  user_fallback_s: 12.0
+  #scripted, the harness plays the agent's own recorded greeting at t = 0 (harness/assets/agent_greetings,
+  # no kickoff); an agent with no recording runs prompted (the kickoff above). prompted: always the kickoff.
+  mode: scripted
+
+screen_user:
+  opening_wait_s: 1.0
+  llm:                                   # her lines; SheetsWorld's (the Azure fallback of )
+    #through Azure's Responses API (litellm's azure/responses/ bridge). Azure's chat completions now
+    # refuses function tools together with reasoning_effort on gpt-5.6-luna, so every pointing line failed and the
+    # user hung up; the Responses API takes both, and reasoning stays at low. Was azure/gpt-5.6-luna.
+    #GPT-6 Luna (deployment gpt-6-luna on a second Azure resource, the same Azure key). Was gpt-5.6-luna.
+    model: azure/responses/gpt-6-luna
+    #no temperature: GPT-6 Luna refuses it ("Unsupported parameter: 'temperature' is not supported with this model")
+    #no reasoning for update 6 (was low: 3.0 to 3.4 s per line, up to 417 output tokens per line);
+    #UTC: back to low for update 7, to compare with update 6 (the auxiliary LLM stays at none);
+    #UTC: none again for update 8 (median 2.61 s per line against 3.39 s on low, lines as good)
+    args: {reasoning_effort: none, timeout: 10.0, num_retries: 1, api_base: "${AZURE_LUNA_API_BASE}"}
+    hedge_after_s: 3.0
+  decision_llm:
+    #(was azure/gpt-5.6-luna); the lab mind (auxiliary LLM) uses it too. later: the
+    # Responses route, as the line LLM: on chat completions effort none still reasoned 187 to 318 tokens (3.2 to 4.0 s),
+    # on Responses 124 to 203 (1.9 to 2.4 s), same answer
+    model: azure/responses/gpt-6-luna
+    args: {reasoning_effort: none, timeout: 5.0, num_retries: 0, api_base: "${AZURE_LUNA_API_BASE}"}
+  key_file: var/keys/openrouter.env   # openrouter/ models only: read by name, never printed (as SheetsWorld)
+  key_name: OPENROUTER_API_KEY
+  speech_complexity: control_behavior
+  #off. The only insert in these calls was a vocal tic, three sniffles about 105 to 109 s in
+  # (updates 6, 8, 9, 10); unscored noise the user did not design. The user makes only the listening sounds now.
+  speech_inserts_enabled: false
+  telephony_enabled: false
+  realtime_generation: true
+  backchannel_prompt: continuer
+  screen: {attach_frame: true, detail: high}
+  point_at: {move_s: 0.6, lead_ms: 300, repeat_max: 2, repeat_window_s: 30}  # at most 2 points at one target in 30 s
+  focus: {enabled: true, beat_id: WIN, strict: false}
+  popups:
+    enabled: true
+    beat_id: B3                          # SheetsWorld's notify beat
+    agent_silent_s: 1.0
+    min_gap_s: 8.0                       # default; the port sets SheetsWorld's 10 s in its settings_overrides
+    sham: false
+    free_during_long_jobs: true
+  #silence policy: the check-in and silence timers are tau2.user.silence's (note 4 s, nudge 12 s)
+  busy: {enabled: true}
+  names: {words: []}                     # spelled only with the call setting spell_names on; a scenario sets its own list
+  stop:
+    speak_text_before_stop: true
+    gate: false                          # the user's ###STOP### ends the call, as in Tau Voice (the judge refused goodbyes in 10 of 20 calls); was true
+    end_beat_id: B8F                     # SheetsWorld's end beat
+  tts: {speech_inserts_model: eleven_v3}
+  prices:
+    "openrouter/openai/gpt-6-luna": {in_per_mtok: 0.10, out_per_mtok: 0.50, source: "OpenRouter model list "}
+    "azure/gpt-5.6-luna": {in_per_mtok: 0.22, out_per_mtok: 1.32, source: "calc_pilot.yaml prices.luna (Azure GPT 5.6 Luna)"}
+    "azure/responses/gpt-5.6-luna": {in_per_mtok: 0.22, out_per_mtok: 1.32, source: "the same deployment through the Responses API"}
+    # GPT-6 Luna on Azure: no Azure price on file yet; booked at OpenRouter's GPT-6 Luna rate until the maintainers gives the Azure one
+    "azure/gpt-6-luna": {in_per_mtok: 0.10, out_per_mtok: 0.50, source: "OpenRouter GPT-6 Luna rate, stand-in for the Azure price"}
+    "azure/responses/gpt-6-luna": {in_per_mtok: 0.10, out_per_mtok: 0.50, source: "OpenRouter GPT-6 Luna rate, stand-in for the Azure price"}
+  failure: {max_errors_in_row: 3, max_failing_s: 30.0}

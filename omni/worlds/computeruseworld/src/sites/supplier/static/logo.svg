@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 262 44" width="262" height="44" role="img" aria-label="Tarnwick Supply">
+  <g transform="translate(2 4)">
+    <path d="M18 0 L36 9 V27 L18 36 L0 27 V9 Z" fill="#e8742c"/>
+    <path d="M18 0 L36 9 L18 18 L0 9 Z" fill="#f39a5c"/>
+    <path d="M18 18 V36 L36 27 V9 Z" fill="#c95d1c"/>
+    <path d="M9 12.5 H27 V16.5 H20.2 V29 H15.8 V16.5 H9 Z" fill="#ffffff"/>
+  </g>
+  <text x="48" y="22" font-family="Lato, 'Noto Sans', Arial, sans-serif" font-weight="800" font-size="19" letter-spacing="1.6" fill="#12343b">TARNWICK</text>
+  <text x="49" y="38" font-family="Lato, 'Noto Sans', Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="3.2" fill="#e8742c">SUPPLY</text><text x="118" y="38" font-family="Lato, Arial, sans-serif" font-size="9.5" letter-spacing="0.6" fill="#6b7a7e">WORKPLACE PRODUCTS</text>
+</svg>

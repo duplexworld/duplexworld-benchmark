@@ -1,0 +1,2 @@
+<!-- vlc: the Basics paragraph for VLC, composed into the agent's world policy as one bullet when a scenario uses this app. One paragraph, nothing from a task, no tool names, no hint at any perceptual addition (the prompt style rules). -->
+VLC is the media player: it plays the items of its playlist one at a time, with the elapsed and the total time shown at the two ends of the seek bar, in minutes and whole seconds, and hours for long media. VLC can also take a snapshot of the frame on screen or convert a file to another format.
