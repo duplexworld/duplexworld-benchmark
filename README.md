@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/duplexworld.webp" alt="DuplexWorld: travel, healthcare, insurance, banking, logistics and navigation under one glass dome" width="420">
+  <img src="https://duplexworld.github.io/img/hero.webp" alt="DuplexWorld: travel, healthcare, insurance, banking, logistics and navigation under one glass dome" width="420">
 </div>
 
 ## 🌐 DuplexWorld: Live Benchmarks for Full-Duplex Agents
