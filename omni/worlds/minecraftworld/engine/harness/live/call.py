@@ -268,6 +268,15 @@ class MCMic(SpokenUser):
     def _synth(self, text: str) -> bytes:   # retried while ElevenLabs is at its concurrent limit
         return eleven_retry(super()._synth, text)
 
+    async def say(self, *a: Any, **k: Any) -> Any:
+        """One line at a time. SpokenUser keeps a single ``_done`` future: a backchannel, a thinking sound or a cut-in that started while a
+        line was being voiced replaced it, the first say was never resolved and timed out. The lock makes the second say wait."""
+        lock = self.__dict__.get("_say_lock")
+        if lock is None:
+            lock = self.__dict__["_say_lock"] = asyncio.Lock()
+        async with lock:
+            return await super().say(*a, **k)
+
     async def _mic_loop(self) -> None:
         step = int(USER_RATE * self.chunk_s) * 2
         silence = b"\x00" * step
@@ -415,6 +424,8 @@ class LiveRig:
                 self.playout_end = self.cursor
                 self.last_output_t = t
                 self.track.add_agent(t, pcm)
+                if getattr(self.call, "sil", None) is not None:   # the silence clock hears the copilot as it speaks (its end = the playout end)
+                    self.call.sil.speech("agent", self.cursor)
                 self.agent_file.put(start, pcm)
                 self._open_row(start)
                 if self.listener is not None:
@@ -609,6 +620,9 @@ class LiveRig:
             self.loop.create_task(self._filler())
 
     async def _filler(self) -> None:
+        lk = self.mic.__dict__.get("_say_lock")
+        if lk is not None and lk.locked():
+            return
         t0 = self.clock.now()
         try:
             t1 = await self.mic.say("[hesitates] um", kind="filler")
@@ -623,6 +637,9 @@ class LiveRig:
         self._listen_log("thinking_sound", {"t0": round(t0, 3), "t1": round(t1, 3), "decision": self.decide_n})
 
     async def _backchannel(self, act: dict) -> None:
+        lk = self.mic.__dict__.get("_say_lock")
+        if lk is not None and lk.locked():   # a line (or a sound) is being voiced: no second voice
+            return
         spoken = act.get("spoken") or act.get("words") or "mm-hm"
         t0 = self.clock.now()
         try:

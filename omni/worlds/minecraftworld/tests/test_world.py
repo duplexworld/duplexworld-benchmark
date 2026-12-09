@@ -137,3 +137,30 @@ def test_live_call_silence_tick_feeds_the_clock_and_notes_the_player():
     c.dx = SimpleNamespace(now=12.5)
     c.silence_tick()
     assert any("Check in now" in n for n in notes) and [r["kind"] for r in c.rig.listen_rows] == ["silence_note", "silence_nudge"]
+
+
+def test_mic_says_one_line_at_a_time():
+    """2026-12-09 SpokenUser keeps one ``_done`` future, so a backchannel started while a line
+    was voiced replaced it and the first say timed out. MCMic.say now takes a lock: two concurrent says both finish, in order."""
+    import asyncio
+    sys.path.insert(0, str(WORLD / "engine"))
+    from harness.live import call as L
+    from tau2.user.spoken_lines import VoiceTrack
+
+    class Wire:
+        async def send_audio(self, pcm):
+            return 0.0
+
+    async def go():
+        m = L.MCMic(Wire(), L.WallClock(), VoiceTrack(), voice_id="v", chunk_s=0.1, model_id="eleven_v4_turbo",
+                    synth=lambda text: b"\x00\x00" * 16000 * 1, pace_with_clock=False)
+        m.usd_per_1k_chars = 0.0
+        a = asyncio.create_task(m.say("a line that is voiced", kind="line"))
+        await asyncio.sleep(0.2)
+        b = asyncio.create_task(m.say("mm-hm", kind="backchannel"))
+        ra, rb = await asyncio.wait_for(asyncio.gather(a, b), 20)
+        await m.close()
+        return ra, rb
+
+    ra, rb = asyncio.run(go())
+    assert ra is not None and rb is not None and rb > ra
