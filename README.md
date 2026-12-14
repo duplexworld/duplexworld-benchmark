@@ -4,13 +4,13 @@
 
 ## DuplexWorld: Live Benchmarks for Full-Duplex Agents
 
-[![Project Page](https://img.shields.io/badge/Project_Page-6A4CB8?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTQgMTZ2LTRhOCA4IDAgMCAxIDE2IDB2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8%2BPHJlY3QgeD0iMS42IiB5PSIxMy42IiB3aWR0aD0iNS4yIiBoZWlnaHQ9IjguNCIgcng9IjIuNiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE3LjIiIHk9IjEzLjYiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBmaWxsPSIjZmZmIi8%2BPC9zdmc%2B)](https://duplexworld.github.io/omni/) [![Dataset](https://img.shields.io/badge/HF_Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni) [![arXiv](https://img.shields.io/badge/arXiv-coming_soon-9E9E9E?style=for-the-badge&logo=arxiv&logoColor=white)](#) [![Omni code](https://img.shields.io/badge/Omni-code_and_guide-24292F?style=for-the-badge&logo=github&logoColor=white)](omni/README.md) [![License](https://img.shields.io/badge/MIT-4C9A2A?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![Project Page](https://img.shields.io/badge/Project_Page-6A4CB8?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTQgMTZ2LTRhOCA4IDAgMCAxIDE2IDB2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8%2BPHJlY3QgeD0iMS42IiB5PSIxMy42IiB3aWR0aD0iNS4yIiBoZWlnaHQ9IjguNCIgcng9IjIuNiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE3LjIiIHk9IjEzLjYiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBmaWxsPSIjZmZmIi8%2BPC9zdmc%2B)](https://duplexworld.github.io/omni/) [![Dataset](https://img.shields.io/badge/HF_Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni) [![arXiv](https://img.shields.io/badge/arXiv-2612.14354-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.14354) [![Omni code](https://img.shields.io/badge/Omni-code_and_guide-24292F?style=for-the-badge&logo=github&logoColor=white)](omni/README.md) [![License](https://img.shields.io/badge/MIT-4C9A2A?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 <div align="center">
 
 **Benchmarks for assistants that listen, talk, watch and act at the same time, on live calls.**
 
-🎬 [Watch example interactions on the project page](https://duplexworld.github.io/omni/) · 🤗 [Browse every recorded interaction on Hugging Face](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni)
+🎬 [Watch example interactions on the project page](https://duplexworld.github.io/omni/) · 🤗 [Browse every recorded interaction on Hugging Face](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni)
 
 </div>
 
@@ -46,8 +46,8 @@ message, a sound, a change of mind.
 ### Where to start
 
 - **Run the benchmark:** [`omni/README.md`](omni/README.md) explains every world, the shared harness, the baselines and how scoring works; [`omni/SETUP.md`](omni/SETUP.md) sets up a fresh machine step by step.
-- **The task set:** [`omni/tasks/`](omni/tasks/) lists the 360 tasks. The task files and their data live on [Hugging Face](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni) to keep this repository small: run `python omni/scripts/fetch_tasks.py` once after cloning.
-- **Explore results without running anything:** the [Hugging Face dataset](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni) has all 9,666 recorded interactions (transcripts, tool calls, verdicts, audio and video frames) as ready-to-load tables.
+- **The task set:** [`omni/tasks/`](omni/tasks/) lists the 360 tasks. The task files and their data live on [Hugging Face](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni) to keep this repository small: run `python omni/scripts/fetch_tasks.py` once after cloning.
+- **Explore results without running anything:** the [Hugging Face dataset](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni) has all 9,666 recorded interactions (transcripts, tool calls, verdicts, audio and video frames) as ready-to-load tables.
 
 > **Research code.** This is the code as it was run for the paper. Live runs need API keys, and the open-model
 > baselines need a large GPU; each world's guide says what it needs. Start with the offline tests, which need
@@ -60,8 +60,12 @@ message, a sound, a change of mind.
   title  = {DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks},
   author = {Bhosale, Aryan Vijay and Jayakumar, Kaousheik and Rajgarhia, Harshit and Pothanapalli, Akhil and
             Duraiswami, Ramani and Mukherji, Abhishek and Manocha, Dinesh},
-  year   = {2026},
-  note   = {Project page: https://duplexworld.github.io/omni/}
+  year          = {2026},
+  eprint        = {2612.14354},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.14354},
+  note          = {Project page: https://duplexworld.github.io/omni/}
 }
 ```
 

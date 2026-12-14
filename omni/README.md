@@ -4,13 +4,13 @@
 
 ## DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks
 
-[![Project Page](https://img.shields.io/badge/Project_Page-6A4CB8?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTQgMTZ2LTRhOCA4IDAgMCAxIDE2IDB2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8%2BPHJlY3QgeD0iMS42IiB5PSIxMy42IiB3aWR0aD0iNS4yIiBoZWlnaHQ9IjguNCIgcng9IjIuNiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE3LjIiIHk9IjEzLjYiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBmaWxsPSIjZmZmIi8%2BPC9zdmc%2B)](https://duplexworld.github.io/omni/) [![Dataset](https://img.shields.io/badge/HF_Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni) [![arXiv](https://img.shields.io/badge/arXiv-coming_soon-9E9E9E?style=for-the-badge&logo=arxiv&logoColor=white)](#) [![Setup](https://img.shields.io/badge/Setup-guide-24292F?style=for-the-badge&logo=github&logoColor=white)](SETUP.md) [![License](https://img.shields.io/badge/MIT-4C9A2A?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](../LICENSE)
+[![Project Page](https://img.shields.io/badge/Project_Page-6A4CB8?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTQgMTZ2LTRhOCA4IDAgMCAxIDE2IDB2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8%2BPHJlY3QgeD0iMS42IiB5PSIxMy42IiB3aWR0aD0iNS4yIiBoZWlnaHQ9IjguNCIgcng9IjIuNiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE3LjIiIHk9IjEzLjYiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBmaWxsPSIjZmZmIi8%2BPC9zdmc%2B)](https://duplexworld.github.io/omni/) [![Dataset](https://img.shields.io/badge/HF_Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni) [![arXiv](https://img.shields.io/badge/arXiv-2612.14354-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.14354) [![Setup](https://img.shields.io/badge/Setup-guide-24292F?style=for-the-badge&logo=github&logoColor=white)](SETUP.md) [![License](https://img.shields.io/badge/MIT-4C9A2A?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](../LICENSE)
 
 <div align="center">
 
 **Live, full-duplex calls where the assistant must watch, listen, talk and use tools at once.**
 
-🎬 [Watch example interactions](https://duplexworld.github.io/omni/) · 🤗 [Every recorded interaction on Hugging Face](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni) · ⬆️ [Back to DuplexWorld](../README.md)
+🎬 [Watch example interactions](https://duplexworld.github.io/omni/) · 🤗 [Every recorded interaction on Hugging Face](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni) · ⬆️ [Back to DuplexWorld](../README.md)
 
 </div>
 
@@ -49,7 +49,7 @@ listening, backchannels, silence rule) and the same rules for what counts as a p
 YAML file in its world's `config/scenarios/` folder. These 360 are the benchmark.
 
 **The task files and everything they use live on Hugging Face**, in the `benchmark/` folder of the
-[dataset](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni): the task YAMLs, their input files and
+[dataset](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni): the task YAMLs, their input files and
 media, the worlds' music, 3D models, maps and audio. This keeps the code repository small. Fetch them once after
 cloning; the script puts every file where the code expects it and checks it against the dataset's manifest:
 
@@ -74,7 +74,7 @@ Astra) and **Audio-only** (no vision: GPT Live with no frames). How to run each 
 ## Data
 
 Every interaction behind the paper is on Hugging Face:
-[CentificAIResearch/duplex-world-omni](https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni). It holds
+[CentificResearchLab/duplex-world-omni](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni). It holds
 9,666 interactions (360 tasks, 9 systems, up to 3 trials) with ready-to-load tables of interactions, tasks,
 transcripts, tool calls and per-stage and per-cue verdicts, plus each interaction's raw audio, video frames and logs,
 and a script that renders any interaction as a captioned video.

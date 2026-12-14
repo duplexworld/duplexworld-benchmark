@@ -6,14 +6,14 @@
     python scripts/fetch_tasks.py --check               # only verify what is already in place
 
 The code repository holds code; the 360 task files and their inputs, media, maps, models and audio live in the
-`benchmark/` folder of the dataset CentificAIResearch/duplex-world-omni, laid out exactly as in this folder. Which
+`benchmark/` folder of the dataset CentificResearchLab/duplex-world-omni, laid out exactly as in this folder. Which
 paths those are is listed in scripts/benchmark_paths.txt, and git ignores them. Every file is checked against the
 sha256 in benchmark/MANIFEST.json; files already in place and correct are left alone, so the script can be rerun.
 If the dataset needs a login, run `huggingface-cli login` first or set HF_TOKEN."""
 import argparse, hashlib, json, os, shutil, sys
 from pathlib import Path
 
-REPO = 'CentificAIResearch/duplex-world-omni'
+REPO = 'CentificResearchLab/duplex-world-omni'
 ROOT = Path(__file__).resolve().parents[1]
 
 

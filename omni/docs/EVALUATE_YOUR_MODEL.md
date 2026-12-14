@@ -322,7 +322,7 @@ world, lists void calls and any record it could not read, then the three tables:
 Useful options:
 
 - `--compare hf` (or `--compare <folder with the dataset's data/*.parquet>`) prints the released systems in the same tables
-  next to yours (needs `huggingface_hub` for `hf`; the data is `CentificAIResearch/duplex-world-omni`).
+  next to yours (needs `huggingface_hub` for `hf`; the data is `CentificResearchLab/duplex-world-omni`).
 - `--kind text_vision` for a path C system, `--kind audio_only` for a system that gets no pictures.
 - `--drop-void` leaves void calls out of the numbers. They stay in by default, because the paper reports every call that ran;
   either way they are listed, and you should report how many there were.

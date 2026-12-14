@@ -14,7 +14,7 @@ import argparse, math, os
 import numpy as np
 import pandas as pd
 
-REPO = 'CentificAIResearch/duplex-world-omni'
+REPO = 'CentificResearchLab/duplex-world-omni'
 WORLDS = ['computer_use', 'smart_home', 'minecraft', 'pedestrian', 'in_car']
 WNAME = {'computer_use': 'Computer use', 'smart_home': 'Smart home', 'minecraft': 'Minecraft', 'pedestrian': 'Pedestrian', 'in_car': 'In-car'}
 SYSTEMS = ['no_audio', 'no_vision', 'closed_cascaded', 'open_cascaded', 'gemini_live', 'gpt_live', 'gander', 'realtime_venus', 'duplexomni']
