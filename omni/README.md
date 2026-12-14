@@ -155,6 +155,26 @@ its model and its voice unchanged when you compare systems.
 The auxiliary and line models keep their reasoning effort on the wire (`harness/src/tau2/utils/effort_guard.py` allows the
 parameter through litellm and stops a call whose GPT-6 Luna request does not carry effort none).
 
+## Related
+
+DuplexWorld-Omni is the audio-visual sibling of **DuplexWorld**, live benchmarking of full-duplex voice agents across a day of everyday calls: [project page](https://duplexworld.github.io/) · [arXiv 2608.10716](https://arxiv.org/abs/2608.10716).
+
+## Citation
+
+```bibtex
+@misc{bhosale2026duplexworldomni,
+  title         = {DuplexWorld-Omni: Live Benchmarking of Full-Duplex Audio-Visual Agents on Everyday Tasks},
+  author        = {Bhosale, Aryan Vijay and Jayakumar, Kaousheik and Rajgarhia, Harshit and Pothanapalli, Akhil and
+                   Duraiswami, Ramani and Mukherji, Abhishek and Manocha, Dinesh},
+  year          = {2026},
+  eprint        = {2612.14354},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.14354},
+  note          = {Project page: https://duplexworld.github.io/omni/}
+}
+```
+
 ## Licenses
 
 The code written for DuplexWorld-Omni is MIT ([`../LICENSE`](../LICENSE)). Parts of this folder come from other

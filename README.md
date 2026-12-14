@@ -22,6 +22,8 @@ lives in its own folder with its own guide.
 | **DuplexWorld-Omni** | [`omni/`](omni/) | full-duplex **audio-visual** assistants that watch, listen, talk and use tools at once, on live calls in five simulated worlds | [`omni/README.md`](omni/README.md) |
 | **DuplexWorld-Enterprise** | `enterprise/` | coming soon | |
 
+The first benchmark of the family, **DuplexWorld** (full-duplex voice agents across a day of everyday calls), has its own [project page](https://duplexworld.github.io/) and paper ([arXiv 2608.10716](https://arxiv.org/abs/2608.10716)).
+
 ## DuplexWorld-Omni
 
 <div align="center">
