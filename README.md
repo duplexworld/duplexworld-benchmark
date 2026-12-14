@@ -4,13 +4,11 @@
 
 ## DuplexWorld: Live Benchmarks for Full-Duplex Agents
 
-[![Project Page](https://img.shields.io/badge/Project_Page-6A4CB8?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTQgMTZ2LTRhOCA4IDAgMCAxIDE2IDB2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8%2BPHJlY3QgeD0iMS42IiB5PSIxMy42IiB3aWR0aD0iNS4yIiBoZWlnaHQ9IjguNCIgcng9IjIuNiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE3LjIiIHk9IjEzLjYiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBmaWxsPSIjZmZmIi8%2BPC9zdmc%2B)](https://duplexworld.github.io/omni/) [![Dataset](https://img.shields.io/badge/HF_Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni) [![arXiv](https://img.shields.io/badge/arXiv-2612.14354-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.14354) [![Omni code](https://img.shields.io/badge/Omni-code_and_guide-24292F?style=for-the-badge&logo=github&logoColor=white)](omni/README.md) [![License](https://img.shields.io/badge/MIT-4C9A2A?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![License](https://img.shields.io/badge/MIT-4C9A2A?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 <div align="center">
 
 **Benchmarks for assistants that listen, talk, watch and act at the same time, on live calls.**
-
-🎬 [Watch example interactions on the project page](https://duplexworld.github.io/omni/) · 🤗 [Browse every recorded interaction on Hugging Face](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni)
 
 </div>
 
@@ -28,6 +26,14 @@ The first benchmark of the family, **DuplexWorld** (full-duplex voice agents acr
 
 <div align="center">
   <img src="omni/assets/duplexworld_omni.webp" alt="DuplexWorld-Omni: computer use, smart home, pedestrian, Minecraft and in-car worlds" width="320">
+</div>
+
+<div align="center">
+
+[![Project Page](https://img.shields.io/badge/Project_Page-6A4CB8?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0iTTQgMTZ2LTRhOCA4IDAgMCAxIDE2IDB2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8%2BPHJlY3QgeD0iMS42IiB5PSIxMy42IiB3aWR0aD0iNS4yIiBoZWlnaHQ9IjguNCIgcng9IjIuNiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE3LjIiIHk9IjEzLjYiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBmaWxsPSIjZmZmIi8%2BPC9zdmc%2B)](https://duplexworld.github.io/omni/) [![Dataset](https://img.shields.io/badge/HF_Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni) [![arXiv](https://img.shields.io/badge/arXiv-2612.14354-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.14354) [![Omni code](https://img.shields.io/badge/Omni-code_and_guide-24292F?style=for-the-badge&logo=github&logoColor=white)](omni/README.md)
+
+🎬 [Watch example interactions on the project page](https://duplexworld.github.io/omni/) · 🤗 [Browse every recorded interaction on Hugging Face](https://huggingface.co/datasets/CentificResearchLab/duplex-world-omni)
+
 </div>
 
 DuplexWorld-Omni tests voice assistants the way people use them: live, full-duplex calls where the assistant must
