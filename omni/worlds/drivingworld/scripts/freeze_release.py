@@ -40,7 +40,7 @@ def main(name: str):
         raise SystemExit("the working tree has changes: commit them first, so the release names its commit")
     tag = git("describe", "--tags", "--exact-match")
     if not tag:
-        raise SystemExit("HEAD has no tag: tag the ticket's last commit first (CLAUDE.md, one tagged commit a ticket)")
+        raise SystemExit("HEAD has no tag: tag the ticket's last commit first (one tagged commit per ticket)")
     built = header.get("built_from") or {}
     if not built.get("commit") or built.get("code_changed"):
         raise SystemExit("the map was not built from committed code: rebuild it (scripts/build_map.py) and freeze again")

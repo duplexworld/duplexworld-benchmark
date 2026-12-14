@@ -89,7 +89,7 @@ createCameraSwitch({ cameras, layers, stage, roles: CA_ROLES });
 // C06 stage 6: the layers panel and the hover card (src/real/ui/panel.js)
 const panel = (index.moving?.n ?? 0) >= 6 ? await createLayersPanel({ stage, layers, settings, index, offByDefault: CA_OFF_BY_DEFAULT }) : null;
 if (q.get("mode")) cameras.set(q.get("mode"));
-// the map is built with OpenStreetMap data (ODbL): every page drawn from it shows the credit (CLAUDE.md), the text
+// the map is built with OpenStreetMap data (ODbL): every page drawn from it shows the credit, the text
 // config/world.yaml city3d.credit gives (the build writes it into the index)
 const credit = document.createElement("div");
 credit.dataset.testid = "credits";
