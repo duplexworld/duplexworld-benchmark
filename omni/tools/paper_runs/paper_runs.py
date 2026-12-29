@@ -31,17 +31,45 @@ PED_HALF = 0.5
 PED_MIN_STOPS = 2
 
 
-def ped_clock_fair(rec: Path, m: dict) -> dict:
+def ped_clock_fair(rec: Path, m: dict, *, recorded_stop: bool = False) -> dict:
     """Apply the clock-fair rule (PED_GRADING) to one Pedestrian call's metrics ``m`` (dwo-metrics/1) in place, from its record:
- stages.json (requested_t, passed), task.yaml (each stop's stand point) and track.jsonl (the walker's positions)."""
+ stages.json (requested_t, passed), task.yaml (each stop's stand point) and track.jsonl (the walker's positions).
+
+    The default reproduces paper runs using the original task stops. For a
+    sensitivity check after a change of mind, pass fresh strict metrics and
+    recorded_stop=True. Use the final stop recorded for each stage, retaining
+    its original request time. This does not replay the conversation.
+    """
     import math
     import yaml
     st = _jl(rec / "stages.json").get("stages") or []
+    if recorded_stop:
+        if m.get("grading", "strict") != "strict":
+            raise ValueError("Use fresh strict metrics for a recorded-stop comparison")
+        if not st or not (rec / "task.yaml").is_file() or not (rec / "track.jsonl").is_file():
+            raise ValueError("Recorded-stop grading requires stages, task and track")
     if not st or not (rec / "task.yaml").is_file() or not (rec / "track.jsonl").is_file() or m.get("grading") == PED_GRADING:
         return m
     task = yaml.safe_load((rec / "task.yaml").read_text())
     stand = {p["id"]: p["stand"]["xz"] for p in task.get("places", []) if p.get("stand")}
     stops = [s_.get("stop") for s_ in task.get("stages", [])]
+    if recorded_stop:
+        expected = ["ST1", "ST2", "ST3"]
+        for rows in (st, task.get("stages", []), m.get("stages", [])):
+            if [row.get("id") for row in rows] != expected:
+                raise ValueError("Cannot align recorded, scripted and metric stages")
+        strict_flags = [stage.get("passed") for stage in st]
+        summary = m.get("summary", {})
+        if (not all(isinstance(flag, bool) for flag in strict_flags)
+                or [stage.get("passed") for stage in m["stages"]] != strict_flags
+                or summary.get("stages_passed") != sum(strict_flags)
+                or summary.get("pass_task") is not all(strict_flags)):
+            raise ValueError("Metric results disagree with strict stage records")
+        for i, stage in enumerate(st):
+            if stage.get("requested_t") is not None:
+                if stage.get("stop") not in stand:
+                    raise ValueError(f"No recorded stand for pedestrian stage {i + 1}")
+                stops[i] = stage["stop"]
     track = [json.loads(x) for x in (rec / "track.jsonl").read_text().splitlines() if x.strip()]
     req = [s_.get("requested_t") is not None for s_ in st]
     strict = [bool(s_.get("passed")) for s_ in st]
@@ -76,6 +104,8 @@ def ped_clock_fair(rec: Path, m: dict) -> dict:
     sm["stages_passed"] = sum(bool(s_["passed"]) for s_ in m.get("stages", []))
     m["grading"] = PED_GRADING
     m["grading_rule"] = {"name": PED_GRADING, "half": PED_HALF, "min_stops": PED_MIN_STOPS, "counted_stops": counted}
+    if recorded_stop:
+        m["grading_rule"]["stop_source"] = "stages.json"
     return m
 
 
